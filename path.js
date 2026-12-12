@@ -113,7 +113,7 @@ function renderGoalChips() {
     '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
     '<div class="goalrow"><span>🔥 الستريك</span><b>' + streakTxt + '</b></div>' +
     '<div class="goalrow"><span>' + ico("star") + ' إجمالي XP</span><b>' + (state.points || 0) + '</b></div>' +
-    '<button class="btn" onclick="openPage(\'path\')">افتح خريطة المسار ←</button></div>';
+    (document.getElementById("goalCard") ? "" : '<button class="btn" onclick="openPage(\'path\')">افتح خريطة المسار ←</button>') + '</div>';
   const g = document.getElementById("goalCard");
   if (g) g.innerHTML = goalHTML;
   const h = document.getElementById("homeGoal");
