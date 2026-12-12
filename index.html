@@ -125,7 +125,9 @@ body.sess .topbar,body.sess .sidebar{display:none}
 body.sess .app{grid-template-columns:1fr}
 body.sess .content{padding:12px 13px 26px;max-width:640px}
 body.sess .footer{display:none}
-#session .sessionwrap{min-height:calc(100vh - 34px);display:flex;flex-direction:column;justify-content:center;gap:14px}
+#session .sessionwrap{min-height:calc(100vh - 34px);display:flex;flex-direction:column;justify-content:flex-start;gap:14px}
+#session #sessBody{flex:1;display:flex;flex-direction:column;justify-content:center}
+#session #sessResult{display:flex;flex-direction:column;justify-content:center}
 .sess-top{gap:12px;align-items:center}
 .sess-top .bar{flex:1;height:12px}
 .sess-top .btn.gray{width:38px;height:38px;padding:0;border-radius:12px;font-size:15px;flex:0 0 auto}
