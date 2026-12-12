@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="English Master Academy">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#202b4b"/>
+      <stop offset="0.58" stop-color="#4659d9"/>
+      <stop offset="1" stop-color="#22b8bc"/>
+    </linearGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e7ecff"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#g)"/>
+  <circle cx="256" cy="250" r="150" fill="#ffffff" opacity="0.09"/>
+  <g fill="url(#b)">
+    <rect x="168" y="146" width="52" height="220" rx="22"/>
+    <rect x="168" y="146" width="176" height="52" rx="22"/>
+    <rect x="168" y="230" width="132" height="52" rx="22"/>
+    <rect x="168" y="314" width="176" height="52" rx="22"/>
+  </g>
+  <g transform="translate(322,330)">
+    <circle cx="34" cy="34" r="46" fill="#159b70"/>
+    <path d="M12 34 l14 15 26 -30" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
