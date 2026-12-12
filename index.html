@@ -21,6 +21,58 @@
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:17px 0}.stat,.panel,.card,.lesson-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.stat{padding:15px;display:flex;gap:12px;align-items:center}.stat-icon{width:41px;height:41px;border-radius:12px;background:#eef0ff;display:grid;place-items:center;font-size:19px}.stat b{font-size:21px;display:block;line-height:1.35}.stat small{font-size:11px;color:var(--muted)}.cols{display:grid;grid-template-columns:1.35fr 1fr;gap:15px}.panel{padding:19px}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:25px 0 12px}.head h2{font-size:18px;margin:0}.head span{font-size:12px;color:var(--muted)}.bar{height:9px;background:#edf0f7;border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:20px}.progressline{display:flex;justify-content:space-between;font-size:12px;margin:12px 0 7px}.quickgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.quick{padding:16px;border-radius:15px;background:#fff;border:1px solid var(--line);text-align:right}.quick .qicon{font-size:24px}.quick b{display:block;margin:5px 0}.quick small{color:var(--muted);font-size:11px}.page-title{font-size:25px;margin:3px 0}.sub{color:var(--muted);margin:0 0 20px;font-size:13px}.level-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.level{padding:17px;background:#fff;border:1px solid var(--line);border-radius:16px}.level .tag{font-size:11px;color:#4e5ed3;background:#eef0ff;border-radius:20px;padding:4px 9px}.level h3{margin:8px 0 3px;font-size:19px}.level p{font-size:12px;color:var(--muted);margin:0 0 12px}.level ul{padding-right:18px;margin:8px 0;font-size:12px;color:#4d5870}.lesson-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.lesson-card{padding:16px;display:flex;gap:13px;align-items:flex-start}.num{background:#eef0ff;color:#4659d9;border-radius:12px;min-width:40px;height:40px;display:grid;place-items:center;font-weight:bold}.lesson-card h3{margin:0 0 3px;font-size:15px}.lesson-card p{margin:0;color:var(--muted);font-size:12px}.lesson-card button{margin-top:9px}.lesson-detail{margin-top:16px}.phrase{padding:13px 0;border-bottom:1px solid var(--line)}.phrase:last-child{border:0}.en{font-size:20px;font-weight:bold;color:#4055d9;direction:ltr;text-align:left}.pron{font-size:12px;color:var(--muted);direction:ltr;text-align:left}.translation{margin-top:3px}.example{background:#f6f7fb;padding:8px 10px;border-radius:9px;font-size:12px;margin-top:7px}.tagrow{display:flex;gap:7px;flex-wrap:wrap}.tagchip{background:#f0f2f8;color:#58627a;border-radius:20px;padding:5px 10px;font-size:11px}
 .exercise{background:#f8f9fd;border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}.option{display:block;width:100%;text-align:right;background:#fff;border:1px solid var(--line);padding:10px 12px;border-radius:10px;margin:7px 0}.option.selected{border-color:var(--blue);background:#f0f2ff}.option.good{border-color:var(--green);background:#edfbf5}.option.bad{border-color:var(--red);background:#fff1f2}.flash{max-width:600px;margin:16px auto;background:linear-gradient(135deg,#27365e,#5669e8);color:#fff;border-radius:21px;padding:35px 22px;text-align:center;min-height:220px;display:flex;flex-direction:column;justify-content:center;align-items:center;cursor:pointer}.flash .word{font-size:37px;font-weight:bold;direction:ltr}.flash .meaning{font-size:22px;margin-top:12px}.toolbar{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:12px 0}.field{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:#fff;outline:none}.field:focus{border-color:var(--blue)}textarea.field{min-height:115px;resize:vertical}.reading{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;line-height:2}.reading .english-text{direction:ltr;text-align:left;font-size:17px}.feedback{padding:10px 12px;border-radius:10px;margin-top:10px;font-size:13px}.success{background:#eaf8f1;color:#16744f}.warning{background:#fff5e8;color:#94600e}.muted{color:var(--muted)}.table{width:100%;border-collapse:collapse;font-size:13px}.table td,.table th{padding:10px;border-bottom:1px solid var(--line);text-align:right}.table th{color:var(--muted);font-size:11px}.badge{display:inline-block;padding:4px 9px;border-radius:20px;background:#eef0ff;color:#4659d9;font-size:11px}.footer{text-align:center;color:#98a1b4;font-size:11px;padding:25px}.mobile-menu{display:none;background:transparent;font-size:22px}.toast{position:fixed;bottom:20px;left:20px;background:#172033;color:#fff;padding:11px 16px;border-radius:11px;opacity:0;transform:translateY(10px);transition:.2s;z-index:30}.toast.show{opacity:1;transform:translateY(0)}
 @media(max-width:1000px){.app{grid-template-columns:1fr}.sidebar{position:fixed;right:-280px;width:265px;z-index:15;transition:.25s}.sidebar.open{right:0}.mobile-menu{display:block}.cols{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+
+.pathwrap{position:relative;padding:6px 0}
+.unit{margin:0 0 18px}
+.unit-h{display:flex;align-items:center;gap:9px;margin:0 0 10px}
+.unit-h b{font-size:15px}
+.unit-h .lvl{font-size:10px}
+.nodes{position:relative;display:grid;gap:12px;padding-right:14px}
+.nodes:before{content:"";position:absolute;right:6px;top:14px;bottom:14px;width:3px;background:#e5e9f2;border-radius:3px}
+.node{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:11px 13px;box-shadow:var(--shadow);position:relative;text-align:right;width:100%}
+.node .dot{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:bold;font-size:15px;background:#eef0ff;color:#4659d9;flex:0 0 auto;position:relative;z-index:1}
+.node.done .dot{background:#159b70;color:#fff}
+.node.locked{opacity:.55}
+.node.locked .dot{background:#eef1f7;color:#98a1b4}
+.node.cur{border-color:#5368f5;box-shadow:0 8px 22px #5368f522}
+.node.cur .dot{background:linear-gradient(135deg,#5368f5,#25bfc2);color:#fff}
+.node .t{flex:1;min-width:0}
+.node .t b{display:block;font-size:14px}
+.node .t small{color:var(--muted);font-size:11px}
+.node .go{font-size:12px;padding:6px 11px;border-radius:9px;background:#eef0ff;color:#4659d9;font-weight:bold}
+.node.locked .go{background:#f0f2f8;color:#98a1b4}
+.goalcard{display:grid;gap:10px}
+.goalrow{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.ring{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-weight:bold;font-size:13px;background:conic-gradient(#25bfc2 var(--p,0%), #e9edf6 0);position:relative}
+.ring span{width:50px;height:50px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.banner{display:flex;gap:10px;align-items:center;background:#fff6e8;border:1px solid #ffe0b0;border-radius:14px;padding:12px;margin:12px 0;font-size:12px;color:#8a5a00}
+.sessionwrap{max-width:620px;margin:0 auto}
+.sess-top{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.qcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.qcard .qt{font-size:12px;color:var(--muted);margin-bottom:8px}
+.qcard .qp{font-size:22px;font-weight:bold;line-height:1.6;margin:0 0 6px}
+.qcard .qp.en{direction:ltr;text-align:left;color:#3a4bbd}
+.opt{display:block;width:100%;text-align:right;background:#fff;border:2px solid var(--line);padding:13px 14px;border-radius:14px;margin:9px 0;font-size:15px}
+.opt.en{direction:ltr;text-align:left}
+.opt.sel{border-color:#5368f5;background:#f4f6ff}
+.opt.ok{border-color:#159b70;background:#eaf8f1}
+.opt.no{border-color:#d85c6b;background:#fdecee}
+.fb{position:sticky;bottom:0;margin-top:14px;border-radius:16px;padding:14px;display:none}
+.fb.show{display:block}
+.fb.good{background:#eaf8f1;color:#0f6b4a}
+.fb.bad{background:#fdecee;color:#9c2b38}
+.fb b{display:block;font-size:15px;margin-bottom:3px}
+.result{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;text-align:center;box-shadow:var(--shadow)}
+.result .big{font-size:42px}
+.result h2{margin:6px 0}
+.xpchip{display:inline-block;background:#fff3df;color:#98600e;border-radius:20px;padding:6px 12px;font-weight:bold;font-size:13px}
+.badges{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+.badge-card{border:1px solid var(--line);border-radius:14px;padding:13px;background:#fff;display:flex;gap:11px;align-items:center}
+.badge-card.off{opacity:.45;filter:grayscale(1)}
+.badge-card .bi{font-size:24px}
+.badge-card b{display:block;font-size:13px}
+.badge-card small{font-size:10px;color:var(--muted)}
+@media(max-width:650px){.badges{grid-template-columns:1fr}}
 @media(max-width:650px){.content{padding:17px 13px 35px}.topbar{padding:0 13px}.hero{padding:21px;display:block}.hero h1{font-size:21px}.hero-art{display:none}.level-grid,.lesson-grid{grid-template-columns:1fr}.quickgrid{grid-template-columns:repeat(2,1fr)}.stat{padding:11px}.stats{gap:8px}.page-title{font-size:22px}}
 </style>
 <style>
@@ -58,6 +110,61 @@
 
 @media(max-width:650px){.video-grid{grid-template-columns:1fr}.pron .target{font-size:17px}}
 </style>
+<style>
+:root{--ease:cubic-bezier(.22,.61,.36,1)}
+body{font-family:"Noto Kufi Arabic","Cairo",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:radial-gradient(1100px 520px at 100% -12%,#e8eeff 0,#f4f6fb 58%) fixed,var(--bg)}
+.en,[dir=ltr]{font-family:"Inter","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+button,.btn,.opt,.node,.quick,.nav button,.badge-card{transition:transform .14s var(--ease),box-shadow .22s var(--ease),background .2s,border-color .2s,opacity .2s;-webkit-tap-highlight-color:transparent}
+.btn:active,.quick:active,.node:active,.opt:active,.nav button:active{transform:scale(.975)}
+.page.active{animation:pageIn .32s var(--ease)}
+@keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.bar{overflow:hidden;direction:rtl;height:10px;background:#e9edf6;box-shadow:inset 0 1px 2px #0b1a3a10}
+.bar i{transition:width .5s var(--ease);background:linear-gradient(90deg,#25bfc2,#5368f5)}
+.btn{box-shadow:0 6px 16px #5368f52b}
+body.sess .topbar,body.sess .sidebar{display:none}
+body.sess .app{grid-template-columns:1fr}
+body.sess .content{padding:12px 13px 26px;max-width:640px}
+body.sess .footer{display:none}
+#session .sessionwrap{min-height:calc(100vh - 34px);display:flex;flex-direction:column;justify-content:center;gap:14px}
+.sess-top{gap:12px;align-items:center}
+.sess-top .bar{flex:1;height:12px}
+.sess-top .btn.gray{width:38px;height:38px;padding:0;border-radius:12px;font-size:15px;flex:0 0 auto}
+.sess-top #sessCount{font-variant-numeric:tabular-nums;min-width:44px;text-align:center}
+.qcard{animation:qIn .3s var(--ease);padding:20px;border-radius:22px}
+@keyframes qIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.qcard .qt{font-size:11px;background:#eef0ff;color:#4659d9;display:inline-block;padding:4px 11px;border-radius:20px;margin-bottom:12px}
+.qcard .qp{font-size:23px;line-height:1.5;letter-spacing:-.2px}
+.opt{border-width:1.5px;border-radius:16px;padding:15px 16px;font-size:15.5px;box-shadow:0 1px 0 #0b1a3a08}
+.opt.ok{animation:pop .26s var(--ease)}
+.opt.no{animation:shake .3s var(--ease)}
+@keyframes pop{0%{transform:scale(1)}55%{transform:scale(1.018)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(4px)}75%{transform:translateX(-4px)}}
+.fb{border-radius:18px;animation:fbIn .28s var(--ease)}
+@keyframes fbIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.result{animation:resIn .42s var(--ease)}
+@keyframes resIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.result .big{display:grid;place-items:center;margin:0 auto 10px;width:86px;height:86px;border-radius:50%;background:linear-gradient(135deg,#eaf8f1,#ddf1e8);color:#0f6b4a}
+.result .big svg{width:44px;height:44px}
+.result .stats .stat{padding:14px;justify-content:center;text-align:center;border-radius:16px}
+.result .stats .stat b{font-size:22px;font-variant-numeric:tabular-nums}
+.node.cur{background:linear-gradient(180deg,#fff,#f7f9ff)}
+.node.cur .dot{animation:breathe 2.6s ease-in-out infinite}
+@keyframes breathe{0%,100%{box-shadow:0 0 0 4px #5368f51f}50%{box-shadow:0 0 0 10px #5368f50d}}
+.nodes:before{background:linear-gradient(#dfe6f7,#eef1f8)}
+.ring{box-shadow:inset 0 0 0 1px #e5e9f2}
+.node .t b{letter-spacing:-.1px}
+.badge-card{transition:transform .2s var(--ease)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.ic{display:inline-flex;width:1em;height:1em;vertical-align:-.14em}
+.ic svg{width:100%;height:100%}
+.goalrow .ic{width:15px;height:15px;color:#5368f5;vertical-align:-2px}
+.goalrow b .ic{color:#e0663a}
+.xpchip .ic{width:14px;height:14px;vertical-align:-2px}
+.badge-card .bi{width:28px;height:28px;display:grid;place-items:center;color:#4659d9;flex:0 0 auto}
+.badge-card.off .bi{color:#98a1b4}
+.badge-card .bi svg{width:25px;height:25px}
+.result .mini .ic{width:13px;height:13px;vertical-align:-2px;color:#e0663a}
+</style>
 </head>
 <body>
 <div class="app">
@@ -65,6 +172,7 @@
  <div class="brand"><div class="brand-icon">E</div><div><b>English Master</b><small>ACADEMY • تعلّم بثقة</small></div></div>
  <div class="nav-label">لوحة التعلم</div><nav class="nav">
  <button class="active" data-page="home"><span class="ico">⌂</span>الرئيسية</button>
+ <button data-page="path"><span class="ico">🗺️</span>خريطة المسار</button>
  <button data-page="roadmap"><span class="ico">🧭</span>المسار والمستويات</button>
  <button data-page="lessons"><span class="ico">🎓</span>مكتبة الدروس</button>
  <button data-page="videos"><span class="ico">▶</span>فيديوهات الشرح</button>
@@ -76,6 +184,7 @@
  <button data-page="speaking"><span class="ico">🗣️</span>التحدث والنطق</button>
  <button data-page="tests"><span class="ico">🏆</span>الاختبارات</button>
  <button data-page="plan"><span class="ico">📅</span>خطتي اليومية</button>
+ <button data-page="awards"><span class="ico">🏅</span>الإنجازات</button>
  <button data-page="progress"><span class="ico">📊</span>إنجازاتي</button></nav>
  <div class="nav-label">معلومات</div><nav class="nav"><button data-page="about"><span class="ico">ⓘ</span>عن الأكاديمية</button></nav>
  <div class="side-note">💡 <b>قاعدة النجاح</b><br>ذاكر قليلًا كل يوم. الاستمرار أهم من عدد الساعات.</div>
@@ -92,6 +201,8 @@
   <div class="stat"><div class="stat-icon">🧠</div><div><b id="statWords">0</b><small>كلمات تمت مراجعتها</small></div></div>
   <div class="stat"><div class="stat-icon">🎯</div><div><b id="statPercent">0%</b><small>إنجاز المستوى الحالي</small></div></div>
  </div>
+ <div id="homeGoal"></div>
+ <div id="homeReminder"></div>
  <div class="cols">
   <div class="panel"><div class="head" style="margin-top:0"><h2>تابع تقدمك</h2><span>مستوى A1 • مبتدئ</span></div><div class="progressline"><span>إنجاز الدروس الأساسية</span><b id="homePct">0%</b></div><div class="bar"><i id="homeBar"></i></div><p class="muted" style="font-size:12px">ابدأ بالوحدات الأولى ثم راجع الكلمات والقواعد بانتظام.</p><button class="btn" onclick="openPage('lessons')">متابعة التعلم</button></div>
   <div class="panel"><div class="head" style="margin-top:0"><h2>مهمة اليوم</h2><span>خطة مقترحة • 25 دقيقة</span></div><p>📘 10 دقائق: درس جديد</p><p>🧠 5 دقائق: مراجعة كلمات</p><p>🎧 5 دقائق: استماع وتكرار</p><p>✍️ 5 دقائق: اختبار قصير</p><button class="btn soft" onclick="openPage('plan')">عرض الخطة</button></div>
@@ -190,6 +301,27 @@
  <div class="panel" style="margin-top:14px"><h3>إدارة بياناتك</h3><p class="muted" style="font-size:12px">البيانات محفوظة في المتصفح الحالي فقط. حذف بيانات المتصفح أو استخدام جهاز آخر قد يؤدي إلى فقدانها.</p><button class="btn gray" onclick="resetProgress()">إعادة ضبط التقدم</button></div>
 </section>
 
+
+<section class="page" id="path">
+ <h1 class="page-title">خريطة المسار</h1><p class="sub">امشي نقطة ورا نقطة. كل درس بيفتح اللي بعده، وكل جلسة بتجيب XP وبتزوّد الستريك.</p>
+ <div id="reminderBox"></div>
+ <div class="panel" id="goalCard" style="margin-bottom:14px"></div>
+ <div class="pathwrap" id="pathMap"></div>
+</section>
+
+<section class="page" id="awards">
+ <h1 class="page-title">الإنجازات</h1><p class="sub">شارات بتفتح لما توصل لهدف. كل شارة بتتحسب من تقدمك الحقيقي، مش من عدد مرات الفتح.</p>
+ <div class="panel" id="awardsBox"></div>
+</section>
+
+<section class="page" id="session">
+ <div class="sessionwrap">
+  <div class="sess-top"><button class="btn gray" onclick="quitSession()" aria-label="خروج">✕</button><div class="bar" style="flex:1"><i id="sessBar"></i></div><span id="sessCount" class="mini"></span></div>
+  <div id="sessBody"></div>
+  <div id="sessResult"></div>
+ </div>
+</section>
+
 <section class="page" id="about">
  <h1 class="page-title">عن English Master Academy</h1><div class="panel"><h2>تعلم منظم، خطوة بخطوة</h2><p>الأكاديمية تطبيق ويب تفاعلي يساعدك على تعلم اللغة الإنجليزية باللغة العربية، مع تدريبات عملية على المهارات الأساسية.</p><h3>ما الذي توفره هذه النسخة؟</h3><ul><li>32 درسًا جاهزًا: 20 درسًا للمستوى A1 و12 درسًا للمستوى A2، بعبارات وترجمة ونطق ومثال.</li><li>14 موضوع قواعد من الضمائر إلى المضارع التام والأفعال الناقصة.</li><li>قسم فيديوهات تعليمية من قنوات معروفة، مع تأكيد أن كل فيديو متاح للتشغيل.</li><li>نطق كل كلمة وجملة بصوت إنجليزي، وتدريب تحدث بالمايك مع نسبة تطابق.</li><li>قراءة واستماع وكتابة واختبارات للمستويين A1 وA2.</li><li>تطبيق قابل للتثبيت على الأندرويد ويعمل بدون إنترنت للمحتوى.</li></ul><h3>ما الذي يحتاج إلى تطوير لاحق؟</h3><ul><li>استكمال محتوى المستويات B1 إلى C2.</li><li>حسابات مستخدمين ومزامنة بين الأجهزة.</li><li>مدرس محادثة يعمل بالذكاء الاصطناعي وتصحيح متقدم للكتابة.</li><li>نشر التطبيق على Google Play (يحتاج حساب مطوّر ورسوم لمرة واحدة).</li></ul><h3>تثبيت التطبيق على الأندرويد</h3><p class="muted" style="font-size:12px">افتح الموقع في كروم على الموبايل، واضغط زر «ثبّت التطبيق» في أعلى الصفحة (أو قائمة كروم ⋮ ← «تثبيت التطبيق»). على الآيفون: زر المشاركة ← «إضافة إلى الشاشة الرئيسية».</p><p class="muted" style="font-size:12px">تدريب النطق بالمايك يحتاج إن الموقع يفتح على HTTPS أو localhost، وإلا كروم هيمنع المايك.</p></div>
 </section>
@@ -197,5 +329,6 @@
 </div></main></div><div class="toast" id="toast"></div>
 <script src="app-data.js"></script>
 <script src="app.js"></script>
+<script src="path.js"></script>
 </body>
 </html>
