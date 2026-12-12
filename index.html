@@ -55,6 +55,13 @@
 .pillrow span{background:#f0f2f8;border-radius:20px;padding:5px 10px;font-size:11px;color:#58627a}
 .mini{font-size:11px;color:var(--muted)}
 .grade{display:inline-block;font-weight:bold;border-radius:8px;padding:2px 8px;font-size:12px}
+
+.authwrap{position:fixed;inset:0;background:#10172acc;display:none;place-items:center;z-index:40;padding:16px;backdrop-filter:blur(3px)}
+.authwrap.open{display:grid}
+.authcard{background:#fff;border-radius:20px;padding:20px;width:100%;max-width:420px;box-shadow:0 20px 60px #0006;position:relative;max-height:92vh;overflow:auto}
+.authx{position:absolute;top:12px;left:12px;background:#f0f2f8;border-radius:50%;width:30px;height:30px;color:#46516a}
+.authcard .tabs{margin:4px 0 12px}
+.authcard .field{margin-bottom:9px}
 @media(max-width:650px){.video-grid{grid-template-columns:1fr}.pron .target{font-size:17px}}
 </style>
 </head>
@@ -80,7 +87,7 @@
  <div class="side-note">💡 <b>قاعدة النجاح</b><br>ذاكر قليلًا كل يوم. الاستمرار أهم من عدد الساعات.</div>
 </aside>
 <main class="main">
-<header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn">☰</button><div class="breadcrumb">English Master <span style="color:#c3c9d7">/</span> <b id="crumb">الرئيسية</b></div></div><div class="top-actions"><button class="btn soft" id="installBtn" style="display:none;font-size:12px;padding:7px 12px">⬇ ثبّت التطبيق</button><div class="pill">🔥 <b id="streak">0</b> يوم نشاط</div><div class="avatar">E</div></div></header>
+<header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn">☰</button><div class="breadcrumb">English Master <span style="color:#c3c9d7">/</span> <b id="crumb">الرئيسية</b></div></div><div class="top-actions"><button class="btn soft" id="authBtn" style="display:none;font-size:12px;padding:7px 12px">دخول</button><button class="btn soft" id="installBtn" style="display:none;font-size:12px;padding:7px 12px">⬇ ثبّت التطبيق</button><div class="pill">🔥 <b id="streak">0</b> يوم نشاط</div><div class="avatar">E</div></div></header>
 <div class="content">
 
 <section class="page active" id="home">
@@ -193,8 +200,23 @@
  <h1 class="page-title">عن English Master Academy</h1><div class="panel"><h2>تعلم منظم، خطوة بخطوة</h2><p>الأكاديمية تطبيق ويب تفاعلي يساعدك على تعلم اللغة الإنجليزية باللغة العربية، مع تدريبات عملية على المهارات الأساسية.</p><h3>ما الذي توفره هذه النسخة؟</h3><ul><li>32 درسًا جاهزًا: 20 درسًا للمستوى A1 و12 درسًا للمستوى A2، بعبارات وترجمة ونطق ومثال.</li><li>14 موضوع قواعد من الضمائر إلى المضارع التام والأفعال الناقصة.</li><li>قسم فيديوهات تعليمية من قنوات معروفة، مع تأكيد أن كل فيديو متاح للتشغيل.</li><li>نطق كل كلمة وجملة بصوت إنجليزي، وتدريب تحدث بالمايك مع نسبة تطابق.</li><li>قراءة واستماع وكتابة واختبارات للمستويين A1 وA2.</li><li>تطبيق قابل للتثبيت على الأندرويد ويعمل بدون إنترنت للمحتوى.</li></ul><h3>ما الذي يحتاج إلى تطوير لاحق؟</h3><ul><li>استكمال محتوى المستويات B1 إلى C2.</li><li>حسابات مستخدمين ومزامنة بين الأجهزة.</li><li>مدرس محادثة يعمل بالذكاء الاصطناعي وتصحيح متقدم للكتابة.</li><li>نشر التطبيق على Google Play (يحتاج حساب مطوّر ورسوم لمرة واحدة).</li></ul><h3>تثبيت التطبيق على الأندرويد</h3><p class="muted" style="font-size:12px">افتح الموقع في كروم على الموبايل، واضغط زر «ثبّت التطبيق» في أعلى الصفحة (أو قائمة كروم ⋮ ← «تثبيت التطبيق»). على الآيفون: زر المشاركة ← «إضافة إلى الشاشة الرئيسية».</p><p class="muted" style="font-size:12px">تدريب النطق بالمايك يحتاج إن الموقع يفتح على HTTPS أو localhost، وإلا كروم هيمنع المايك.</p></div>
 </section>
 <div class="footer">English Master Academy © 2026 — Learn a little every day.</div>
-</div></main></div><div class="toast" id="toast"></div>
+</div></main></div><div class="authwrap" id="authWrap" role="dialog" aria-modal="true" aria-label="تسجيل الدخول">
+ <div class="authcard">
+  <button class="authx" onclick="closeAuth()" aria-label="إغلاق">✕</button>
+  <div class="brand" style="padding:0 0 12px"><div class="brand-icon">E</div><div><b>حسابك في English Master</b><small>سجّل دخولك وتقدمك يتزامن على أي جهاز</small></div></div>
+  <div class="tabs" id="authTabs"><button class="on" onclick="authTab('in')">دخول</button><button onclick="authTab('up')">حساب جديد</button></div>
+  <input class="field" id="authEmail" type="email" placeholder="البريد الإلكتروني" dir="ltr" autocomplete="email" inputmode="email">
+  <input class="field" id="authPass" type="password" placeholder="كلمة السر (٦ حروف على الأقل)" dir="ltr" autocomplete="current-password">
+  <button class="btn" id="authSubmit" style="width:100%;margin-top:4px" onclick="authSubmit()">دخول</button>
+  <button class="btn gray" style="width:100%;margin-top:8px" onclick="authGoogle()">الدخول بحساب جوجل</button>
+  <button class="btn soft" style="width:100%;margin-top:8px" onclick="continueGuest()">استمرار كزائر (بدون حساب)</button>
+  <p class="mini" id="authMsg" style="margin:10px 0 0;min-height:18px"></p>
+  <p class="mini" style="margin:6px 0 0">الزائر: تقدمك محفوظ على الجهاز ده بس. بعد تسجيل الدخول بيتحفظ في حسابك ويفتح من أي جهاز.</p>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
 <script src="app-data.js"></script>
 <script src="app.js"></script>
+<script src="auth.js"></script>
 </body>
 </html>
