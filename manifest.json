@@ -1,0 +1,18 @@
+{
+  "name": "English Master Academy — أكاديمية إتقان الإنجليزية",
+  "short_name": "English Master",
+  "description": "تعلم الإنجليزية من A1 إلى C2 بالعربية: دروس وقواعد وفيديوهات وتدريب نطق بالصوت.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6fb",
+  "theme_color": "#10172a",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
