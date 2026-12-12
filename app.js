@@ -1,0 +1,346 @@
+/* ============ الحالة ============ */
+let state=JSON.parse(localStorage.getItem("emaState")||'null')||{done:[],points:0,words:[],daily:[],pron:{},tests:{}};
+if(!state.pron)state.pron={};if(!state.tests)state.tests={};
+let currentLesson=1,wordIndex=0,flipped=false,answers={},submitted=false;
+let lessonLevel="A1",videoCat="الكل",readingIndex=0,writingIndex=0,testLevel="A1";
+function save(){localStorage.setItem("emaState",JSON.stringify(state));renderStats()}
+function toast(m){let t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2300)}
+
+/* ============ التنقل ============ */
+function openPage(id){
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ const p=document.getElementById(id); if(p)p.classList.add("active");
+ document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));
+ let b=document.querySelector(`[data-page="${id}"]`);
+ document.getElementById("crumb").textContent=b?b.textContent.trim():"التعلم";
+ document.getElementById("sidebar").classList.remove("open");
+ if(id==="progress")renderProgress();
+ if(id==="tests")renderTests(testLevel);
+ if(id==="videos")renderVideos(videoCat);
+ if(id==="reading")renderReading(readingIndex);
+ if(id==="writing")renderWriting(writingIndex);
+ if(id==="listening")renderListening();
+ if(id==="speaking"){renderSpeaking();renderPron();}
+ window.scrollTo(0,0);
+}
+document.getElementById("menuBtn").addEventListener("click",()=>document.getElementById("sidebar").classList.toggle("open"));
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>openPage(b.dataset.page)));
+
+/* ============ الصوت ============ */
+let voicesLoaded=[];
+function loadVoices(){try{voicesLoaded=window.speechSynthesis?speechSynthesis.getVoices():[]}catch(e){voicesLoaded=[]}}
+if("speechSynthesis" in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function pickVoice(){
+ let v=voicesLoaded.filter(x=>/en[-_]US/i.test(x.lang));
+ if(!v.length)v=voicesLoaded.filter(x=>/^en/i.test(x.lang));
+ if(!v.length)return null;
+ const pref=v.find(x=>/google|samantha|zira|aria|natural/i.test(x.name));
+ return pref||v[0];
+}
+function speakText(t){
+ if(!("speechSynthesis" in window)){toast("الصوت مش مدعوم في المتصفح ده");return}
+ try{
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t);
+  const v=pickVoice(); if(v)u.voice=v;
+  u.lang=(v&&v.lang)||"en-US"; u.rate=.9; u.pitch=1;
+  speechSynthesis.speak(u);
+ }catch(e){toast("مش قادر أشغّل الصوت")}
+}
+
+/* ============ الدروس ============ */
+function card(l){
+ const done=state.done.includes(l.id);
+ return `<div class="lesson-card"><div class="num">${String(l.id).padStart(2,"0")}</div><div style="flex:1"><h3>${l.title}<span class="lvl ${l.level}">${l.level}</span></h3><p>${l.desc}</p><button class="btn soft" onclick="showLesson(${l.id})">${done?"راجع الدرس":"ابدأ الدرس"} ←</button></div></div>`;
+}
+function renderLessons(){
+ document.getElementById("homeLessons").innerHTML=lessons.slice(0,3).map(card).join("");
+ const tabs=document.getElementById("lessonTabs");
+ const a1=lessons.filter(l=>l.level==="A1").length,a2=lessons.filter(l=>l.level==="A2").length;
+ tabs.innerHTML=[["A1","A1 • الأساسيات ("+a1+")"],["A2","A2 • التواصل اليومي ("+a2+")"]].map(([k,t])=>`<button class="${lessonLevel===k?"on":""}" onclick="setLessonLevel('${k}')">${t}</button>`).join("");
+ document.getElementById("lessonGrid").innerHTML=lessons.filter(l=>l.level===lessonLevel).map(card).join("");
+ document.getElementById("lessonDetail").innerHTML="";
+}
+function setLessonLevel(k){lessonLevel=k;renderLessons()}
+function showLesson(id){
+ currentLesson=id;openPage("lessons");
+ let l=lessons.find(x=>x.id===id); if(!l)return;
+ const phrases=l.phrases.map((p,i)=>`<div class="phrase"><div class="en">${i+1}. ${p[0]}</div><div class="pron">${p[2]}</div><div>${p[1]}</div><div class="example">مثال: <span dir="ltr">${p[3]}</span> <button class="btn soft" style="padding:4px 8px;font-size:11px" onclick="speakText(this.dataset.s)" data-s="${p[0].replace(/"/g,"&quot;")}">🔊</button></div></div>`).join("");
+ document.getElementById("lessonDetail").innerHTML=`<div class="panel"><div class="head" style="margin-top:0"><div><span class="badge">${l.level} • الدرس ${id}</span><h2>${l.title}</h2><p class="muted">${l.desc}</p></div></div><div class="exercise"><b>هدف الدرس:</b> ${l.goal}</div><h3>العبارات الأساسية</h3>${phrases}<div class="exercise"><h3>تطبيق سريع 🎯</h3><p>اقرأ العبارات بصوت مسموع، ثم اختر ثلاث عبارات واكتب بها جملًا من عندك.</p><textarea class="field" id="lessonNotes" placeholder="اكتب جملك هنا..."></textarea><div style="margin-top:10px"><button class="btn soft" onclick="openPage('speaking')">🎙️ جرّب تنطقها في تدريب النطق</button></div></div><button class="btn" onclick="completeLesson(${id})">${state.done.includes(id)?"الدرس مكتمل ✓":"أنهيت الدرس — احفظ تقدمي"}</button></div>`;
+ document.getElementById("lessonDetail").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function completeLesson(id){
+ if(!state.done.includes(id)){state.done.push(id);state.points+=20;save();toast("أحسنت! أضفنا 20 نقطة ⭐")}
+ else toast("هذا الدرس مكتمل بالفعل");
+ showLesson(id);
+}
+
+/* ============ الإحصائيات ============ */
+function renderStats(){
+ const total=lessons.length,done=state.done.length,pct=total?Math.round(done/total*100):0;
+ const a1=lessons.filter(l=>l.level==="A1"),a2=lessons.filter(l=>l.level==="A2");
+ const a1d=a1.filter(l=>state.done.includes(l.id)).length,a2d=a2.filter(l=>state.done.includes(l.id)).length;
+ const a1pct=Math.round(a1d/a1.length*100),a2pct=Math.round(a2d/a2.length*100);
+ ["statLessons","pLessons"].forEach(x=>{const e=document.getElementById(x);if(e)e.textContent=done});
+ ["statPoints","pPoints"].forEach(x=>{const e=document.getElementById(x);if(e)e.textContent=state.points});
+ ["statWords","pWords"].forEach(x=>{const e=document.getElementById(x);if(e)e.textContent=state.words.length});
+ const sp=document.getElementById("statPercent");if(sp)sp.textContent=a1pct+"%";
+ const hp=document.getElementById("homePct");if(hp)hp.textContent=pct+"%";
+ const hb=document.getElementById("homeBar");if(hb)hb.style.width=pct+"%";
+ const pp=document.getElementById("pPercent");if(pp)pp.textContent=a1pct+"%";
+ const st=document.getElementById("streak");if(st)st.textContent=state.done.length?1:0;
+ const sw=document.getElementById("savedWords");if(sw)sw.textContent=state.words.length;
+ const lp=document.getElementById("levelProgress");
+ if(lp)lp.innerHTML=`<div class="progressline"><span>A1 • الأساسيات (${a1d}/${a1.length})</span><b>${a1pct}%</b></div><div class="bar"><i style="width:${a1pct}%"></i></div><div class="progressline" style="margin-top:14px"><span>A2 • التواصل اليومي (${a2d}/${a2.length})</span><b>${a2pct}%</b></div><div class="bar"><i style="width:${a2pct}%"></i></div>`;
+}
+function renderProgress(){
+ renderStats();
+ let box=document.getElementById("completedList");
+ box.innerHTML=state.done.length?state.done.map(id=>{const l=lessons.find(x=>x.id===id);return l?`<p>✓ ${l.title} <span class="lvl ${l.level}">${l.level}</span></p>`:""}).join(""):"لا توجد دروس مكتملة حتى الآن.";
+}
+function resetProgress(){
+ if(confirm("هل تريد حذف كل تقدمك ونقاطك من هذا المتصفح؟")){
+  state={done:[],points:0,words:[],daily:[],pron:{},tests:{}};save();renderProgress();toast("تمت إعادة ضبط التقدم");
+ }
+}
+
+/* ============ المفردات ============ */
+function renderWord(){
+ document.getElementById("flashWord").textContent=words[wordIndex][0];
+ document.getElementById("flashMeaning").textContent=words[wordIndex][1];
+ document.getElementById("flashMeaning").style.display=flipped?"block":"none";
+ document.querySelector("#flashcard small").textContent=flipped?"المعنى بالعربية":"اضغط على البطاقة لإظهار المعنى";
+ document.getElementById("wordCount").textContent=(wordIndex+1)+" من "+words.length;
+}
+function flipCard(){flipped=!flipped;renderWord()}
+function nextWord(){wordIndex=(wordIndex+1)%words.length;flipped=false;renderWord()}
+function prevWord(){wordIndex=(wordIndex-1+words.length)%words.length;flipped=false;renderWord()}
+function speakWord(){speakText(words[wordIndex][0])}
+function markWord(){
+ if(!state.words.includes(wordIndex)){state.words.push(wordIndex);state.points+=2;save();toast("تمت مراجعة الكلمة +2 نقطة")}
+ else toast("راجعت هذه الكلمة من قبل");
+ nextWord();
+}
+
+/* ============ القواعد ============ */
+function renderGrammar(){
+ const box=document.getElementById("grammarContent");
+ box.innerHTML=grammarTopics.map((g,i)=>`<details ${i===0?"open":""} style="padding:13px 0;border-bottom:1px solid var(--line)"><summary style="font-weight:bold;cursor:pointer">${i+1}. ${g[0]} <span class="lvl ${g[4]}">${g[4]}</span></summary><p>${g[1]}</p><div class="exercise"><b>أمثلة:</b><p dir="ltr" style="text-align:left">${g[2]}</p><small class="muted">${g[3]}</small></div></details>`).join("")+`<h3 style="margin-top:18px">اختبر قاعدة am / is / are</h3><p>They ___ my friends.</p><button class="option" onclick="grammarCheck(this,false)">am</button><button class="option" onclick="grammarCheck(this,false)">is</button><button class="option" onclick="grammarCheck(this,true)">are</button><div id="grammarFeedback"></div>`;
+}
+function grammarCheck(btn,ok){
+ document.querySelectorAll("#grammarContent .option").forEach(x=>x.classList.remove("good","bad"));
+ btn.classList.add(ok?"good":"bad");
+ document.getElementById("grammarFeedback").innerHTML=`<div class="feedback ${ok?"success":"warning"}">${ok?"إجابة صحيحة! نستخدم are مع They.":"حاول مرة أخرى. تذكر: They are."}</div>`;
+}
+
+/* ============ الاستماع ============ */
+function renderListening(){
+ document.getElementById("listeningBox").innerHTML=listening.map((l,i)=>`<div class="panel" style="${i?"margin-top:14px":""}"><span class="badge">${l.level} • استماع</span><h2>${l.title}</h2><p class="muted">${l.sub}</p><div class="exercise"><p>اضغط للاستماع إلى الحوار:</p><button class="btn" onclick="speakText(listening[${i}].text)">▶ تشغيل الحوار</button><button class="btn soft" onclick="toggleScript(${i})">إظهار النص</button><div id="script${i}" style="display:none;margin-top:12px;direction:ltr;text-align:left;font-size:17px;line-height:2">${l.text}</div></div><h3>سؤال الفهم</h3><p dir="ltr" style="text-align:left;font-weight:bold">${l.q}</p>${l.options.map((o,j)=>`<button class="option" onclick="listenAnswer(this,${i},${j===l.answer})">${o}</button>`).join("")}<div id="lfeed${i}"></div></div>`).join("");
+}
+function toggleScript(i){const e=document.getElementById("script"+i);e.style.display=e.style.display==="none"?"block":"none"}
+function listenAnswer(btn,i,ok){
+ document.querySelectorAll(`#listeningBox .panel:nth-child(${i+1}) .option`).forEach(x=>x.classList.remove("good","bad"));
+ btn.classList.add(ok?"good":"bad");
+ document.getElementById("lfeed"+i).innerHTML=`<div class="feedback ${ok?"success":"warning"}">${ok?"ممتاز! "+listening[i].why:"ليست هذه الإجابة. استمع مرة أخرى، وممكن تفتح النص بعد المحاولة."}</div>`;
+}
+
+/* ============ القراءة ============ */
+function renderReading(idx){
+ readingIndex=idx;
+ const tabs=document.getElementById("readingTabs");
+ tabs.innerHTML=readings.map((r,i)=>`<button class="${i===idx?"on":""}" onclick="renderReading(${i})">${r.level} • ${r.title}</button>`).join("");
+ const r=readings[idx];
+ document.getElementById("readingBox").innerHTML=`<div class="reading"><span class="badge">${r.level} • ${r.title}</span><h2>${r.title}</h2><div class="english-text">${r.text}</div><hr><p><b>المعنى بالعربية:</b> ${r.ar}</p><button class="btn soft" style="margin-top:8px" onclick="speakText(readings[${idx}].text)">🔊 اسمع النص</button></div><div class="panel" style="margin-top:14px"><h3>اختبر فهمك</h3>${r.qs.map((q,i)=>`<div style="margin:12px 0"><b dir="ltr" style="display:block;text-align:left">${q[0]}</b>${q[1].map((o,j)=>`<button class="option" onclick="readingAnswer(this,${i},${j===q[2]})">${o}</button>`).join("")}<div id="rfeed${i}"></div></div>`).join("")}</div>`;
+}
+function readingAnswer(btn,i,ok){
+ const box=btn.closest("div");
+ box.querySelectorAll(".option").forEach(x=>x.classList.remove("good","bad"));
+ btn.classList.add(ok?"good":"bad");
+ document.getElementById("rfeed"+i).innerHTML=`<small style="color:${ok?"#159b70":"#d85c6b"}">${ok?"إجابة صحيحة":"راجع النص وحاول مرة أخرى"}</small>`;
+}
+
+/* ============ الكتابة ============ */
+function renderWriting(idx){
+ writingIndex=idx;
+ document.getElementById("writingTabs").innerHTML=writings.map((w,i)=>`<button class="${i===idx?"on":""}" onclick="renderWriting(${i})">${w.level} • ${w.title}</button>`).join("");
+ const w=writings[idx];
+ document.getElementById("writingBox").innerHTML=`<span class="badge">تدريب ${w.level}</span><h2>${w.title}</h2><p>${w.task}</p><textarea class="field" id="writingInput" placeholder="${w.ph}"></textarea><div class="toolbar" style="justify-content:flex-start"><button class="btn" onclick="reviewWriting()">راجع كتابتي</button><button class="btn gray" onclick="document.getElementById('writingInput').value=''">مسح</button></div><div id="writingFeedback"></div><div class="exercise"><b>نموذج استرشادي:</b><p dir="ltr" style="text-align:left">${w.model}</p><small class="muted">لا تنسَ كتابة I بحرف كبير، ووضع نقطة في نهاية الجملة.</small></div>`;
+}
+function reviewWriting(){
+ let t=document.getElementById("writingInput").value.trim(),fb=document.getElementById("writingFeedback");
+ const w=writings[writingIndex];
+ if(!t){fb.innerHTML='<div class="feedback warning">اكتب بعض الجمل أولًا حتى نراجعها.</div>';return}
+ let sentences=t.split(/[.!?]+/).filter(x=>x.trim()).length,hasI=/\bI\b/.test(t),startsCap=/^[A-Z]/.test(t),hasPeriod=/[.!?]\s*$/.test(t);
+ const wordsN=t.split(/\s+/).filter(Boolean).length;
+ const past=/\b(was|were|went|saw|ate|did|visited|watched|bought|read|had|took|made|played|liked)\b/i.test(t);
+ let notes=[];
+ if(sentences<w.min)notes.push(`حاول كتابة ${w.min} جمل على الأقل.`);
+ if(!hasI&&!w.needPast)notes.push("استخدم I عندما تتحدث عن نفسك.");
+ if(!startsCap)notes.push("ابدأ الجملة بحرف كبير.");
+ if(!hasPeriod)notes.push("ضع علامة ترقيم في نهاية الجمل.");
+ if(w.needPast&&!past)notes.push("في تمرين الماضي استخدم أفعالًا في الماضي مثل went وvisited وate.");
+ if(wordsN<15)notes.push("الجمل قصيرة جدًا — أضف تفاصيل: مع مين؟ فين؟ إمتى؟");
+ if(!notes.length)notes.push("عمل جيد! راجع القواعد والإملاء وتأكد أن الجمل تعبر عنك.");
+ fb.innerHTML=`<div class="feedback ${notes.length>1?"warning":"success"}"><b>مراجعة أولية:</b><ul>${notes.map(n=>`<li>${n}</li>`).join("")}</ul><small>عدد الجمل التقريبي: ${sentences} • عدد الكلمات: ${wordsN}. هذه مراجعة إرشادية وليست تصحيحًا لغويًا كاملًا.</small></div>`;
+}
+
+/* ============ التحدث ============ */
+function renderSpeaking(){
+ let qs=["What is your name?","Where are you from?","What do you do?","What do you like doing?"];
+ document.getElementById("speakingPrompts").innerHTML=qs.map((q,i)=>`<div class="phrase"><b>${i+1}. ${q}</b><button class="btn soft" style="margin-right:8px;padding:5px 9px" onclick="speakText(this.dataset.s)" data-s="${q}">🔊 اسمع السؤال</button><p class="muted" style="font-size:12px">أجب بجملة كاملة باللغة الإنجليزية.</p></div>`).join("");
+}
+
+/* ============ تدريب النطق (SpeechRecognition) ============ */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let activeRec=null,activeIndex=-1;
+function micBlockedByHttp(){
+ const h=location.hostname;
+ return location.protocol!=="https:" && !(location.protocol==="http:"&&(h==="localhost"||h==="127.0.0.1"));
+}
+function renderPron(){
+ const st=document.getElementById("micStatus");
+ if(!SR){
+  st.innerHTML='<div class="feedback warning">المتصفح ده مش بيدعم التعرّف على الكلام. افتح الموقع في <b>كروم</b> على الأندرويد أو الكمبيوتر، وهتلاقي زرار «سجّل» شغال. باقي الموقع شغال عادي.</div>';
+ }else if(micBlockedByHttp()){
+  st.innerHTML='<div class="feedback warning">تدريب النطق محتاج الموقع يفتح على <b>HTTPS</b> (أو localhost). على اللينك المنشور هتلاقيه شغال، لكن لو فتحت الملف من جهازك على http الكروم هيمنع المايك. تقدر تسمع الجمل وتنطقها بصوت عالي في الحالة دي.</div>';
+ }else{
+  st.innerHTML='<div class="feedback success">المتصفح بيدعم التعرّف على الكلام ✓ اضغط «🎤 سجّل» واسمح بالمايك أول مرة.</div>';
+ }
+ document.getElementById("pronList").innerHTML=pronSentences.map((p,i)=>`<div class="pron"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span class="lvl ${p.level}">${p.level}</span><span class="mini">${p.ar}</span></div><div class="target">${p.text}</div><div class="row"><button class="btn soft" onclick="speakText(this.dataset.s)" data-s="${p.text}">🔊 اسمع</button><button class="btn" id="mic${i}" onclick="startRec(${i})" ${SR?"":"disabled"}>🎤 سجّل</button><span class="score" id="score${i}"></span></div><div class="heard" id="heard${i}">—</div><div id="pfeed${i}"></div></div>`).join("");
+}
+function normWords(s){return (s||"").toLowerCase().replace(/[^a-z0-9' ]/g," ").replace(/\s+/g," ").trim().split(" ").filter(Boolean)}
+function levRatio(a,b){
+ a=a||"";b=b||"";
+ if(!a.length&&!b.length)return 1;
+ if(!a.length||!b.length)return 0;
+ const m=a.length,n=b.length;let prev=new Array(n+1),cur=new Array(n+1);
+ for(let j=0;j<=n;j++)prev[j]=j;
+ for(let i=1;i<=m;i++){cur[0]=i;for(let j=1;j<=n;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1))}const t=prev;prev=cur;cur=t}
+ return 1-prev[n]/Math.max(m,n);
+}
+function scoreSpeech(target,heard){
+ const t=normWords(target),h=normWords(heard);
+ if(!t.length)return{score:0,marks:[]};
+ const marks=t.map(w=>{let hit=h.includes(w);if(!hit)hit=h.some(x=>levRatio(w,x)>=0.75);return{w:w,hit:hit}});
+ const matched=marks.filter(m=>m.hit).length;
+ const lev=levRatio(t.join(" "),h.join(" "));
+ const score=Math.round(Math.min(1,(matched/t.length)*0.65+lev*0.35)*100);
+ return{score:score,marks:marks};
+}
+function startRec(i){
+ if(!SR)return;
+ if(activeRec){try{activeRec.stop()}catch(e){}}
+ const btn=document.getElementById("mic"+i),heardEl=document.getElementById("heard"+i),feed=document.getElementById("pfeed"+i),scoreEl=document.getElementById("score"+i);
+ const rec=new SR();
+ rec.lang="en-US";rec.interimResults=true;rec.maxAlternatives=1;rec.continuous=false;
+ activeRec=rec;activeIndex=i;
+ btn.classList.add("mic-on");btn.textContent="🎙️ بسمعك...";
+ heardEl.textContent="اتكلم دلوقتي...";
+ feed.innerHTML="";
+ rec.onresult=(e)=>{
+  let interim="",final="";
+  for(let k=e.resultIndex;k<e.results.length;k++){
+   const r=e.results[k];
+   if(r.isFinal)final+=r[0].transcript;else interim+=r[0].transcript;
+  }
+  heardEl.textContent=(final||interim);
+  if(final){
+   const res=scoreSpeech(pronSentences[i].text,final);
+   scoreEl.textContent=res.score+"%";
+   scoreEl.style.color=res.score>=85?"#159b70":res.score>=60?"#ed9b35":"#d85c6b";
+   heardEl.innerHTML=res.marks.map(m=>`<span class="${m.hit?"word-ok":"word-miss"}">${m.w}</span>`).join(" ");
+   const msg=res.score>=85?"نطقك قريب جدًا من الجملة 👏":res.score>=60?"كويس! الكلمات المعلّمة بالأحمر محتاجة تدريب أكتر.":"حاول تاني، اسمع الجملة الأول وبعدين قولها ببطء.";
+   feed.innerHTML=`<div class="feedback ${res.score>=60?"success":"warning"}">${msg} <b>(${res.score}%)</b></div>`;
+   const best=state.pron[i]||0;
+   if(res.score>best){state.pron[i]=res.score;state.points+=5;save();toast("أفضل نتيجة جديدة +5 نقاط ⭐")}
+  }
+ };
+ rec.onerror=(e)=>{
+  const map={"not-allowed":"المايك مقفول. افتح إعدادات الكروم واسمح بالمايك للموقع ده.","service-not-allowed":"الكروم رافض خدمة التعرّف على الكلام. تأكد إن الموقع على HTTPS.","no-speech":"مسمعتش صوت. اضغط سجّل واتكلم أقرب للمايك.","audio-capture":"مفيش مايك متاح على الجهاز.","network":"مشكلة شبكة — التعرّف على الكلام محتاج إنترنت.","aborted":"تم إيقاف التسجيل."};
+  feed.innerHTML=`<div class="feedback warning">${map[e.error]||("حصل خطأ: "+e.error)}</div>`;
+ };
+ rec.onend=()=>{
+  btn.classList.remove("mic-on");btn.textContent="🎤 سجّل";
+  if(activeIndex===i){activeRec=null;activeIndex=-1}
+ };
+ try{rec.start()}catch(e){feed.innerHTML='<div class="feedback warning">مش قادر أبدأ التسجيل. جرّب تحدّث الصفحة أو تعيد فتحها.</div>'}
+}
+
+/* ============ الفيديوهات ============ */
+function renderVideos(cat){
+ videoCat=cat||"الكل";
+ const cats=["الكل","قواعد","محادثة","مفردات","نطق"];
+ document.getElementById("videoTabs").innerHTML=cats.map(c=>`<button class="${videoCat===c?"on":""}" onclick="renderVideos('${c}')">${c}</button>`).join("");
+ const list=videos.map((v,i)=>({v:v,i:i})).filter(o=>videoCat==="الكل"||o.v.cat===videoCat);
+ document.getElementById("videoGrid").innerHTML=list.map(o=>`<div class="video-card"><div class="frame" id="vframe-${o.i}"><img src="https://i.ytimg.com/vi/${o.v.id}/hqdefault.jpg" alt="${o.v.title}" loading="lazy" onerror="this.style.visibility='hidden'"><button class="play" onclick="playVideo(${o.i})" aria-label="تشغيل"><i>▶</i></button></div><div class="video-body"><h3 dir="ltr" style="text-align:left">${o.v.title}</h3><p dir="ltr" style="text-align:left">${o.v.ch}</p><div class="video-meta"><span class="lvl ${o.v.level}">${o.v.level}</span><span>${o.v.cat}</span><span>${o.v.note}</span></div></div></div>`).join("");
+}
+function playVideo(i){
+ const v=videos[i];
+ const f=document.getElementById("vframe-"+i);
+ if(!f)return;
+ f.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0" title="${v.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+}
+
+/* ============ الاختبارات ============ */
+function renderTests(level){
+ testLevel=level||"A1";
+ document.getElementById("testTabs").innerHTML=Object.keys(tests).map(k=>`<button class="${testLevel===k?"on":""}" onclick="renderTests('${k}')">اختبار ${k}</button>`).join("");
+ const t=tests[testLevel];
+ document.getElementById("testTitle").textContent=t.title;
+ document.getElementById("testMeta").textContent=t.qs.length+" أسئلة • درجة من "+t.qs.length;
+ answers={};submitted=false;
+ document.getElementById("testBox").innerHTML=t.qs.map((q,i)=>`<div style="padding:12px 0;border-bottom:1px solid var(--line)"><b>${i+1}. ${q[0]}</b>${q[1].map((o,j)=>`<button class="option" id="t${i}_${j}" onclick="pick(${i},${j})">${o}</button>`).join("")}<div id="tf${i}"></div></div>`).join("")+`<button class="btn" style="margin-top:15px" onclick="submitTest()">اعرض نتيجتي</button><div id="testResult"></div>`;
+}
+function pick(i,j){
+ if(submitted)return;
+ answers[i]=j;
+ tests[testLevel].qs[i][1].forEach((_,k)=>document.getElementById(`t${i}_${k}`).classList.toggle("selected",k===j));
+}
+function submitTest(){
+ const qs=tests[testLevel].qs;
+ if(Object.keys(answers).length!==qs.length){toast("أجب عن جميع الأسئلة أولًا");return}
+ submitted=true;let score=0;
+ qs.forEach((q,i)=>{const ok=answers[i]===q[2];if(ok)score++;
+  document.getElementById(`t${i}_${answers[i]}`).classList.add(ok?"good":"bad");
+  document.getElementById(`tf${i}`).innerHTML=`<small style="color:${ok?"#159b70":"#d85c6b"}">${ok?"صحيح":"الإجابة الصحيحة: "+q[1][q[2]]}</small>`;});
+ const pct=Math.round(score/qs.length*100);
+ state.tests[testLevel]=Math.max(state.tests[testLevel]||0,pct);
+ state.points+=score*5;save();
+ document.getElementById("testResult").innerHTML=`<div class="feedback success"><b>نتيجتك: ${score} من ${qs.length} (${pct}%)</b><p>${pct>=80?"ممتاز! تقدر تنتقل للمستوى اللي بعده.":"بداية جيدة. راجع الدروس ثم أعد الاختبار — الهدف 80%."}</p></div>`;
+}
+
+/* ============ الخطة ============ */
+function renderPlan(){
+ document.getElementById("dailyTasks").innerHTML=tasks.map((t,i)=>`<label style="display:flex;gap:10px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)"><input type="checkbox" ${state.daily.includes(i)?"checked":""} onchange="toggleTask(${i},this.checked)"><span>${t}</span></label>`).join("");
+ const p=Math.round(state.daily.length/tasks.length*100);
+ document.getElementById("planPct").textContent=p+"%";
+ document.getElementById("planBar").style.width=p+"%";
+}
+function toggleTask(i,on){
+ if(on&&!state.daily.includes(i))state.daily.push(i);
+ if(!on)state.daily=state.daily.filter(x=>x!==i);
+ save();renderPlan();
+}
+function resetDaily(){state.daily=[];save();renderPlan()}
+
+/* ============ PWA ============ */
+let deferredPrompt=null;
+function showInstall(){const b=document.getElementById("installBtn");if(b)b.style.display="inline-block"}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;showInstall()});
+window.addEventListener("appinstalled",()=>{deferredPrompt=null;const b=document.getElementById("installBtn");if(b)b.style.display="none";toast("تم تثبيت التطبيق 🎉")});
+async function doInstall(){
+ if(!deferredPrompt){toast("من قائمة كروم ⋮ اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»");openPage("about");return}
+ try{deferredPrompt.prompt();await deferredPrompt.userChoice}catch(e){}
+ deferredPrompt=null;const b=document.getElementById("installBtn");if(b)b.style.display="none";
+}
+document.getElementById("installBtn").addEventListener("click",doInstall);
+document.getElementById("installBtn2").addEventListener("click",doInstall);
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
+}
+
+/* ============ بدء التشغيل ============ */
+renderLessons();renderStats();renderWord();renderGrammar();renderListening();renderReading(0);renderWriting(0);renderSpeaking();renderPron();renderVideos("الكل");renderTests("A1");renderPlan();
+if(micBlockedByHttp()&&SR){/* note only */}
+
+
