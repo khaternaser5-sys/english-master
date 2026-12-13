@@ -73,7 +73,23 @@ function hideGate() {
   const g = document.getElementById("authGate"); if (g) g.style.display = "none";
   const b = document.getElementById("gateBox"); if (b) b.innerHTML = "";
 }
-function guestMode() { try { localStorage.setItem("emaGuest", "1"); } catch (e) {} hideGate(); toast("دخلت كضيف: المستوى الأول بس، من غير اختبارات ولا مدرّس ولا حفظ تقدم."); }
+function doLogout() {
+  let guest = false;
+  try { guest = localStorage.getItem("emaGuest") === "1"; } catch (e) {}
+  if (guest) { try { localStorage.removeItem("emaGuest"); } catch (e) {} showGate(); toast("خرجت من وضع الضيف. سجّل حسابك عشان تفتح كل حاجة."); return; }
+  signOut();
+}
+function updateAuthUi() {
+  const out = document.getElementById("navLogout");
+  const txt = document.getElementById("navLogoutTxt");
+  let guest = false;
+  try { guest = localStorage.getItem("emaGuest") === "1"; } catch (e) {}
+  if (out) out.style.display = (sbUser || guest) ? "flex" : "none";
+  if (txt) txt.textContent = sbUser ? "تسجيل خروج" : (guest ? "خروج من وضع الضيف" : "تسجيل خروج");
+  const nav = document.getElementById("navAdmin");
+  if (nav) nav.style.display = (typeof isAdminUser === "function" && isAdminUser()) ? "flex" : "none";
+}
+function guestMode() { try { localStorage.setItem("emaGuest", "1"); } catch (e) {} hideGate(); updateAuthUi(); toast("دخلت كضيف: المستوى الأول بس، من غير اختبارات ولا مدرّس ولا حفظ تقدم."); }
 function passHint(v){
   const el = document.getElementById("passHint");
   if (!el) return;
@@ -163,6 +179,8 @@ async function setNewPass() {
 function signOut() {
   const c = sbClient(); if (c) c.auth.signOut();
   sbUser = null; renderAccount();
+  try { localStorage.removeItem("emaGuest"); } catch (e) {}
+  updateAuthUi();
   showGate();
   toast("تم تسجيل الخروج. تقدمك على الجهاز زي ما هو.");
 }
@@ -213,12 +231,14 @@ function initAuth() {
     let guest = false;
     try { guest = localStorage.getItem("emaGuest") === "1"; } catch (e) {}
     if (sbUser || guest) hideGate(); else showGate();
+    updateAuthUi();
     try{ if(sbUser && typeof isAdminUser==="function" && isAdminUser()){var n=document.getElementById("navAdmin"); if(n)n.style.display="flex";} }catch(e){}
     if (typeof renderAccount === "function") renderAccount();
   }).catch(function () { renderGate(); setTimeout(function(){ try{ if(typeof window.__emaUngate==="function" && !String((document.getElementById("gateBox")||{}).innerHTML||"").trim()) window.__emaUngate(); }catch(e){} }, 100); });
   c.auth.onAuthStateChange(function (_e, session) {
     sbUser = session ? session.user : null;
     if (sbUser) { try { localStorage.removeItem("emaGuest"); } catch (e) {} hideGate(); }
+    updateAuthUi();
   });
 }
 window.addEventListener("load", function () { setTimeout(initAuth, 800); });
