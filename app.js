@@ -249,19 +249,33 @@ function audioEl(){
   }
   return ttsEl;
 }
-function unlockAudio(){
-  if(ttsUnlocked) return;
-  try{
-    const a=audioEl();
-    a.src="data:audio/mp3;base64,//uQxAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
-    const p=a.play();
-    if(p&&p.then){ p.then(function(){ try{a.pause(); a.currentTime=0;}catch(e){} ttsUnlocked=true; }).catch(function(){}) }
-    else { ttsUnlocked=true }
-  }catch(e){}
+let AC=null, ttsSrc=null;
+function ac(){
+  if(AC) return AC;
+  try{ const C=window.AudioContext||window.webkitAudioContext; if(!C) return null; AC=new C(); }catch(e){ AC=null }
+  return AC;
 }
-document.addEventListener("touchstart", unlockAudio, {once:true, passive:true});
-document.addEventListener("click", unlockAudio, {once:true});
+function unlockAudio(){
+  const c=ac();
+  if(c){
+    try{ if(c.state==="suspended") c.resume(); }catch(e){}
+    try{ const b=c.createBuffer(1,1,22050), s=c.createBufferSource(); s.buffer=b; s.connect(c.destination); s.start(0); }catch(e){}
+  }
+  if(!ttsUnlocked){
+    try{
+      const a=audioEl();
+      a.src="data:audio/mp3;base64,//uQxAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+      const p=a.play();
+      if(p&&p.then){ p.then(function(){ try{a.pause(); a.currentTime=0;}catch(e){} }).catch(function(){}) }
+    }catch(e){}
+    ttsUnlocked=true;
+  }
+}
+["touchstart","touchend","click","keydown"].forEach(function(ev){
+  try{ document.addEventListener(ev, unlockAudio, {passive:true}); }catch(e){ document.addEventListener(ev, unlockAudio); }
+});
 function stopNeural(){
+  if(ttsSrc){ try{ ttsSrc.onended=null; ttsSrc.stop(0); }catch(e){} ttsSrc=null; }
   if(ttsEl){ try{ ttsEl.pause(); }catch(e){} }
 }
 function ttsFailUi(text){
@@ -275,6 +289,40 @@ function ttsFailUi(text){
   }catch(e){}
 }
 function retrySpeak(){ if(ttsLastText) speakText(ttsLastText) }
+let silentHintShown=false;
+function silentHint(){
+  if(silentHintShown) return; silentHintShown=true;
+  try{ toast("لو مش سامع الصوت: شيل زرار الصامت من جنب التليفون وارفع الصوت") }catch(e){}
+}
+async function playUrl(url, onEnd){
+  const c=ac();
+  if(c){
+    try{
+      if(c.state==="suspended") await c.resume();
+      if(c.state==="running"){
+        const arr=await fetch(url).then(function(r){ return r.arrayBuffer() });
+        const buf=await new Promise(function(res,rej){ try{ c.decodeAudioData(arr,res,rej) }catch(e){ rej(e) } });
+        if(ttsSrc){ try{ ttsSrc.onended=null; ttsSrc.stop(0) }catch(e){} }
+        const src=c.createBufferSource(); src.buffer=buf; src.connect(c.destination);
+        src.onended=function(){ if(ttsSrc===src) ttsSrc=null; try{ onEnd&&onEnd() }catch(e){} };
+        ttsSrc=src; src.start(0);
+        window.__emaAudioMode="webaudio"; window.__emaAudioState=c.state; window.__emaAudioDur=Math.round(buf.duration*10)/10;
+        return "webaudio";
+      }
+    }catch(e){ window.__emaAudioErr=String(e&&e.message||e) }
+  }
+  silentHint();
+  const a=audioEl();
+  a.onended=function(){ try{ onEnd&&onEnd() }catch(e){} };
+  a.onerror=function(){ ttsFailUi(ttsLastText) };
+  a.src=url;
+  try{ a.load() }catch(e){}
+  try{ await a.play(); window.__emaAudioMode="element"; window.__emaAudioState=ac()?ac().state:"none"; return "element" }
+  catch(err){
+    try{ a.muted=true; await a.play(); a.muted=false; window.__emaAudioMode="element-muted"; return "element-muted" }
+    catch(e2){ ttsFailUi(ttsLastText); throw new Error("play blocked") }
+  }
+}
 async function neuralSpeak(text){
   const seq=++ttsSeq;
   ttsLastText=String(text||"");
@@ -296,25 +344,15 @@ async function neuralSpeak(text){
   if(ttsLastUrl){ try{URL.revokeObjectURL(ttsLastUrl)}catch(e){} }
   const url=URL.createObjectURL(blob);
   ttsLastUrl=url;
-  const a=audioEl();
-  a.onended=function(){
+  const done=function(){
     if(ttsLastUrl===url){ try{URL.revokeObjectURL(url)}catch(e){} }
     if(typeof hfMode!=="undefined"&&hfMode){ hfState("بسمعك... اتكلم"); setTimeout(function(){ try{startChatListen()}catch(e){} },350) }
     else if(typeof chatCallMode!=="undefined"&&chatCallMode){ setTimeout(function(){try{startChatListen()}catch(e){}},450) }
   };
-  a.onerror=function(){ ttsFailUi(clean) };
   if(typeof hfMode!=="undefined"&&hfMode) hfState("بيتكلم...");
-  a.src=url;
-  try{ a.load() }catch(e){}
-  try{
-    await a.play();
-    speechStatus(true);
-  }catch(err){
-    try{ a.muted=true; await a.play(); a.muted=false; speechStatus(true); }
-    catch(e2){ ttsFailUi(clean); throw new Error("play blocked") }
-  }
+  await playUrl(url, done);
+  speechStatus(true);
 }
-
 function speakText(t) {
   const text=String(t||"").trim();
   if(!text) return;
@@ -350,9 +388,17 @@ function setLessonLevel(k){lessonLevel=k;renderLessons()}
 function showLesson(id){
  currentLesson=id;openPage("lessons");
  let l=lessons.find(x=>x.id===id); if(!l)return;
- const phrases=l.phrases.map((p,i)=>`<div class="phrase"><div class="en">${i+1}. ${wrapWords(p[0])}</div><div class="pron">${p[2]}</div><div>${p[1]}</div><div class="example">مثال: <span dir="ltr">${p[3]}</span> <button class="btn soft" style="padding:4px 8px;font-size:11px" onclick="speakText(this.dataset.s)" data-s="${p[0].replace(/"/g,"&quot;")}"><svg class=ic><use href=#i-speaker></use></svg></button></div></div>`).join("");
- document.getElementById("lessonDetail").innerHTML=`<div class="panel"><div class="lesson-art">${typeof artFor==="function"?artFor(l):""}</div><div class="head" style="margin-top:0"><div><span class="badge">${l.level} • الدرس ${id}</span><h2>${l.title}</h2><p class="muted">${l.desc}</p></div></div><div class="exercise"><b>هدف الدرس:</b> ${l.goal}</div><h3>العبارات الأساسية</h3>${phrases}<div class="exercise"><h3>تطبيق سريع <svg class=ic><use href=#i-target></use></svg></h3><p>اقرأ العبارات بصوت مسموع، ثم اختر ثلاث عبارات واكتب بها جملًا من عندك.</p><textarea class="field" id="lessonNotes" placeholder="اكتب جملك هنا..."></textarea><div style="margin-top:10px"><button class="btn soft" onclick="openPage('speaking')"><svg class=ic><use href=#i-mic></use></svg> جرّب تنطقها في تدريب النطق</button></div></div><button class="btn soft" onclick="lessonPdf(${id})" style="margin-left:8px"><svg class=ic><use href=#i-download></use></svg> تحميل الدرس PDF</button><button class="btn" onclick="completeLesson(${id})">${state.done.includes(id)?"الدرس مكتمل ✓":"أنهيت الدرس — احفظ تقدمي"}</button></div>`;
- document.getElementById("lessonDetail").scrollIntoView({behavior:"smooth",block:"start"});
+ const ph=(p,i)=>`<div class="phrase"><div class="en">${i+1}. ${wrapWords(p[0])}</div><div class="pron">${p[2]}</div><div>${p[1]}</div><div class="example">مثال: <span dir="ltr">${p[3]}</span> <button class="btn soft" style="padding:4px 8px;font-size:11px" onclick="speakText(this.dataset.s)" data-s="${p[0].replace(/"/g,"&quot;")}"><svg class=ic><use href=#i-speaker></use></svg></button></div></div>`;
+ const tail=`<div class="exercise"><h3>تطبيق سريع <svg class=ic><use href=#i-target></use></svg></h3><p>اقرأ العبارات بصوت مسموع، ثم اختر ثلاث عبارات واكتب بها جملًا من عندك.</p><textarea class="field" id="lessonNotes" placeholder="اكتب جملك هنا..."></textarea><div style="margin-top:10px"><button class="btn soft" onclick="openPage('speaking')"><svg class=ic><use href=#i-mic></use></svg> جرّب تنطقها في تدريب النطق</button></div></div><button class="btn soft" onclick="lessonPdf(${id})" style="margin-left:8px"><svg class=ic><use href=#i-download></use></svg> تحميل الدرس PDF</button><button class="btn" onclick="completeLesson(${id})">${state.done.includes(id)?"الدرس مكتمل ✓":"أنهيت الدرس — احفظ تقدمي"}</button>`;
+ const box=document.getElementById("lessonDetail");
+ box.innerHTML=`<div class="panel"><div class="lesson-art">${typeof artFor==="function"?artFor(l):""}</div><div class="head" style="margin-top:0"><div><span class="badge">${l.level} • الدرس ${id}</span><h2>${l.title}</h2><p class="muted">${l.desc}</p></div></div><div class="exercise"><b>هدف الدرس:</b> ${l.goal}</div><h3>العبارات الأساسية</h3><div id="phHead">${l.phrases.slice(0,3).map((p,i)=>ph(p,i)).join("")}</div><div id="phRest"></div></div>`;
+ const fill=function(){
+   const rest=document.getElementById("phRest");
+   if(!rest) return;
+   rest.innerHTML=l.phrases.slice(3).map((p,i)=>ph(p,i+3)).join("")+tail;
+ };
+ if(window.requestIdleCallback) requestIdleCallback(fill,{timeout:300}); else setTimeout(fill,40);
+ box.scrollIntoView({block:"start"});
 }
 function lessonPdf(id){
  const l=lessons.find(x=>x.id===id); if(!l){toast("الدرس غير موجود");return}
@@ -770,7 +816,7 @@ function renderStats(){
  const st=document.getElementById("streak");if(st)st.textContent=state.done.length?1:0;
  const sw=document.getElementById("savedWords");if(sw)sw.textContent=state.words.length;
  const lp=document.getElementById("levelProgress");
- if(lp)lp.innerHTML=lvStats.map((s,i)=>`<div class="progressline" style="${i?"margin-top:14px":""}"><span>${s.k} (${s.d}/${s.n})</span><b>${s.p}%</b></div><div class="bar"><i style="width:${s.p}%"></i></div>`).join("");
+ if(lp)lp.innerHTML=lvStats.map((s,i)=>`<div class="progressline" style="${i?"margin-top:14px":""}"><span>${s.k} (${s.d}/${s.n})</span><b>${s.p}%</b></div><div class="bar"><i style="transform:scaleX(${(Number(s.p)||0)/100})"></i></div>`).join("");
  const hl=document.getElementById("homeLevel");if(hl)hl.textContent=done+" من "+total+" درس مكتمل";
  const pb=document.getElementById("placeBanner");
  if(pb)pb.innerHTML=state.placed?"":'<div class="banner"><span style="font-size:19px"><svg class=ic><use href=#i-target></use></svg></span><div><b>ابدأ من مستواك</b><br>امتحان ١٨ سؤال بيقولك تبدأ من A1 ولا C1.</div><button class="btn soft" style="margin-right:auto" onclick="openPage(\'placement\')">حدد مستواك</button></div>';
@@ -1337,4 +1383,4 @@ function gMemTap(btn){
    setTimeout(function(){ [a,b].forEach(function(x){ x.classList.remove("on"); x.textContent="؟"; }); memState.open=[]; },700);
   }
  }
-}
+   }
