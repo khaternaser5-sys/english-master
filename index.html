@@ -314,6 +314,16 @@ html,body{max-width:100%;overflow-x:hidden}
 .plan-list{margin:0;padding-right:18px;font-size:12.5px;line-height:2}
 .lesson-art{margin:-4px 0 14px;border-radius:16px;overflow:hidden;line-height:0}
 .lesson-art svg{width:100%;height:auto;display:block}
+.chatwrap{padding:0;overflow:hidden}
+.chathead{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line)}
+.chatlog{padding:14px 14px 4px;max-height:58vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.bub{max-width:88%;padding:11px 13px;border-radius:15px;font-size:13.5px;line-height:1.8;white-space:pre-wrap}
+.bub.me{align-self:flex-start;background:#ffffff16;color:#fff;border-bottom-right-radius:5px}
+.bub.ai{align-self:flex-end;background:linear-gradient(135deg,#5368f5,#8b5cf6);color:#fff;border-bottom-left-radius:5px}
+.bub.fix{align-self:flex-end;background:#ffffff10;border:1px dashed #25bfc266;color:#bfeee6;font-size:12px}
+.chatrow{display:flex;gap:8px;align-items:flex-end;padding:12px 14px 14px;border-top:1px solid var(--line)}
+.chatrow textarea{flex:1;resize:none;min-height:44px;max-height:120px}
+.chatwait{align-self:center;color:#b9aee0;font-size:12px}
 </style>
 </head>
 <body>
@@ -396,6 +406,7 @@ html,body{max-width:100%;overflow-x:hidden}
  </div>
  <div class="hubgroup">المهارات</div>
  <div class="hub">
+  <button class="hubrow" onclick="openPage('chat')"><span class="hubico">🤖</span><span class="hubtxt"><b>المحادثة مع مدرّس ذكي</b><small>اتكلم أو اكتب، والمدرّس يرد ويصحح</small></span><span class="hubarrow">‹</span></button>
   <button class="hubrow" onclick="openPage('listening')"><span class="hubico">🎧</span><span class="hubtxt"><b>الاستماع</b><small>اسمع وجاوب على سؤال الفهم</small></span><span class="hubarrow">‹</span></button>
   <button class="hubrow" onclick="openPage('speaking')"><span class="hubico">🗣️</span><span class="hubtxt"><b>التحدث والنطق</b><small>اتكلم والموقع يقيس نطقك</small></span><span class="hubarrow">‹</span></button>
   <button class="hubrow" onclick="openPage('reading')"><span class="hubico">📖</span><span class="hubtxt"><b>القراءة</b><small>نص على قد مستواك وأسئلة</small></span><span class="hubarrow">‹</span></button>
@@ -415,6 +426,20 @@ html,body{max-width:100%;overflow-x:hidden}
   <button class="hubrow" onclick="openPage('mydict')"><span class="hubico">📔</span><span class="hubtxt"><b>قاموسي</b><small>كل كلمة حفظتها من أي صفحة</small></span><span class="hubarrow">‹</span></button>
   <button class="hubrow" onclick="openPage('awards')"><span class="hubico">🏅</span><span class="hubtxt"><b>الإنجازات</b><small>شارات بتفتح من تقدمك الحقيقي</small></span><span class="hubarrow">‹</span></button>
   <button class="hubrow" onclick="openPage('account')"><span class="hubico">👤</span><span class="hubtxt"><b>الحساب</b><small>سجّل دخولك عشان تقدمك يتزامن</small></span><span class="hubarrow">‹</span></button>
+ </div>
+</section>
+
+<section class="page" id="chat">
+ <h1 class="page-title">المحادثة مع مدرّس ذكي</h1><p class="sub">اتكلم أو اكتب بالإنجليزي، والمدرّس يرد عليك ويكمل معاك ويصحح غلطك في سطر واحد.</p>
+ <div class="panel chatwrap">
+  <div class="chathead"><b>Adam</b><span class="mini" id="chatLeft"></span></div>
+  <div class="chatlog" id="chatLog"></div>
+  <div class="chatrow">
+   <button class="btn gray" id="chatMicBtn" onclick="chatMic()" title="اتكلم">🎙️</button>
+   <textarea class="field" id="chatInput" rows="1" placeholder="اكتب هنا أو اضغط المايك واتكلم..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();chatSend()}"></textarea>
+   <button class="btn" id="chatSendBtn" onclick="chatSend()">إرسال</button>
+  </div>
+  <p class="mini" id="chatHint" style="margin:8px 0 0">بيانات المحادثة مش بتتخزن على السيرفر. الخدمة مجانية وبحد يومي، ولو وصلت الحد هتلاقي رسالة.</p>
  </div>
 </section>
 
