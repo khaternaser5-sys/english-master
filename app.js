@@ -1,6 +1,8 @@
 /* ============ الحالة ============ */
 let state=JSON.parse(localStorage.getItem("emaState")||'null')||{done:[],points:0,words:[],daily:[],pron:{},tests:{}};
-if(!state.pron)state.pron={};if(!state.tests)state.tests={};
+if(!state.pron)state.pron={};if(!state.tests)state.tests={};if(!state.voice)state.voice="orion";
+let AURA_VOICES=[{id:"orion",name:"أوريون",desc:"راجل هادي وواضح — الأقرب لمدرّس بيكلم واحد"},{id:"asteria",name:"أستيريا",desc:"ست دافية وودودة"},{id:"zeus",name:"زيوس",desc:"راجل صوته أعمق وأثقل"},{id:"athena",name:"أثينا",desc:"ست واضحة ومشرقة"}];
+function auraVoice(){ try{ return state.voice||"orion" }catch(e){ return "orion" } }
 let currentLesson=1,wordIndex=0,flipped=false,answers={},submitted=false;
 let lessonLevel="A1",videoCat="الكل",readingIndex=0,writingIndex=0,testLevel="A1";
 var __lastPts = (state.points||0);
@@ -23,14 +25,15 @@ function openPage(id,fromPop){
  if(id==="admin"&&!isAdminUser()){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));const nf=document.getElementById("notfound");if(nf)nf.classList.add("active");document.getElementById("crumb").textContent="";updateBackBar();window.scrollTo(0,0);return}
  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
  const p=document.getElementById(id); if(p)p.classList.add("active");
- const NAVPARENT={stats:"me",news:"train",work:"learn",glossary:"learn",phrasebook:"learn",chat:"train","level-a1":"learn","level-a2":"learn","level-b1":"learn","level-b2":"learn","level-c1":"learn","level-c2":"learn",path:"learn",roadmap:"learn",lessons:"learn",grammar:"learn",vocab:"learn",plan:"learn",videos:"learn",podcasts:"learn",placement:"train",tests:"train",exams:"train",listening:"train",speaking:"train",reading:"train",writing:"train",stories:"train",review:"train",support:"about",games:"train",progress:"me",mydict:"me",awards:"me",account:"me"};
- const TITLES={stats:"إحصائياتي",news:"أخبار ومقالات",work:"الإنجليزية للشغل",glossary:"المصطلحات",phrasebook:"عبارات السفر",chat:"المحادثة مع مدرّس ذكي","level-a1":"A1 — خطة المستوى","level-a2":"A2 — خطة المستوى","level-b1":"B1 — خطة المستوى","level-b2":"B2 — خطة المستوى","level-c1":"C1 — خطة المستوى","level-c2":"C2 — خطة المستوى",home:"الرئيسية",learn:"اتعلّم",train:"اتدرّب",me:"أنا",about:"عن الأكاديمية",support:"الدعم الفني",admin:"لوحة الإدارة",games:"ألعاب كلمات",path:"خطة التعلم",roadmap:"المستويات A1–C2",lessons:"مكتبة الدروس",grammar:"القواعد",vocab:"المفردات",plan:"خطتي اليومية",videos:"فيديوهات الشرح",podcasts:"بودكاست",placement:"تحديد المستوى",tests:"مركز الاختبارات",exams:"IELTS وTOEFL",listening:"الاستماع",speaking:"التحدث والنطق",reading:"القراءة",writing:"الكتابة",stories:"قصص متدرجة",review:"مراجعة الكلمات",progress:"تقدمي",mydict:"قاموسي",awards:"الإنجازات",account:"الحساب"};
+ const NAVPARENT={settings:"me",stats:"me",news:"train",work:"learn",glossary:"learn",phrasebook:"learn",chat:"train","level-a1":"learn","level-a2":"learn","level-b1":"learn","level-b2":"learn","level-c1":"learn","level-c2":"learn",path:"learn",roadmap:"learn",lessons:"learn",grammar:"learn",vocab:"learn",plan:"learn",videos:"learn",podcasts:"learn",placement:"train",tests:"train",exams:"train",listening:"train",speaking:"train",reading:"train",writing:"train",stories:"train",review:"train",support:"about",games:"train",progress:"me",mydict:"me",awards:"me",account:"me"};
+ const TITLES={settings:"الإعدادات",stats:"إحصائياتي",news:"أخبار ومقالات",work:"الإنجليزية للشغل",glossary:"المصطلحات",phrasebook:"عبارات السفر",chat:"المحادثة مع مدرّس ذكي","level-a1":"A1 — خطة المستوى","level-a2":"A2 — خطة المستوى","level-b1":"B1 — خطة المستوى","level-b2":"B2 — خطة المستوى","level-c1":"C1 — خطة المستوى","level-c2":"C2 — خطة المستوى",home:"الرئيسية",learn:"اتعلّم",train:"اتدرّب",me:"أنا",about:"عن الأكاديمية",support:"الدعم الفني",admin:"لوحة الإدارة",games:"ألعاب كلمات",path:"خطة التعلم",roadmap:"المستويات A1–C2",lessons:"مكتبة الدروس",grammar:"القواعد",vocab:"المفردات",plan:"خطتي اليومية",videos:"فيديوهات الشرح",podcasts:"بودكاست",placement:"تحديد المستوى",tests:"مركز الاختبارات",exams:"IELTS وTOEFL",listening:"الاستماع",speaking:"التحدث والنطق",reading:"القراءة",writing:"الكتابة",stories:"قصص متدرجة",review:"مراجعة الكلمات",progress:"تقدمي",mydict:"قاموسي",awards:"الإنجازات",account:"الحساب"};
  const navKey=NAVPARENT[id]||id;
  document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===navKey));
  document.getElementById("crumb").textContent=TITLES[id]||"";
  document.getElementById("sidebar").classList.remove("open");
  if(id==="progress")renderProgress();
  if(id==="stats")renderWeek();
+ if(id==="settings")renderSettings();
  if(id==="session"){var sb=document.getElementById("sessBody");if(sb&&!sb.children.length){sb.innerHTML='<div class="panel" style="margin-top:14px"><h2>مفيش جلسة شغالة</h2><p class="muted">الجلسة بتفتح من «خطتي اليومية» أو من أي تمرين. اضغط تحت تبدأ واحدة.</p><button class="btn" style="margin-top:10px" onclick="openPage(&quot;plan&quot;)">افتح خطتي اليومية</button></div>'}}
  if(id==="tests")renderTests(testLevel);
  if(id==="videos")renderVideos(videoCat);
@@ -203,28 +206,83 @@ function speakNext() {
   startSpeechWatch();
 }
 function speechQueueInfo() { return { chunks: speechQ.length, idx: speechIdx }; }
-let ttsEl=null, ttsSeq=0;
-function stopNeural(){ if(ttsEl){ try{ttsEl.pause(); ttsEl.src=""; }catch(e){} ttsEl=null; } }
+let ttsEl=null, ttsSeq=0, ttsUnlocked=false, ttsLastText="", ttsLastUrl=null;
+function audioEl(){
+  if(!ttsEl){
+    ttsEl=document.createElement("audio");
+    ttsEl.setAttribute("playsinline","");
+    ttsEl.preload="auto";
+    ttsEl.style.display="none";
+    document.body.appendChild(ttsEl);
+  }
+  return ttsEl;
+}
+function unlockAudio(){
+  if(ttsUnlocked) return;
+  try{
+    const a=audioEl();
+    a.src="data:audio/mp3;base64,//uQxAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+    const p=a.play();
+    if(p&&p.then){ p.then(function(){ try{a.pause(); a.currentTime=0;}catch(e){} ttsUnlocked=true; }).catch(function(){}) }
+    else { ttsUnlocked=true }
+  }catch(e){}
+}
+document.addEventListener("touchstart", unlockAudio, {once:true, passive:true});
+document.addEventListener("click", unlockAudio, {once:true});
+function stopNeural(){
+  if(ttsEl){ try{ ttsEl.pause(); }catch(e){} }
+}
+function ttsFailUi(text){
+  try{
+    const log=document.getElementById("chatLog");
+    if(!log) return;
+    const d=document.createElement("div");
+    d.className="chatwait";
+    d.innerHTML='<span>الصوت مش قادر يشتغل على الجهاز ده.</span> <button class="btn soft" style="padding:4px 10px;font-size:12px" onclick="retrySpeak()">▶ شغّل الصوت</button>';
+    log.appendChild(d); log.scrollTop=log.scrollHeight;
+  }catch(e){}
+}
+function retrySpeak(){ if(ttsLastText) speakText(ttsLastText) }
 async function neuralSpeak(text){
   const seq=++ttsSeq;
+  ttsLastText=String(text||"");
   try{ stopSpeech(); }catch(e){}
-  const r=await fetch(TTS_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text:String(text).slice(0,1900)})});
-  if(!r.ok) throw new Error("tts "+r.status);
-  const blob=await r.blob();
+  const clean=String(text).slice(0,1200);
+  let blob=null;
+  try{
+    const r2=await fetch(TTS2_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text:clean,speaker:auraVoice()})});
+    if(r2.ok){ const b2=await r2.blob(); if(b2.size>1000) blob=new Blob([b2],{type:"audio/mpeg"}) }
+  }catch(e){}
+  if(!blob){
+    const r=await fetch(TTS_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text:clean})});
+    if(!r.ok) throw new Error("tts "+r.status);
+    const b1=await r.blob();
+    blob=new Blob([b1],{type:b1.type||"audio/wav"});
+  }
   if(!blob.size) throw new Error("tts empty");
   if(seq!==ttsSeq) throw new Error("superseded");
+  if(ttsLastUrl){ try{URL.revokeObjectURL(ttsLastUrl)}catch(e){} }
   const url=URL.createObjectURL(blob);
-  const a=new Audio(url);
-  a.onended=function(){ if(typeof chatCallMode!=="undefined"&&chatCallMode) setTimeout(function(){try{startChatListen()}catch(e){}},450) };
-  ttsEl=a;
+  ttsLastUrl=url;
+  const a=audioEl();
   a.onended=function(){
+    if(ttsLastUrl===url){ try{URL.revokeObjectURL(url)}catch(e){} }
     if(typeof hfMode!=="undefined"&&hfMode){ hfState("بسمعك... اتكلم"); setTimeout(function(){ try{startChatListen()}catch(e){} },350) }
     else if(typeof chatCallMode!=="undefined"&&chatCallMode){ setTimeout(function(){try{startChatListen()}catch(e){}},450) }
   };
+  a.onerror=function(){ ttsFailUi(clean) };
   if(typeof hfMode!=="undefined"&&hfMode) hfState("بيتكلم...");
-  await a.play();
-  speechStatus(true);
+  a.src=url;
+  try{ a.load() }catch(e){}
+  try{
+    await a.play();
+    speechStatus(true);
+  }catch(err){
+    try{ a.muted=true; await a.play(); a.muted=false; speechStatus(true); }
+    catch(e2){ ttsFailUi(clean); throw new Error("play blocked") }
+  }
 }
+
 function speakText(t) {
   const text=String(t||"").trim();
   if(!text) return;
@@ -312,6 +370,7 @@ function completeLesson(id){
 /* ============ المحادثة مع مدرّس ذكي ============ */
 const CHAT_API="https://english-master-ai.khaternaser5.workers.dev/chat";
 const TTS_API=CHAT_API.replace(/\/chat$/,"/tts");
+const TTS2_API=CHAT_API.replace(/\/chat$/,"/tts2");
 const CHAT_LIMIT=40;
 let chatMsgs=[], chatBusy=false, chatRec=null, chatSceneSel="auto", chatWatchdog=null;
 function chatDay(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -684,6 +743,38 @@ function renderStats(){
  const pb=document.getElementById("placeBanner");
  if(pb)pb.innerHTML=state.placed?"":'<div class="banner"><span style="font-size:19px">🎯</span><div><b>ابدأ من مستواك</b><br>امتحان ١٨ سؤال بيقولك تبدأ من A1 ولا C1.</div><button class="btn soft" style="margin-right:auto" onclick="openPage(\'placement\')">حدد مستواك</button></div>';
 }
+function setAuraVoice(id){
+  state.voice=id; save();
+  try{ localStorage.setItem("emaVoice",id) }catch(e){}
+  renderSettings();
+  toast("الصوت اتغير ✓");
+  setTimeout(function(){ try{ speakText("Hello! I am your English teacher. Let us practise together.") }catch(e){} },250);
+}
+function previewVoice(id){
+  const t="Hello! I am your English teacher. This is how I will speak with you. Let us practise together today.";
+  fetch(TTS2_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text:t,speaker:id})})
+   .then(function(r){ if(!r.ok) throw new Error("x"); return r.blob() })
+   .then(function(b){ try{stopNeural()}catch(e){}; const u=URL.createObjectURL(b); const au=new Audio(u); ttsEl=au; au.play(); })
+   .catch(function(){ toast("مش قادر أجيب العينة دلوقتي") });
+}
+function renderSettings(){
+  const box=document.getElementById("settingsBox"); if(!box) return;
+  const cur=auraVoice();
+  box.innerHTML='<div class="panel"><div class="head" style="margin-top:0"><h2>صوت المدرّس</h2><span class="mini">اسمع قبل ما تختار</span></div>'+
+   AURA_VOICES.map(function(v){
+     return '<div style="display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)">'+
+      '<button class="iconbtn" onclick="previewVoice(&quot;'+v.id+'&quot;)" style="flex:none" title="اسمع الصوت">🔊</button>'+
+      '<div style="flex:1"><b style="display:block;font-size:14px">'+v.name+'</b><span class="muted mini">'+v.desc+'</span></div>'+
+      (cur===v.id?'<span class="badge" style="flex:none">مختار ✓</span>':'<button class="btn soft" style="flex:none" onclick="setAuraVoice(&quot;'+v.id+'&quot;)">اختار</button>')+
+     '</div>';
+   }).join('')+
+   '<p class="muted mini" style="margin-top:12px">اختيارك بيتحفظ على حسابك وعلى الجهاز، وبيتطبق على المدرس والنطق والدروس والإملاء والألعاب.</p></div>'+
+   '<div class="panel" style="margin-top:14px"><div class="head" style="margin-top:0"><h2>إعدادات تانية</h2></div>'+
+   '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn soft" onclick="openPage(&quot;account&quot;)">الحساب والمزامنة</button>'+
+   '<button class="btn soft" onclick="openPage(&quot;stats&quot;)">إحصائياتي</button>'+
+   '<button class="btn soft" onclick="openPage(&quot;support&quot;)">الدعم الفني</button></div></div>';
+}
+
 function renderWeek(){
  var box=document.getElementById("weekBox"); if(!box) return;
  var log=state.log||{}; var names=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
@@ -1212,4 +1303,4 @@ function gMemTap(btn){
    setTimeout(function(){ [a,b].forEach(function(x){ x.classList.remove("on"); x.textContent="؟"; }); memState.open=[]; },700);
   }
  }
-   }
+       }
