@@ -118,7 +118,7 @@ function renderGoalChips() {
   const streakTxt = state.streak > 0 ? (ico("fire") + " " + state.streak + " يوم") : "لسه مبدأتش";
   const goalHTML = '<div class="goalcard"><div class="goalrow"><div><b>هدف النهارده</b><br><span class="mini">' +
     state.xpToday + " من " + goalXP() + " XP</span></div><div class=\"ring\" style=\"--p:" + pct + '%\"><span>' + pct + '%</span></div></div>' +
-    '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+    '<div class="bar"><i style="transform:scaleX(' + (pct/100) + ')"></i></div>' +
     '<div class="goalrow"><span><svg class=ic><use href=#i-flame></use></svg> الستريك</span><b>' + streakTxt + '</b></div>' +
     '<div class="goalrow"><span>' + ico("star") + ' إجمالي XP</span><b>' + (state.points || 0) + '</b></div>' +
     (document.getElementById("goalCard") ? "" : '<button class="btn" onclick="openPage(\'path\')">افتح خريطة المسار ←</button>') + '</div>';
