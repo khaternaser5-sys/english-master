@@ -219,7 +219,7 @@ function chatMic(){
  try{chatRec.start()}catch(e){toast("مش قادر أشغل المايك")}
 }
 function chatFixHtml(f){
- const re=/[A-Za-z][A-Za-z0-9'’\-]*(?:[ ,]+[A-Za-z0-9][A-Za-z0-9'’\-]*)*\.?/g;
+ const re=/[A-Za-z][A-Za-z0-9'’\-]*(?:[ ,]+[A-Za-z0-9][A-Za-z0-9'’\-]*)*[.?!]?/g;
  let out='',inline='',last=0,m;
  const flush=function(){if(inline.trim()){out+='<span class="fxar">'+inline+'</span>';inline=''}};
  while((m=re.exec(f))){
