@@ -18,6 +18,8 @@ function openPage(id){
  if(id==="tests")renderTests(testLevel);
  if(id==="videos")renderVideos(videoCat);
  if(id==="podcasts")renderPodcasts();
+ if(id==="placement")renderPlacement();
+ if(id==="review")renderReview();
  if(id==="reading")renderReading(readingIndex);
  if(id==="writing")renderWriting(writingIndex);
  if(id==="listening")renderListening();
@@ -93,6 +95,8 @@ function renderStats(){
  const lp=document.getElementById("levelProgress");
  if(lp)lp.innerHTML=lvStats.map((s,i)=>`<div class="progressline" style="${i?"margin-top:14px":""}"><span>${s.k} (${s.d}/${s.n})</span><b>${s.p}%</b></div><div class="bar"><i style="width:${s.p}%"></i></div>`).join("");
  const hl=document.getElementById("homeLevel");if(hl)hl.textContent=done+" من "+total+" درس مكتمل";
+ const pb=document.getElementById("placeBanner");
+ if(pb)pb.innerHTML=state.placed?"":'<div class="banner"><span style="font-size:19px">🎯</span><div><b>ابدأ من مستواك</b><br>امتحان ١٨ سؤال بيقولك تبدأ من A1 ولا C1.</div><button class="btn soft" style="margin-right:auto" onclick="openPage(\'placement\')">حدد مستواك</button></div>';
 }
 function renderProgress(){
  renderStats();
