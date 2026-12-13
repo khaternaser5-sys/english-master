@@ -395,6 +395,18 @@ body.gated .authgate{display:flex;position:fixed;inset:0;z-index:80;background:r
 #dictResult .dsum{margin-top:10px;font-size:13px;color:#cfc7ea}
 #dictResult .dright{margin-top:8px;color:#a9ffd0;font-size:13.5px}
 #dictResult .dsent{direction:ltr;text-align:left;font-weight:600;margin-top:3px;font-size:14px}
+#gameArea .gword{font-size:26px;font-weight:800;letter-spacing:6px;direction:ltr;text-align:center;color:#fff;margin:10px 0}
+#gameArea .ghint{text-align:center;color:#a99dd0;font-size:13px;margin-bottom:12px}
+#gameArea .grow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;direction:ltr}
+#gameArea .glet{width:44px;height:48px;border-radius:12px;border:1px solid #ffffff26;background:#ffffff10;color:#fff;font-size:18px;font-weight:700;cursor:pointer}
+#gameArea .glet.used{opacity:.25;pointer-events:none}
+#gameArea .gslot{display:flex;gap:6px;justify-content:center;direction:ltr;margin:14px 0;flex-wrap:wrap}
+#gameArea .gbox{width:38px;height:46px;border-radius:10px;border:1px dashed #ffffff33;display:grid;place-items:center;font-size:18px;font-weight:800;color:#8ff0bb}
+#gameArea .gtile{padding:11px 14px;border-radius:12px;border:1px solid #ffffff26;background:#ffffff10;color:#fff;font-size:14px;cursor:pointer;min-width:110px;text-align:center}
+#gameArea .gtile.sel{border-color:#8b5cf6;background:#3a2a6b}
+#gameArea .gtile.done{background:#1c3b2e;color:#8ff0bb;border-color:#2e6b52;pointer-events:none}
+#gameArea .gtile.wrong{background:#3b1c26;color:#ff9fb0;border-color:#7a3247}
+#gameArea .gmsg{text-align:center;font-size:13px;margin-top:12px;color:#cfc7ea}
 </style>
 </head>
 <body>
@@ -486,6 +498,7 @@ body.gated .authgate{display:flex;position:fixed;inset:0;z-index:80;background:r
  <div class="hubgroup">المهارات</div>
  <div class="hub">
   <button class="hubrow" onclick="openPage('chat')"><span class="hubico">🤖</span><span class="hubtxt"><b>المحادثة مع مدرّس ذكي</b><small>اتكلم أو اكتب، والمدرّس يرد ويصحح</small></span><span class="hubarrow">‹</span></button>
+  <button class="hubrow" onclick="openPage('games')"><span class="hubico">🎮</span><span class="hubtxt"><b>ألعاب كلمات</b><small>رتب الحروف ووصّل الكلمة بمعناها</small></span><span class="hubarrow">‹</span></button>
   <button class="hubrow" onclick="openPage('dictation')"><span class="hubico">⌨️</span><span class="hubtxt"><b>الإملاء</b><small>اسمع الجملة واكتبها، واعرف كل كلمة صح ولا غلط</small></span><span class="hubarrow">‹</span></button>
   <button class="hubrow" onclick="openPage('listening')"><span class="hubico">🎧</span><span class="hubtxt"><b>الاستماع</b><small>اسمع وجاوب على سؤال الفهم</small></span><span class="hubarrow">‹</span></button>
   <button class="hubrow" onclick="openPage('speaking')"><span class="hubico">🗣️</span><span class="hubtxt"><b>التحدث والنطق</b><small>اتكلم والموقع يقيس نطقك</small></span><span class="hubarrow">‹</span></button>
@@ -528,9 +541,18 @@ body.gated .authgate{display:flex;position:fixed;inset:0;z-index:80;background:r
   <div id="dictResult" style="margin-top:14px"></div>
  </div>
 </section>
+
+<section class="page" id="games">
+ <h1 class="page-title">ألعاب كلمات</h1><p class="sub">لعبتين سريعتين على الكلمات اللي بتتعلمها. دقيقتين في اليوم ويفرقوا.</p>
+ <div class="scenes" id="gameTabs"><button class="chip on" data-g="scramble" onclick="gamePick('scramble')">🔤 ترتيب الحروف</button><button class="chip" data-g="match" onclick="gamePick('match')">🔗 توصيل المعاني</button></div>
+ <div class="panel" style="margin-top:6px">
+  <div class="goalrow"><span>نتيجتك</span><b id="gameScore">0</b></div>
+  <div id="gameArea" style="margin-top:12px"></div>
+ </div>
+</section>
 <section class="page" id="chat">
  <div class="chatshell">
-  <div class="chead"><div class="chead-l"><span class="cdot"></span><b>Adam</b><span class="mini">مدرّسك الذكي</span></div><div class="chead-r"><button class="iconbtn" id="chatCallBtn" onclick="chatToggleCall()" title="وضع المكالمة">🎧</button><button class="iconbtn" onclick="toggleChatOpts()" title="الصوت">⚙</button></div></div>
+  <div class="chead"><div class="chead-l"><span class="cdot"></span><b>Adam</b><span class="mini">مدرّسك الذكي</span></div><div class="chead-r"><span class="mini" id="speechState" style="margin-left:6px">الصوت؟</span><button class="iconbtn" id="chatSpeakBtn" onclick="testVoice()" title="جرّب الصوت">🔊</button><button class="iconbtn" id="chatCallBtn" onclick="chatToggleCall()" title="وضع المكالمة">🎧</button><button class="iconbtn" onclick="toggleChatOpts()" title="إعدادات الصوت">⚙</button></div></div>
   <div class="scenes" id="chatScenes"><button class="chip on" data-scene="auto" onclick="chatScene('auto')">أي موقف</button><button class="chip" data-scene="hotel" onclick="chatScene('hotel')">فندق</button><button class="chip" data-scene="interview" onclick="chatScene('interview')">مقابلة عمل</button><button class="chip" data-scene="restaurant" onclick="chatScene('restaurant')">مطعم</button><button class="chip" data-scene="meeting" onclick="chatScene('meeting')">اجتماع شغل</button><button class="chip" data-scene="intro" onclick="chatScene('intro')">تعريف بنفسك</button><button class="chip" data-scene="shopping" onclick="chatScene('shopping')">تسوق</button><button class="chip" data-scene="doctor" onclick="chatScene('doctor')">عند الدكتور</button><button class="chip" data-scene="airport" onclick="chatScene('airport')">المطار</button></div>
   <div class="chatopts" id="chatOpts"><label>الصوت<select id="voiceSel" onchange="setVoice(this.value)"></select></label><label>السرعة<select id="rateSel" onchange="setRate(this.value)"><option value="0.75">بطيء</option><option value="0.92">عادي</option><option value="1.05">سريع</option></select></label><button class="chip" onclick="testVoice()">جرّب الصوت</button></div>
   <div class="chatlog" id="chatLog"></div>
