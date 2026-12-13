@@ -2,10 +2,34 @@
 let state=JSON.parse(localStorage.getItem("emaState")||'null')||{done:[],points:0,words:[],daily:[],pron:{},tests:{}};
 if(!state.pron)state.pron={};if(!state.tests)state.tests={};if(!state.voice)state.voice="orion";
 let AURA_VOICES=[
- {id:'Christopher',name:'كريستوفر',desc:'صوت راجل واضح وهادي — مخارج حروف مظبوطة'},
- {id:'Guy',name:'جاي',desc:'صوت راجل أمريكي دافي — طبيعي ومريح للودن'}
+ {id:'am_michael',name:'مايكل',gender:'male',desc:'راجل أمريكي دافي وواضح — الصوت الافتراضي'},
+ {id:'am_puck',name:'باك',gender:'male',desc:'راجل أمريكي حيوي وودود'},
+ {id:'bm_george',name:'جورج',gender:'male',desc:'راجل بريطاني رصين وواضح'},
+ {id:'af_heart',name:'هارت',gender:'female',desc:'ست أمريكية دافية وطبيعية'},
+ {id:'af_bella',name:'بيلا',gender:'female',desc:'ست أمريكية واضحة ومشرقة'},
+ {id:'bf_emma',name:'إيما',gender:'female',desc:'ست بريطانية هادية وواضحة'}
 ];
-let VOICE_ALIAS={orion:"Achird",asteria:"Achird",zeus:"Iapetus",athena:"Achird",mutawali:"Achird"};
+let VOICE_ALIAS={orion:"am_michael",asteria:"af_bella",zeus:"am_puck",athena:"af_heart",mutawali:"am_michael",Achird:"am_michael",Iapetus:"am_puck",Christopher:"am_michael",Guy:"am_puck"};
+const AUDIO_BASE="https://english-master-f2k.pages.dev/audio/v1/";
+const VOICE_SLUG={am_michael:"michael",am_puck:"puck",bm_george:"george",af_heart:"heart",af_bella:"bella",bf_emma:"emma",Christopher:"michael",Guy:"puck"};
+function voiceSlug(){ var v=state.voice||"am_michael"; if(VOICE_ALIAS[v]) v=VOICE_ALIAS[v]; return VOICE_SLUG[v]||"christopher" }
+async function localClip(text){
+  try{
+    const norm=String(text||"").replace(/\s+/g," ").trim().toLowerCase();
+    if(!norm) return null;
+    const slug=voiceSlug();
+    const buf=await crypto.subtle.digest("SHA-256", new TextEncoder().encode(norm+"|"+slug));
+    const hex=Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0")}).join("").slice(0,12);
+    const r=await fetch(AUDIO_BASE+hex+"-"+slug+".mp3",{cache:"force-cache"});
+    if(r.ok){
+      const ct=String(r.headers.get("content-type")||"");
+      if(ct.indexOf("audio")<0) return null;
+      const b=await r.blob();
+      if(b.size>800 && b.size<400000) return b;
+    }
+  }catch(e){}
+  return null;
+}
 let __previewVoice=null;
 function auraVoice(){
   return 'Achird';
@@ -593,14 +617,19 @@ function renderChatVoicePanel(){
   const box=document.getElementById("voiceRows"); if(!box) return;
   let cur=(state.voice||"Achird"); if(VOICE_ALIAS[cur]) cur=VOICE_ALIAS[cur];
   if(cur!=="Achird"&&cur!=="Iapetus") cur="Achird";
-  box.innerHTML=AURA_VOICES.map(function(v){
-    const on=(cur===v.id);
-    return '<div class="voicePick'+(on?' on':'')+'">'+
-      '<div class="vmeta"><b>'+v.name+'</b><span>'+v.desc+'</span></div>'+
-      '<button class="iconbtn vprev" onclick="previewVoice(&quot;'+v.id+'&quot;)" title="اسمع '+v.name+'" aria-label="اسمع '+v.name+'"><svg class=ic><use href=#i-speaker></use></svg></button>'+
-      '<button class="btn '+(on?'':'soft')+'" onclick="setAuraVoice(&quot;'+v.id+'&quot;)" style="flex:none">'+(on?'مختار ✓':'اختار')+'</button>'+
-    '</div>';
-  }).join('');
+  const grp=function(g,label){
+    const list=AURA_VOICES.filter(function(v){return (v.gender||'male')===g});
+    if(!list.length) return '';
+    return '<div class="vgroup">'+label+'</div>'+list.map(function(v){
+      const on=(cur===v.id);
+      return '<div class="voicePick'+(on?' on':'')+'">'+
+        '<div class="vmeta"><b>'+v.name+'</b><span>'+v.desc+'</span></div>'+
+        '<button class="iconbtn vprev" onclick="previewVoice(&quot;'+v.id+'&quot;)" title="اسمع '+v.name+'" aria-label="اسمع '+v.name+'"><svg class=ic><use href=#i-speaker></use></svg></button>'+
+        '<button class="btn '+(on?'':'soft')+'" onclick="setAuraVoice(&quot;'+v.id+'&quot;)" style="flex:none">'+(on?'مختار ✓':'اختار')+'</button>'+
+      '</div>';
+    }).join('');
+  };
+  box.innerHTML=grp('male','أصوات رجالية')+grp('female','أصوات نسائية');
   const sw=document.getElementById("ttsSwitch");
   if(sw){ sw.classList.toggle("on",!state.ttsOff); sw.setAttribute("aria-checked", state.ttsOff?"false":"true") }
   const r=Number(ratePref)||1;
@@ -1663,4 +1692,4 @@ function gMemTap(btn){
    setTimeout(function(){ [a,b].forEach(function(x){ x.classList.remove("on"); x.textContent="؟"; }); memState.open=[]; },700);
   }
  }
-   }
+    }
