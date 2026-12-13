@@ -95,7 +95,7 @@ function startSpeechWatch() {
 }
 function speakNext() {
   const token = speechToken;
-  if (speechIdx >= speechQ.length) { if (speechWatch) { clearInterval(speechWatch); speechWatch = null; } return; }
+  if (speechIdx >= speechQ.length) { if (speechWatch) { clearInterval(speechWatch); speechWatch = null; } if (typeof chatCallMode!=="undefined" && chatCallMode) setTimeout(function(){try{startChatListen()}catch(e){}},700); return; }
   const text = speechQ[speechIdx++];
   const u = new SpeechSynthesisUtterance(text);
   const v = pickVoice(); if (v) u.voice = v;
@@ -207,18 +207,56 @@ function renderChat(){
  if(hint&&chatCount()>=CHAT_LIMIT)hint.textContent="وصلت للحد اليومي. جرب تاني بكرة، أو كمّل درس في مكتبة الدروس.";
  log.scrollTop=log.scrollHeight;
 }
-function chatMic(){
+let chatCallMode=false;
+function chatToggleCall(){
+ chatCallMode=!chatCallMode;
+ const b=document.getElementById("chatCallBtn");
+ if(b){b.textContent=chatCallMode?"⏹ اقفل المكالمة":"🎧 وضع المكالمة";b.classList.toggle("on",chatCallMode)}
+ if(chatCallMode){toast("وضع المكالمة شغال. اتكلم وهو هيسمعك ويرد بصوته.");startChatListen()}
+ else{try{chatRec&&chatRec.stop()}catch(e){};chatRec=null;try{stopSpeech()}catch(e){}}
+}
+function startChatListen(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){toast("المتصفح ده مش بيدعم المايك. اكتب في الخانة.");return}
- if(chatRec){try{chatRec.stop()}catch(e){};chatRec=null;return}
+ if(!SR){toast("المتصفح ده مش بيدعم المايك.");return}
+ if(chatRec)return;
+ if(window.speechSynthesis&&speechSynthesis.speaking)return;
  chatRec=new SR();chatRec.lang="en-US";chatRec.interimResults=true;chatRec.continuous=false;
  const btn=document.getElementById("chatMicBtn"); if(btn)btn.textContent="⏺";
  chatRec.onresult=(e)=>{let t="";for(const r of e.results)t+=r[0].transcript;const inp=document.getElementById("chatInput");if(inp)inp.value=t};
- chatRec.onerror=()=>{toast("مش سامعك. جرب تاني أو اكتب.")};
- chatRec.onend=()=>{chatRec=null;if(btn)btn.textContent="🎙️"};
- try{chatRec.start()}catch(e){toast("مش قادر أشغل المايك")}
+ chatRec.onerror=()=>{};
+ chatRec.onend=()=>{
+   chatRec=null;if(btn)btn.textContent="🎙️";
+   const inp=document.getElementById("chatInput");
+   const txt=inp?String(inp.value||"").trim():"";
+   if(chatCallMode&&txt){chatSend()}
+ };
+ try{chatRec.start()}catch(e){}
+}
+function chatMic(){
+ if(chatRec){try{chatRec.stop()}catch(e){};chatRec=null;const b=document.getElementById("chatMicBtn");if(b)b.textContent="🎙️";return}
+ startChatListen();
 }
 function chatFixHtml(f){
+ const rule=/^\s*القاعدة\s*[:：]/.test(f);
+ if(rule){
+   const lines=f.split(/\n+/).map(function(x){return x.trim()}).filter(Boolean);
+   const get=function(){for(var i=0;i<arguments.length;i++){var k=arguments[i];for(var j=0;j<lines.length;j++){if(lines[j].indexOf(k)===0)return lines[j].slice(k.length).replace(/^\s*[:：]\s*/,"").trim()}}return ""};
+   const ruleTxt=get("القاعدة","القاعده");
+   const corr=get("صحّح","صحح","التصحيح");
+   const ex=get("مثال");
+   let wrong="",right="";
+   if(corr.indexOf("←")>=0){var parts=corr.split("←");wrong=parts[0].trim();right=parts.slice(1).join("←").trim()}
+   else{right=corr}
+   var html='<div class="fx">';
+   if(ruleTxt)html+='<div class="fxr"><b>القاعدة:</b> '+chatBidi(ruleTxt)+'</div>';
+   if(wrong||right)html+='<div class="fxp"><span class="fxw">'+chatBidi(wrong)+'</span><span class="fxarr">←</span><span class="fxg">'+chatBidi(right)+'</span></div>';
+   if(ex){
+     var dash=ex.indexOf("—");
+     if(dash>0){html+='<div class="fxe"><b>مثال:</b><div class="fxen">'+chatEsc(ex.slice(0,dash).trim())+'</div><span class="fxgl">'+chatBidi(ex.slice(dash+1).trim())+'</span></div>'}
+     else{html+='<div class="fxe"><b>مثال:</b> '+chatBidi(ex)+'</div>'}
+   }
+   return html+'</div>';
+ }
  const re=/[A-Za-z][A-Za-z0-9'’\-]*(?:[ ,]+[A-Za-z0-9][A-Za-z0-9'’\-]*)*[.?!]?/g;
  let out='',inline='',last=0,m;
  const flush=function(){if(inline.trim()){out+='<span class="fxar">'+inline+'</span>';inline=''}};
@@ -240,7 +278,7 @@ function chatFixText(fix){
  return chatFixHtml(f);
 }
 async function chatCall(history){
- const r=await fetch(CHAT_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:history.slice(-8)})});
+ const r=await fetch(CHAT_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:history.slice(-16)})});
  let data=null; try{data=await r.json()}catch(e){}
  if(!r.ok){
    const err=new Error((data&&data.error)||("http "+r.status));
