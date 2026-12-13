@@ -673,7 +673,13 @@ body.gated .authgate{display:flex;position:fixed;inset:0;z-index:80;background:r
 </section>
 
 <section class="page" id="stories">
- <h1 class="page-title">قصص متدرجة</h1><p class="sub">قصة قصيرة لكل مستوى من A1 لـC2. اسمعها، اقرأ الترجمة لو حبيت، وبعدها جاوب على أسئلة الفهم.</p>
+ <h1 class="page-title">قصص متدرجة</h1><p class="sub">مكتبة قصص لكل مستوى من A1 لـC2، وزرار «قصة جديدة» يكتبلك قصة على مستواك ما قريتهاش قبل كده. اسمعها، اقرأ الترجمة لو حبيت، وبعدها جاوب على أسئلة الفهم.</p>
+ <div class="panel" style="margin-bottom:14px"><div class="head" style="margin-top:0"><h2>قصة جديدة ✨</h2><span class="mini">مش بتتكرر</span></div>
+  <div class="scenes" id="genLevels"><button class="chip on" data-lv="A1" onclick="genLevel('A1')">A1</button><button class="chip" data-lv="A2" onclick="genLevel('A2')">A2</button><button class="chip" data-lv="B1" onclick="genLevel('B1')">B1</button><button class="chip" data-lv="B2" onclick="genLevel('B2')">B2</button><button class="chip" data-lv="C1" onclick="genLevel('C1')">C1</button><button class="chip" data-lv="C2" onclick="genLevel('C2')">C2</button></div>
+  <button class="btn" id="genBtn" onclick="genStory()" style="margin-top:10px">✨ اكتبلي قصة جديدة</button>
+  <div id="genStatus" class="mini" style="margin-top:8px"></div>
+  <div id="genStory"></div>
+ </div>
  <div class="tabs" id="storyTabs"></div>
  <div id="storyBox"></div>
 </section>
