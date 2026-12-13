@@ -384,6 +384,14 @@ body.gated .authgate{display:flex;position:fixed;inset:0;z-index:80;background:r
 .csend{background:linear-gradient(135deg,#5368f5,#8b5cf6);color:#fff;font-size:19px;font-weight:700}
 .csend:disabled{opacity:.5}
 .chatwait{align-self:center;color:#8f86b8;font-size:12px}
+#dictResult .dwords{display:flex;flex-wrap:wrap;gap:5px;direction:ltr;justify-content:flex-start}
+#dictResult .dw{display:inline-block;padding:2px 6px;border-radius:6px;margin:2px;font-size:13.5px}
+#dictResult .ok{background:#1c3b2e;color:#8ff0bb}
+#dictResult .bad{background:#3b1c26;color:#ff9fb0;text-decoration:line-through}
+#dictResult .miss{background:#3a2f18;color:#ffd58a}
+#dictResult .dsum{margin-top:10px;font-size:13px;color:#cfc7ea}
+#dictResult .dright{margin-top:8px;color:#a9ffd0;font-size:13.5px}
+#dictResult .dsent{direction:ltr;text-align:left;font-weight:600;margin-top:3px;font-size:14px}
 </style>
 </head>
 <body class="gated">
@@ -475,6 +483,7 @@ body.gated .authgate{display:flex;position:fixed;inset:0;z-index:80;background:r
  <div class="hubgroup">المهارات</div>
  <div class="hub">
   <button class="hubrow" onclick="openPage('chat')"><span class="hubico">🤖</span><span class="hubtxt"><b>المحادثة مع مدرّس ذكي</b><small>اتكلم أو اكتب، والمدرّس يرد ويصحح</small></span><span class="hubarrow">‹</span></button>
+  <button class="hubrow" onclick="openPage('dictation')"><span class="hubico">⌨️</span><span class="hubtxt"><b>الإملاء</b><small>اسمع الجملة واكتبها، واعرف كل كلمة صح ولا غلط</small></span><span class="hubarrow">‹</span></button>
   <button class="hubrow" onclick="openPage('listening')"><span class="hubico">🎧</span><span class="hubtxt"><b>الاستماع</b><small>اسمع وجاوب على سؤال الفهم</small></span><span class="hubarrow">‹</span></button>
   <button class="hubrow" onclick="openPage('speaking')"><span class="hubico">🗣️</span><span class="hubtxt"><b>التحدث والنطق</b><small>اتكلم والموقع يقيس نطقك</small></span><span class="hubarrow">‹</span></button>
   <button class="hubrow" onclick="openPage('reading')"><span class="hubico">📖</span><span class="hubtxt"><b>القراءة</b><small>نص على قد مستواك وأسئلة</small></span><span class="hubarrow">‹</span></button>
@@ -497,6 +506,25 @@ body.gated .authgate{display:flex;position:fixed;inset:0;z-index:80;background:r
  </div>
 </section>
 
+
+<section class="page" id="dictation">
+ <h1 class="page-title">الإملاء</h1><p class="sub">اسمع الجملة، اكتبها زي ما سمعتها، والتطبيق يقولك كل كلمة صح ولا غلط.</p>
+ <div class="scenes" id="dictLevels"><button class="chip on" data-lv="all" onclick="dictLevel('all')">الكل</button><button class="chip" data-lv="A1" onclick="dictLevel('A1')">A1</button><button class="chip" data-lv="A2" onclick="dictLevel('A2')">A2</button><button class="chip" data-lv="B1" onclick="dictLevel('B1')">B1</button><button class="chip" data-lv="B2" onclick="dictLevel('B2')">B2</button><button class="chip" data-lv="C1" onclick="dictLevel('C1')">C1</button><button class="chip" data-lv="C2" onclick="dictLevel('C2')">C2</button></div>
+ <div class="panel" style="margin-top:6px">
+  <div class="goalrow"><span>الجملة <b id="dictIdx">1</b></span><b id="dictStats">0 / 0</b></div>
+  <div style="display:flex;gap:10px;align-items:center;margin:14px 0">
+   <button class="btn" onclick="dictPlay()">▶ اسمع الجملة</button>
+   <button class="btn soft" onclick="dictSlow()">🐢 بطيء</button>
+   <button class="btn gray" onclick="dictReveal()">شوف الجملة</button>
+  </div>
+  <input class="field" id="dictInput" dir="ltr" placeholder="اكتب الجملة هنا..." onkeydown="if(event.key==='Enter')dictCheck()">
+  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+   <button class="btn" onclick="dictCheck()">تحقق</button>
+   <button class="btn soft" onclick="dictNext()">الجملة اللي بعدها</button>
+  </div>
+  <div id="dictResult" style="margin-top:14px"></div>
+ </div>
+</section>
 <section class="page" id="chat">
  <div class="chatshell">
   <div class="chead"><div class="chead-l"><span class="cdot"></span><b>Adam</b><span class="mini">مدرّسك الذكي</span></div><div class="chead-r"><button class="iconbtn" id="chatCallBtn" onclick="chatToggleCall()" title="وضع المكالمة">🎧</button><button class="iconbtn" onclick="toggleChatOpts()" title="الصوت">⚙</button></div></div>
