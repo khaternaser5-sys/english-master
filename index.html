@@ -313,6 +313,7 @@ details summary{color:#fff}
  <button data-page="reading"><span class="ico">📖</span>القراءة Reading</button>
  <button data-page="writing"><span class="ico">✍️</span>الكتابة Writing</button>
  <button data-page="speaking"><span class="ico">🗣️</span>التحدث والنطق</button>
+ <button data-page="stories"><span class="ico">📚</span>قصص متدرجة</button>
  <button data-page="videos"><span class="ico">▶</span>فيديوهات الشرح</button>
  <button data-page="podcasts"><span class="ico">🎙</span>بودكاست Podcast</button></nav>
  <div class="nav-label">القياس</div><nav class="nav">
@@ -413,8 +414,14 @@ details summary{color:#fff}
  <div id="readingBox"></div>
 </section>
 
+<section class="page" id="stories">
+ <h1 class="page-title">قصص متدرجة</h1><p class="sub">قصة قصيرة لكل مستوى من A1 لـC2. اسمعها، اقرأ الترجمة لو حبيت، وبعدها جاوب على أسئلة الفهم.</p>
+ <div class="tabs" id="storyTabs"></div>
+ <div id="storyBox"></div>
+</section>
+
 <section class="page" id="writing">
- <h1 class="page-title">الكتابة Writing</h1><p class="sub">اكتب بنفسك. ستجد إرشادات ومراجعة أولية للكلمات والجمل، وليست تصحيحًا بشريًا أو ذكاءً اصطناعيًا.</p>
+ <h1 class="page-title">الكتابة Writing</h1><p class="sub">اكتب بنفسك، والتطبيق يصحح ويقولك الغلط ليه مش بس يصلحه: قواعد، إملاء، أدوات، وترقيم — مع نص مصحح جاهز تسمعه.</p>
  <div class="tabs" id="writingTabs"></div>
  <div class="panel" id="writingBox"></div>
 </section>
@@ -491,5 +498,6 @@ details summary{color:#fff}
 <script src="path.js"></script>
 <script src="tests-data.js"></script>
 <script src="tests.js"></script>
+<script src="study.js"></script>
 </body>
 </html>
