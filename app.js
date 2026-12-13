@@ -77,6 +77,40 @@ function clearToast(){
   }catch(e){}
 }
 
+
+/* ============ دورة حياة الصفحات — كل صفحة بتنضّف نفسها ============ */
+(function(){
+  if(window.__emaLifecycle) return;
+  window.__emaLifecycle=true;
+  var timers=new Set(), intervals=new Set(), cleanups={}, cur=null;
+  var _st=window.setTimeout, _ct=window.clearTimeout, _si=window.setInterval, _ci=window.clearInterval;
+  window.setTimeout=function(fn,ms){ var id=_st(function(){ timers.delete(id); try{ if(typeof fn==='function') fn() }catch(e){} }, ms); timers.add(id); return id };
+  window.clearTimeout=function(id){ timers.delete(id); return _ct(id) };
+  window.setInterval=function(fn,ms){ var id=_si(fn,ms); intervals.add(id); return id };
+  window.clearInterval=function(id){ intervals.delete(id); return _ci(id) };
+  window.emaOnPage=function(page,fn){ (cleanups[page]=cleanups[page]||[]).push(fn) };
+  window.emaPageTimers=function(){ return {timeouts:timers.size, intervals:intervals.size} };
+  window.emaPageLeave=function(page){
+    var list=cleanups[page]||[];
+    for(var i=list.length-1;i>=0;i--){ try{ list[i]() }catch(e){} }
+    cleanups[page]=[];
+    try{ stopNeural() }catch(e){}
+    try{ stopSpeech() }catch(e){}
+    try{ if(window.speechSynthesis) speechSynthesis.cancel() }catch(e){}
+    try{ if(ttsEl){ ttsEl.pause(); ttsEl.src="" } }catch(e){}
+    try{ if(typeof hfStopAll==="function") hfStopAll() }catch(e){}
+    try{ if(typeof chatStopAll==="function") chatStopAll() }catch(e){}
+    try{ if(typeof chatAbortCtl!=="undefined" && chatAbortCtl){ chatAbortCtl.abort(); chatAbortCtl=null } }catch(e){}
+    try{ timers.forEach(function(id){ _ct(id) }); timers.clear() }catch(e){}
+    try{ intervals.forEach(function(id){ _ci(id) }); intervals.clear() }catch(e){}
+    try{ window.__emaAudioOn=false }catch(e){}
+    try{ window.__emaAudioMode=null }catch(e){}
+    cur=null;
+  };
+  window.emaPageCurrent=function(){ return cur };
+  window.emaPageEnter=function(page){ cur=page };
+})();
+
 /* ============ التنقل ============ */
 var __extraLoading=false, __extraCbs=[];
 var EXTRA_PAGES={stories:1,news:1,work:1,glossary:1,phrasebook:1,reading:1,writing:1,listening:1,videos:1,podcasts:1,exams:1,tests:1};
@@ -110,6 +144,8 @@ function openPage(id,fromPop){
  try{
    var _cur=document.querySelector(".page.active"); var _curId=_cur?_cur.id:"";
    if(_curId!==id) clearToast();
+   if(_curId && _curId!==id){ try{ window.emaPageLeave(_curId) }catch(e){} }
+   try{ window.emaPageEnter(id) }catch(e){}
    if(_curId==="chat" && id!=="chat") chatClose();
    if(id==="chat" && _curId!=="chat") chatOpenReset();
  }catch(e){}
@@ -1692,4 +1728,4 @@ function gMemTap(btn){
    setTimeout(function(){ [a,b].forEach(function(x){ x.classList.remove("on"); x.textContent="؟"; }); memState.open=[]; },700);
   }
  }
-    }
+}
