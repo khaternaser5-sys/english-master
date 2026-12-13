@@ -117,11 +117,11 @@ function loadVoices(){
  try{if(typeof fillVoiceSel==="function")fillVoiceSel()}catch(e){}
 }
 if("speechSynthesis" in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
-let voicePref="auto", ratePref=0.92;
+let voicePref="auto", ratePref=1;
 try{voicePref=localStorage.getItem("emaVoice")||"auto"}catch(e){}
 try{var _r=parseFloat(localStorage.getItem("emaRate"));if(_r>0.5&&_r<1.6)ratePref=_r}catch(e){}
 function setVoice(n){voicePref=n;try{localStorage.setItem("emaVoice",n)}catch(e){};toast("تم اختيار الصوت")}
-function setRate(r){ratePref=parseFloat(r)||0.92;try{localStorage.setItem("emaRate",String(ratePref))}catch(e){};toast("سرعة القراءة اتظبطت")}
+function setRate(r){ratePref=parseFloat(r)||1;speechRate=ratePref;try{localStorage.setItem("emaRate",String(ratePref))}catch(e){}try{state.rate=ratePref;save()}catch(e){}try{toast("السرعة اتغيرت ✓")}catch(e){}}
 function testVoice(){
   const line="Hi! I am Adam, your English teacher. Let us practise together.";
   let el=null;
@@ -223,13 +223,13 @@ function speakNext() {
   if (!voicesLoaded.length) loadVoices();
   const u = new SpeechSynthesisUtterance(text);
   const v = isIOS() ? null : pickVoice(); if (v) u.voice = v;
-  u.lang = (v && v.lang) || "en-US"; u.rate = ratePref; u.pitch = 1; u.volume = 1;
+  u.lang = (v && v.lang) || "en-US"; u.rate = (typeof speechRate==="number"&&speechRate>0?speechRate:ratePref); u.pitch = 1; u.volume = 1;
   let started = false;
   u.onstart = function () { started = true; speechStatus(true); };
   u.onend = function () { if (token === speechToken) setTimeout(speakNext, 60); };
   u.onerror = function (ev) {
     if (!started && ev && (ev.error === "voice-unavailable" || ev.error === "synthesis-failed")) {
-      try { const u2 = new SpeechSynthesisUtterance(text); u2.lang = "en-US"; u2.rate = ratePref; speechSynthesis.speak(u2); started = true; speechStatus(true); } catch (e) {}
+      try { const u2 = new SpeechSynthesisUtterance(text); u2.lang = "en-US"; u2.rate = (typeof speechRate==="number"&&speechRate>0?speechRate:ratePref); speechSynthesis.speak(u2); started = true; speechStatus(true); } catch (e) {}
     }
     if (token === speechToken) setTimeout(speakNext, 60);
   };
@@ -294,7 +294,8 @@ function silentHint(){
   if(silentHintShown) return; silentHintShown=true;
   try{ toast("لو مش سامع الصوت: شيل زرار الصامت من جنب التليفون وارفع الصوت") }catch(e){}
 }
-async function playUrl(url, onEnd){
+async function playUrl(url, onEnd, rate){
+  try{ window.__emaLastRate = (Number(rate)>0?Number(rate):1) }catch(e){}
   const c=ac();
   if(c){
     try{
@@ -304,6 +305,7 @@ async function playUrl(url, onEnd){
         const buf=await new Promise(function(res,rej){ try{ c.decodeAudioData(arr,res,rej) }catch(e){ rej(e) } });
         if(ttsSrc){ try{ ttsSrc.onended=null; ttsSrc.stop(0) }catch(e){} }
         const src=c.createBufferSource(); src.buffer=buf; src.connect(c.destination);
+        try{ src.playbackRate.value = (Number(rate)>0 ? Number(rate) : 1) }catch(e){}
         src.onended=function(){ if(ttsSrc===src) ttsSrc=null; try{ onEnd&&onEnd() }catch(e){} };
         ttsSrc=src; src.start(0);
         window.__emaAudioMode="webaudio"; window.__emaAudioState=c.state; window.__emaAudioDur=Math.round(buf.duration*10)/10;
@@ -315,6 +317,7 @@ async function playUrl(url, onEnd){
   const a=audioEl();
   a.onended=function(){ try{ onEnd&&onEnd() }catch(e){} };
   a.onerror=function(){ ttsFailUi(ttsLastText) };
+  try{ a.playbackRate = (Number(rate)>0 ? Number(rate) : 1) }catch(e){}
   a.src=url;
   try{ a.load() }catch(e){}
   try{ await a.play(); window.__emaAudioMode="element"; window.__emaAudioState=ac()?ac().state:"none"; return "element" }
@@ -323,7 +326,7 @@ async function playUrl(url, onEnd){
     catch(e2){ ttsFailUi(ttsLastText); throw new Error("play blocked") }
   }
 }
-async function neuralSpeak(text){
+async function neuralSpeak(text, rate){
   const seq=++ttsSeq;
   ttsLastText=String(text||"");
   try{ stopSpeech(); }catch(e){}
@@ -350,21 +353,27 @@ async function neuralSpeak(text){
     else if(typeof chatCallMode!=="undefined"&&chatCallMode){ setTimeout(function(){try{startChatListen()}catch(e){}},450) }
   };
   if(typeof hfMode!=="undefined"&&hfMode) hfState("بيتكلم...");
-  await playUrl(url, done);
+  await playUrl(url, done, rate);
   speechStatus(true);
 }
-function speakText(t) {
+function speakText(t, rate) {
   const text=String(t||"").trim();
-  if(!text) return;
+  if(!text) return Promise.resolve(false);
+  const r=(rate!==undefined && rate!==null && Number(rate)>0) ? Number(rate) : (Number(ratePref)||1);
   stopNeural();
-  neuralSpeak(text).catch(function(){ browserSpeak(text) });
+  return neuralSpeak(text, r).then(function(){ return true }).catch(function(){
+    try{ browserSpeak(text, r) }catch(e){}
+    try{ toast("الصوت مش قادر يشتغل — جرّب تاني") }catch(e){}
+    return false;
+  });
 }
-function browserSpeak(t) {
+function browserSpeak(t, rate) {
   if (!("speechSynthesis" in window)) { toast("الصوت مش مدعوم في المتصفح ده"); return; }
   if (!voicesLoaded.length) loadVoices();
   const chunks = speechChunks(t);
   if (!chunks.length) return;
   stopSpeech();
+  speechRate=(Number(rate)>0?Number(rate):(Number(ratePref)||1));
   speechQ = chunks; speechIdx = 0;
   setTimeout(speakNext, 160);
 }
@@ -659,8 +668,17 @@ function dictShow(){
  if(!dictList.length){if(r)r.innerHTML='<div class="dsum">مفيش جمل في المستوى ده.</div>';return}
  dictCur=dictList[dictPos].s;
 }
-function dictPlay(){if(dictCur){ratePref=ratePref;speakText(dictCur)}}
-function dictSlow(){if(!dictCur)return;const old=ratePref;ratePref=0.65;speakText(dictCur);setTimeout(function(){ratePref=old},3000)}
+function dictPlay(){ if(!dictCur) return; setSlowBtn(false); speakText(dictCur) }
+function setSlowBtn(on){
+  try{ const b=document.getElementById("dictSlowBtn"); if(b) b.setAttribute("aria-pressed", on?"true":"false") }catch(e){}
+}
+function dictSlow(){
+  if(!dictCur){ try{toast("مفيش جملة جاهزة")}catch(e){} return }
+  setSlowBtn(true);
+  speakText(dictCur, 0.65).then(function(ok){ if(!ok) setSlowBtn(false) });
+  clearTimeout(window.__slowT);
+  window.__slowT=setTimeout(function(){ setSlowBtn(false) }, 7000);
+}
 function dictReveal(){const r=document.getElementById("dictResult");if(r&&dictCur)r.innerHTML='<div class="dright"><span>الجملة الصح:</span><div class="dsent" dir="ltr">'+esc(dictCur)+'</div></div>'}
 function dictNorm(w){return String(w||"").toLowerCase().replace(/[^a-z0-9']/g,"")}
 function dictCheck(){
