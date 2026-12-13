@@ -889,12 +889,12 @@ body.fs-chat #chat .chatlog{max-height:none}
 </section>
 <div class="footer">English Master Academy © 2026 — Learn a little every day. · <a href="#support" onclick="openPage('support');return false" style="color:#a9a2c8;text-decoration:underline">الدعم الفني</a></div>
 </div></main></div><div class="toast" id="toast"></div>
-<script src="app-data.js?v=78"></script>
-<script src="app.js?v=78"></script>
+<script src="app-data.js?v=79"></script>
+<script src="app.js?v=79"></script>
 <script>
 /* الحاجات اللي مش محتاجة أول شاشة بتتحمّل بعد load، وبعدها بنجهّز المحتوى اللي جاي في السكات */
 (function(){
-  var chain=["path.js?v=78","tests-data.js?v=78","tests.js?v=78","study.js?v=78","https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","auth.js?v=78"];
+  var chain=["path.js?v=79","tests-data.js?v=79","tests.js?v=79","study.js?v=79","https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","auth.js?v=79"];
   function next(){
     var src=chain.shift(); if(!src) return;
     var el=document.createElement("script"); el.src=src;
@@ -904,12 +904,18 @@ body.fs-chat #chat .chatlog{max-height:none}
   }
   function start(){
     next();
-    setTimeout(function(){
+    function warm(){
       try{
-        var l=document.createElement("link"); l.rel="prefetch"; l.href="app-data-2.js?v=78"; l.as="script";
-        document.head.appendChild(l);
+        var c=navigator.connection||{};
+        if(c.saveData) return;
+        if(/2g/.test(c.effectiveType||"")) return;
+        if(!document.querySelector('link[href*="app-data-2.js"]')){
+          var l=document.createElement("link"); l.rel="prefetch"; l.href="app-data-2.js?v=79"; l.as="script";
+          document.head.appendChild(l);
+        }
       }catch(e){}
-    }, 900);
+    }
+    if("requestIdleCallback" in window) requestIdleCallback(warm,{timeout:3000}); else setTimeout(warm,2500);
   }
   if(document.readyState==="complete") start(); else window.addEventListener("load", start);
 })();
