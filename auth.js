@@ -45,7 +45,8 @@ function gateFormHtml(inGate) {
     '<button class="btn gray" style="position:absolute;left:6px;top:50%;transform:translateY(-50%);padding:6px 10px;font-size:11px" onclick="togglePass()" id="passBtn">إظهار</button></div>' +
     '<div id="passHint" class="mini" style="margin-top:6px;min-height:16px"></div>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn" onclick="' + (authMode === "login" ? "doLogin" : "doSignup") + '()">' + (authMode === "login" ? "دخول" : "إنشاء حساب") + "</button>" +
-    '<button class="btn soft" onclick="showForgot()">نسيت كلمة السر؟</button></div><div id="authMsg"></div>' +
+    '<button class="btn soft" onclick="showForgot()">نسيت كلمة السر؟</button></div>' +
+    '<div style="margin-top:10px"><button class="btn gray" style="width:100%;font-size:12px" onclick="resendConfirm()">إعادة إرسال رابط التأكيد</button></div><div id="authMsg"></div>' +
     '<p class="muted" style="font-size:11px;margin-top:12px">التطبيق مجاني ومفيش إعلانات ولا تتبع ولا بيع بيانات. تقدمك بيتحفظ على حسابك.</p>' +
     (inGate ? '<button class="btn soft" style="width:100%;margin-top:10px" onclick="guestMode()">دخول كحساب ضيف</button><div class="mini" style="text-align:center;margin-top:6px;line-height:1.7">الضيف يفتح دروس وفيديوهات المستوى الأول بس، من غير اختبارات ولا مدرّس ذكي ولا حفظ للتقدم. سجّل حساب مجاني عشان تفتح كل حاجة.</div>' : '') +
     "</div>";
@@ -108,6 +109,15 @@ function togglePass() {
   if (!p) return;
   p.type = p.type === "password" ? "text" : "password";
   if (b) b.textContent = p.type === "password" ? "إظهار" : "إخفاء";
+}
+async function resendConfirm() {
+  const c = sbClient(); if (!c) { authMsg("محتاجين نت عشان نبعت الرابط."); return; }
+  const email = (document.getElementById("authEmail").value || "").trim();
+  if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { authMsg("اكتب إيميلك الأول في الخانة اللي فوق."); return; }
+  authMsg("بنبعت الرابط…", true);
+  const r = await c.auth.resend({ type: "signup", email: email });
+  if (r.error) { authMsg("مش قادر أبعت دلوقتي: " + r.error.message); return; }
+  authMsg("بعتنالك رابط تأكيد جديد على " + esc(email) + " ✓ افتح الإيميل واضغط الرابط، وبعدها سجّل دخول. لو مش لاقيه بص في Spam أو Promotions.", true);
 }
 async function doSignup() {
   const c = sbClient(); if (!c) return;
