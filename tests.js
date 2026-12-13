@@ -102,7 +102,7 @@ function finishQuiz(){
   const msg=pct>=90?"ممتاز! مستواك ثابت":pct>=70?"كويس جدًا، كمّل بنفس الروتين":pct>=50?"محتاج مراجعة، ابدأ بالكلمات اللي غلطت فيها":"متقلقش، راجع الدرس وجرب تاني";
   document.getElementById("testMeta").textContent="النتيجة: "+quiz.right+" من "+n;
   document.getElementById("testBox").innerHTML=
-    `<div style="text-align:center;padding:10px 0"><div class="stat-icon" style="margin:0 auto 10px">🎯</div>`+
+    `<div style="text-align:center;padding:10px 0"><div class="stat-icon" style="margin:0 auto 10px"><svg class=ic><use href=#i-target/></svg></div>`+
     `<h2 style="margin:0 0 6px">${pct}%</h2><p class="muted" style="margin:0 0 4px">${quiz.right} صح من ${n} • +${add} XP</p><p>${msg}</p></div>`+
     (quiz.wrong.length?`<div class="exercise"><b>راجع الغلط:</b><ul style="margin:8px 0;padding-inline-start:18px">${quiz.wrong.map(w=>`<li style="margin:4px 0">${w.q.replace(/<[^>]+>/g,"")} → <b>${w.o[w.a]}</b></li>`).join("")}</ul><button class="btn soft" onclick="retryWrong()">أعد الأسئلة الغلط</button></div>`:"")+
     `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn" onclick="startQuiz(${n})">اختبار جديد</button><button class="btn gray" onclick="renderTests()">غيّر التصنيف</button></div>`;
@@ -186,7 +186,7 @@ function placementNext() {
   save();
   const box = document.getElementById("placementBox");
   box.innerHTML =
-    '<div class="panel" style="text-align:center"><div class="stat-icon" style="margin:0 auto 10px">🎯</div>' +
+    '<div class="panel" style="text-align:center"><div class="stat-icon" style="margin:0 auto 10px"><svg class=ic><use href=#i-target/></svg></div>' +
     '<h2 style="margin:0 0 6px">مستواك: ' + lvl + "</h2>" +
     '<p class="muted" style="font-size:12px;margin:0">' + total + "</p>" +
     '<p style="margin:14px 0">نبدأ من دروس <b>' + lvl + "</b>، وأي حاجة أقل من كده تقدر تراجعها من مكتبة الدروس.</p>" +
