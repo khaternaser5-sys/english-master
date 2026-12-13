@@ -45,7 +45,10 @@ document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",(
 
 /* ============ الصوت ============ */
 let voicesLoaded=[];
-function loadVoices(){try{voicesLoaded=window.speechSynthesis?speechSynthesis.getVoices():[]}catch(e){voicesLoaded=[]}}
+function loadVoices(){
+ try{voicesLoaded=window.speechSynthesis?speechSynthesis.getVoices():[]}catch(e){voicesLoaded=[]}
+ try{if(typeof fillVoiceSel==="function")fillVoiceSel()}catch(e){}
+}
 if("speechSynthesis" in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
 let voicePref="auto", ratePref=0.92;
 try{voicePref=localStorage.getItem("emaVoice")||"auto"}catch(e){}
@@ -96,7 +99,7 @@ function stopSpeech() {
   speechToken++;
   speechQ = []; speechIdx = 0;
   if (speechWatch) { clearInterval(speechWatch); speechWatch = null; }
-  try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (e) {}
+  try { if ("speechSynthesis" in window && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel(); } catch (e) {}
 }
 function startSpeechWatch() {
   if (speechWatch) clearInterval(speechWatch);
@@ -107,16 +110,36 @@ function startSpeechWatch() {
     } catch (e) {}
   }, 4000);
 }
+let speechPrimed=false, lastNoAudioWarn=0;
+function primeSpeech(){
+ if(speechPrimed)return; speechPrimed=true;
+ try{
+   if(!("speechSynthesis" in window))return;
+   const u=new SpeechSynthesisUtterance(" ");
+   u.volume=0; u.rate=1; u.pitch=1; u.lang="en-US";
+   speechSynthesis.speak(u);
+ }catch(e){}
+}
+function warnNoAudio(){
+ const now=Date.now(); if(now-lastNoAudioWarn<45000)return; lastNoAudioWarn=now;
+ toast("مفيش صوت طالع من التليفون. اتأكد إن زرار الصامت (على الجنب) مش مقفول، وارفع الصوت. ولو التطبيق متثبت على الشاشة، جرّب تفتحه من المتصفح مرة.");
+}
+document.addEventListener("pointerdown",function(){primeSpeech()},true);
+document.addEventListener("touchstart",function(){primeSpeech()},true);
 function speakNext() {
   const token = speechToken;
   if (speechIdx >= speechQ.length) { if (speechWatch) { clearInterval(speechWatch); speechWatch = null; } if (typeof chatCallMode!=="undefined" && chatCallMode) setTimeout(function(){try{startChatListen()}catch(e){}},700); return; }
   const text = speechQ[speechIdx++];
+  if (!voicesLoaded.length) loadVoices();
   const u = new SpeechSynthesisUtterance(text);
   const v = pickVoice(); if (v) u.voice = v;
   u.lang = (v && v.lang) || "en-US"; u.rate = ratePref; u.pitch = 1; u.volume = 1;
+  let started = false;
+  u.onstart = function () { started = true; };
   u.onend = function () { if (token === speechToken) setTimeout(speakNext, 60); };
   u.onerror = function () { if (token === speechToken) setTimeout(speakNext, 60); };
   try { speechSynthesis.speak(u); } catch (e) {}
+  setTimeout(function(){ if(token===speechToken && !started) warnNoAudio(); }, 1900);
   startSpeechWatch();
 }
 function speechQueueInfo() { return { chunks: speechQ.length, idx: speechIdx }; }
@@ -127,7 +150,7 @@ function speakText(t) {
   if (!chunks.length) return;
   stopSpeech();
   speechQ = chunks; speechIdx = 0;
-  setTimeout(speakNext, 80);
+  setTimeout(speakNext, 160);
 }
 function speakQueueInfo() { return { chunks: speechQ.length, idx: speechIdx }; }
 
@@ -223,6 +246,7 @@ function renderChat(){
 }
 let chatCallMode=false;
 function chatToggleCall(){
+ primeSpeech();
  chatCallMode=!chatCallMode;
  const b=document.getElementById("chatCallBtn");
  if(b){b.textContent=chatCallMode?"⏹ اقفل المكالمة":"🎧 وضع المكالمة";b.classList.toggle("on",chatCallMode)}
@@ -247,6 +271,7 @@ function startChatListen(){
  try{chatRec.start()}catch(e){}
 }
 function chatMic(){
+ primeSpeech();
  if(chatRec){try{chatRec.stop()}catch(e){};chatRec=null;const b=document.getElementById("chatMicBtn");if(b)b.textContent="🎙️";return}
  startChatListen();
 }
@@ -716,4 +741,4 @@ function renderDailyPlan() {
   document.getElementById("planBar").style.width = p + "%";
   const tb = document.getElementById("planTotal");
   if (tb) tb.textContent = total + " دقيقة على قد مستواك";
-}
+  }
