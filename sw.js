@@ -1,6 +1,6 @@
-const CACHE = "ema-v10";
+const CACHE = "ema-v11";
 const CDN_CACHE = "ema-cdn-v1";
-const ASSETS = ["./", "./index.html", "./app-data.js", "./app.js", "./path.js", "./tests-data.js", "./tests.js", "./manifest.json", "./icon.svg", "./icon-maskable.svg"];
+const ASSETS = ["./", "./index.html", "./app-data.js", "./app.js", "./path.js", "./tests-data.js", "./tests.js", "./study.js", "./manifest.json", "./icon.svg", "./icon-maskable.svg"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
