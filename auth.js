@@ -1,0 +1,170 @@
+/* ============ الحساب والمزامنة (Supabase) ============ */
+const SB_URL = "https://pgqxtkekinxegrzailvd.supabase.co";
+const SB_KEY = "sb_publishable_rol3cprZWRCAIrwP67lbbA_LLxKrHq5";
+let sb = null, sbUser = null, authMode = "login", resetEmail = "", pendingPush = null;
+function sbClient() {
+  if (sb) return sb;
+  if (!window.supabase || !window.supabase.createClient) return null;
+  sb = window.supabase.createClient(SB_URL, SB_KEY);
+  return sb;
+}
+function authMsg(t, ok) {
+  const el = document.getElementById("authMsg");
+  if (el) el.innerHTML = '<div class="feedback ' + (ok ? "success" : "warning") + '" style="margin-top:10px">' + t + "</div>";
+}
+function renderAccount() {
+  const box = document.getElementById("accountBox");
+  if (!box) return;
+  if (!sbClient()) {
+    box.innerHTML = '<div class="panel"><p class="muted">مكتبة الحساب مش متحملة (يمكن مفيش إنترنت). كل حاجة شغالة محليًا زي ما هي، والمزامنة هتشتغل أول ما النت يرجع.</p></div>';
+    return;
+  }
+  if (sbUser) {
+    const meta = sbUser.user_metadata || {};
+    const at = meta.synced_at ? new Date(meta.synced_at).toLocaleString("ar-EG") : "لسه";
+    box.innerHTML = '<div class="panel"><h2>حسابك</h2>' +
+      '<div class="goalrow"><span>الإيميل</span><b dir="ltr">' + esc(sbUser.email || "") + "</b></div>" +
+      '<div class="goalrow"><span>آخر مزامنة</span><b>' + at + "</b></div>" +
+      '<p class="muted" style="font-size:12px;margin-top:10px">تقدمك بيتحفظ على حسابك، فتقدر تفتح التطبيق من أي جهاز وتلاقيه زي ما هو.</p>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" onclick="cloudPush(true)">مزامنة دلوقتي</button>' +
+      '<button class="btn soft" onclick="cloudPull(true)">اسحب من الحساب</button>' +
+      '<button class="btn gray" onclick="signOut()">تسجيل الخروج</button></div><div id="authMsg"></div></div>';
+    return;
+  }
+  box.innerHTML = '<div class="panel"><div class="tabs" style="margin-bottom:12px">' +
+    '<button class="' + (authMode === "login" ? "on" : "") + '" onclick="setAuthMode(\'login\')">دخول</button>' +
+    '<button class="' + (authMode === "signup" ? "on" : "") + '" onclick="setAuthMode(\'signup\')">حساب جديد</button></div>' +
+    '<label class="mini">الإيميل</label><input class="field" id="authEmail" type="email" dir="ltr" placeholder="you@example.com" autocomplete="email">' +
+    '<label class="mini" style="display:block;margin-top:10px">كلمة السر</label>' +
+    '<div style="position:relative"><input class="field" id="authPass" type="password" dir="ltr" placeholder="••••••••" autocomplete="current-password" style="padding-left:70px">' +
+    '<button class="btn gray" style="position:absolute;left:6px;top:50%;transform:translateY(-50%);padding:6px 10px;font-size:11px" onclick="togglePass()" id="passBtn">إظهار</button></div>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn" onclick="' + (authMode === "login" ? "doLogin" : "doSignup") + '()">' + (authMode === "login" ? "دخول" : "إنشاء حساب") + "</button>" +
+    '<button class="btn soft" onclick="showForgot()">نسيت كلمة السر؟</button></div><div id="authMsg"></div>' +
+    '<p class="muted" style="font-size:11px;margin-top:12px">التطبيق مجاني ومفيش إعلانات ولا تتبع ولا بيع بيانات. لو مش عايز حساب، كل حاجة شغالة وتتحفظ على جهازك.</p></div>';
+}
+function setAuthMode(m) { authMode = m; renderAccount(); }
+function togglePass() {
+  const p = document.getElementById("authPass"), b = document.getElementById("passBtn");
+  if (!p) return;
+  p.type = p.type === "password" ? "text" : "password";
+  if (b) b.textContent = p.type === "password" ? "إظهار" : "إخفاء";
+}
+async function doSignup() {
+  const c = sbClient(); if (!c) return;
+  const email = (document.getElementById("authEmail").value || "").trim();
+  const pass = (document.getElementById("authPass").value || "");
+  if (!email || pass.length < 6) { authMsg("اكتب إيميل صحيح وكلمة سر ٦ حروف على الأقل"); return; }
+  const r = await c.auth.signUp({ email: email, password: pass });
+  if (r.error) { authMsg(r.error.message); return; }
+  if (r.data.user && !r.data.session) { authMsg("بعتنالك رسالة تأكيد على الإيميل. افتحها واضغط التأكيد وبعدها سجّل الدخول.", true); return; }
+  authMsg("تم إنشاء الحساب ✓", true);
+  await afterAuth(r.data.session);
+}
+async function doLogin() {
+  const c = sbClient(); if (!c) return;
+  const email = (document.getElementById("authEmail").value || "").trim();
+  const pass = (document.getElementById("authPass").value || "");
+  const r = await c.auth.signInWithPassword({ email: email, password: pass });
+  if (r.error) { authMsg(r.error.message); return; }
+  await afterAuth(r.data.session);
+}
+async function afterAuth(session) {
+  sbUser = session ? session.user : null;
+  renderAccount();
+  if (sbUser) await cloudPull(false);
+}
+function showForgot() {
+  const box = document.getElementById("accountBox");
+  if (!box) return;
+  box.innerHTML = '<div class="panel"><h2>نسيت كلمة السر</h2>' +
+    '<p class="muted" style="font-size:12px">اكتب إيميلك، هنبعتلك كود ٦ أرقام. تدخله وتكتب كلمة سر جديدة.</p>' +
+    '<input class="field" id="fgEmail" type="email" dir="ltr" placeholder="you@example.com">' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" onclick="sendReset()">ابعت الكود</button><button class="btn gray" onclick="renderAccount()">رجوع</button></div><div id="authMsg"></div></div>';
+}
+async function sendReset() {
+  const c = sbClient(); if (!c) return;
+  const email = (document.getElementById("fgEmail").value || "").trim();
+  if (!email) { authMsg("اكتب الإيميل الأول"); return; }
+  const r = await c.auth.signInWithOtp({ email: email, options: { shouldCreateUser: false } });
+  if (r.error) { authMsg(r.error.message); return; }
+  resetEmail = email;
+  const box = document.getElementById("accountBox");
+  box.innerHTML = '<div class="panel"><h2>ادخل الكود</h2><p class="muted" style="font-size:12px">بعتنالك كود ٦ أرقام على ' + esc(email) + "</p>" +
+    '<input class="field" id="fgCode" dir="ltr" inputmode="numeric" maxlength="6" placeholder="123456" style="letter-spacing:6px;text-align:center;font-size:20px">' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" onclick="verifyReset()">تأكيد الكود</button><button class="btn gray" onclick="renderAccount()">رجوع</button></div><div id="authMsg"></div></div>';
+}
+async function verifyReset() {
+  const c = sbClient(); if (!c) return;
+  const token = (document.getElementById("fgCode").value || "").trim();
+  const r = await c.auth.verifyOtp({ email: resetEmail, token: token, type: "email" });
+  if (r.error) { authMsg("الكود مش صح أو انتهت مدته. جرّب تبعته تاني."); return; }
+  sbUser = r.data.session ? r.data.session.user : null;
+  const box = document.getElementById("accountBox");
+  box.innerHTML = '<div class="panel"><h2>كلمة سر جديدة</h2><p class="muted" style="font-size:12px">الكود صح ✓ اكتب كلمة السر الجديدة.</p>' +
+    '<div style="position:relative"><input class="field" id="newPass" type="password" dir="ltr" placeholder="كلمة السر الجديدة" style="padding-left:70px">' +
+    '<button class="btn gray" style="position:absolute;left:6px;top:50%;transform:translateY(-50%);padding:6px 10px;font-size:11px" onclick="(function(){var p=document.getElementById(\'newPass\');p.type=p.type===\'password\'?\'text\':\'password\';})()">إظهار</button></div>' +
+    '<button class="btn" style="margin-top:12px" onclick="setNewPass()">حفظ كلمة السر</button><div id="authMsg"></div></div>';
+}
+async function setNewPass() {
+  const c = sbClient(); if (!c) return;
+  const p = (document.getElementById("newPass").value || "");
+  if (p.length < 6) { authMsg("كلمة السر ٦ حروف على الأقل"); return; }
+  const r = await c.auth.updateUser({ password: p });
+  if (r.error) { authMsg(r.error.message); return; }
+  authMsg("اتغيرت كلمة السر ✓", true);
+  renderAccount();
+}
+function signOut() {
+  const c = sbClient(); if (c) c.auth.signOut();
+  sbUser = null; renderAccount();
+  toast("تم تسجيل الخروج. تقدمك على الجهاز زي ما هو.");
+}
+function cloudPayload() {
+  return { points: state.points || 0, done: state.done || [], words: state.words || [], myWords: state.myWords || [], srs: state.srs || {}, placed: state.placed || "", streak: state.streak || 0, bestStreak: state.bestStreak || 0, sessions: state.sessions || 0, xpToday: state.xpToday || 0, xpDay: state.xpDay || "", goalDays: state.goalDays || 0, daily: state.daily || [] };
+}
+async function cloudPush(manual) {
+  const c = sbClient(); if (!c || !sbUser) return;
+  const payload = cloudPayload();
+  payload.synced_at = new Date().toISOString();
+  const r = await c.auth.updateUser({ data: { progress: payload } });
+  if (r.error) { if (manual) authMsg(r.error.message); return; }
+  if (manual) authMsg("اتزامن ✓", true);
+  renderAccount();
+}
+async function cloudPull(manual) {
+  const c = sbClient(); if (!c || !sbUser) return;
+  const meta = sbUser.user_metadata || {};
+  const p = meta.progress;
+  if (!p) { await cloudPush(false); if (manual) authMsg("مفيش تقدم محفوظ على الحساب، رفعنا تقدم الجهاز.", true); return; }
+  const localDone = (state.done || []).length, serverDone = (p.done || []).length;
+  const serverWins = serverDone > localDone || (p.points || 0) > (state.points || 0);
+  if (serverWins) {
+    state.points = p.points || state.points;
+    state.done = p.done || state.done;
+    state.words = p.words || state.words;
+    state.myWords = p.myWords || state.myWords;
+    state.srs = p.srs || state.srs;
+    state.placed = p.placed || state.placed;
+    state.streak = p.streak || state.streak;
+    state.bestStreak = p.bestStreak || state.bestStreak;
+    state.sessions = p.sessions || state.sessions;
+    state.daily = p.daily || state.daily;
+    save(true);
+    if (manual) authMsg("تم سحب تقدمك من الحساب ✓", true);
+    if (typeof renderStats === "function") renderStats();
+    if (typeof renderReview === "function") renderReview();
+  } else {
+    await cloudPush(false);
+    if (manual) authMsg("تقدم الجهاز أحدث، رفعناه للحساب ✓", true);
+  }
+}
+function initAuth() {
+  const c = sbClient();
+  if (!c) return;
+  c.auth.getSession().then(function (r) {
+    sbUser = r.data && r.data.session ? r.data.session.user : null;
+    if (typeof renderAccount === "function") renderAccount();
+  });
+  c.auth.onAuthStateChange(function (_e, session) { sbUser = session ? session.user : null; });
+}
+window.addEventListener("load", function () { setTimeout(initAuth, 800); });
