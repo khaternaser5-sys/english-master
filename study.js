@@ -63,7 +63,7 @@ function reviewWriting() {
         return '<li style="margin:8px 0"><span dir="ltr" style="color:#ffd79a">' + esc(i.quote) + "</span><br>" + i.msg + (i.n > 1 ? " (تكررت " + i.n + " مرات)" : "") + "</li>";
       }).join("") + "</ul></div>";
     html += '<div class="exercise" style="margin-top:10px"><b>النص بعد التصحيح:</b><p dir="ltr" style="text-align:left;line-height:1.9">' + esc(res.fixed) + "</p>" +
-      '<button class="btn soft" style="margin-top:8px" onclick="speakText(this.dataset.s)" data-s="' + esc(res.fixed).replace(/"/g, "&quot;") + '">🔊 اسمع النص</button></div>';
+      '<button class="btn soft" style="margin-top:8px" onclick="speakText(this.dataset.s)" data-s="' + esc(res.fixed).replace(/"/g, "&quot;") + '"><svg class=ic><use href=#i-speaker/></svg> اسمع النص</button></div>';
   } else {
     html += '<div class="feedback success" style="margin-top:10px"><b>مفيش أخطاء من النوع اللي بنقيسه ✓</b><br>راجع بنفسك: هل كل جملة ليها فاعل وفعل؟ هل الأفعال في الزمن الصح؟</div>';
   }
@@ -84,9 +84,9 @@ function renderStories() {
   if (stories[storyIndex].level !== storyLv) { for (var k = 0; k < stories.length; k++) { if (stories[k].level === storyLv) { storyIndex = k; break; } } }
   tabs.innerHTML = levels.map(function (l) { var n = stories.filter(function (s) { return s.level === l; }).length; return '<button class="' + (l === storyLv ? "on" : "") + '" data-lv="' + l + '" onclick="storyLevel(this.dataset.lv)">' + l + " (" + n + ")</button>"; }).join("");
   var list = stories.map(function (s, i) { return { s: s, i: i }; }).filter(function (x) { return x.s.level === storyLv; });
-  var listHtml = '<div class="panel" style="margin-bottom:14px"><div class="head" style="margin-top:0"><h2>مكتبة ' + storyLv + '</h2><span class="mini">' + list.length + ' قصص</span></div>' + list.map(function (x) { return '<button class="hubrow" style="margin-bottom:8px" data-i="' + x.i + '" onclick="showStory(+this.dataset.i)"><span class="hubico">📖</span><span class="hubtxt"><b>' + x.s.title + '</b><small>' + x.s.text.split(" ").length + ' كلمة</small></span><span class="hubarrow">‹</span></button>'; }).join("") + "</div>";
+  var listHtml = '<div class="panel" style="margin-bottom:14px"><div class="head" style="margin-top:0"><h2>مكتبة ' + storyLv + '</h2><span class="mini">' + list.length + ' قصص</span></div>' + list.map(function (x) { return '<button class="hubrow" style="margin-bottom:8px" data-i="' + x.i + '" onclick="showStory(+this.dataset.i)"><span class="hubico"><svg class=ic><use href=#i-bookopen/></svg></span><span class="hubtxt"><b>' + x.s.title + '</b><small>' + x.s.text.split(" ").length + ' كلمة</small></span><span class="hubarrow">‹</span></button>'; }).join("") + "</div>";
   var s = stories[storyIndex];
-  box.innerHTML = listHtml + '<div class="panel"><span class="badge">' + s.level + ' • قصة</span><h2>' + s.title + '</h2>' + '<p dir="ltr" style="text-align:left;line-height:2;font-size:15px">' + s.text + "</p>" + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" onclick="speakText(this.dataset.s)" data-s="' + s.text.replace(/"/g, "&quot;") + '">🔊 اسمع القصة</button><button class="btn soft" onclick="toggleStoryAr()">إظهار الترجمة</button><button class="btn soft" onclick="saveStoryWords()">احفظ كلمات القصة</button></div>' + '<div id="storyAr" style="display:none;margin-top:12px"><p class="muted" style="line-height:2">' + s.ar + "</p></div></div>" + '<div class="panel" style="margin-top:14px"><h3>اختبر فهمك</h3>' + s.qs.map(function (q, qi) { return '<div style="margin:14px 0"><b dir="auto" style="display:block;margin-bottom:8px">' + (qi + 1) + ". " + q[0] + "</b>" + q[1].map(function (o, j) { return '<button class="option" id="sq' + qi + "_" + j + '" onclick="storyAnswer(' + qi + "," + j + ')">' + o + "</button>"; }).join("") + '<div id="sqf' + qi + '"></div></div>'; }).join("") + "</div>";
+  box.innerHTML = listHtml + '<div class="panel"><span class="badge">' + s.level + ' • قصة</span><h2>' + s.title + '</h2>' + '<p dir="ltr" style="text-align:left;line-height:2;font-size:15px">' + s.text + "</p>" + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" onclick="speakText(this.dataset.s)" data-s="' + s.text.replace(/"/g, "&quot;") + '"><svg class=ic><use href=#i-speaker/></svg> اسمع القصة</button><button class="btn soft" onclick="toggleStoryAr()">إظهار الترجمة</button><button class="btn soft" onclick="saveStoryWords()">احفظ كلمات القصة</button></div>' + '<div id="storyAr" style="display:none;margin-top:12px"><p class="muted" style="line-height:2">' + s.ar + "</p></div></div>" + '<div class="panel" style="margin-top:14px"><h3>اختبر فهمك</h3>' + s.qs.map(function (q, qi) { return '<div style="margin:14px 0"><b dir="auto" style="display:block;margin-bottom:8px">' + (qi + 1) + ". " + q[0] + "</b>" + q[1].map(function (o, j) { return '<button class="option" id="sq' + qi + "_" + j + '" onclick="storyAnswer(' + qi + "," + j + ')">' + o + "</button>"; }).join("") + '<div id="sqf' + qi + '"></div></div>'; }).join("") + "</div>";
 }
 function showStory(i) { storyIndex = i; renderStories(); window.scrollTo(0, 0); }
 function toggleStoryAr() {
@@ -133,7 +133,7 @@ function examReadingHTML(list, prefix) {
     '<span class="mini">' + (examReading + 1) + " من " + list.length + "</span></div>" +
     '<p dir="ltr" style="text-align:left;line-height:2;font-size:14px">' + r.text + "</p>" +
     '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn soft" onclick="examNextReading(' + list.length + ')">نص تاني</button>' +
-    '<button class="btn soft" onclick="speakText(this.dataset.s)" data-s="' + r.text.replace(/"/g, "&quot;") + '">🔊 اسمع النص</button></div></div>' +
+    '<button class="btn soft" onclick="speakText(this.dataset.s)" data-s="' + r.text.replace(/"/g, "&quot;") + '"><svg class=ic><use href=#i-speaker/></svg> اسمع النص</button></div></div>' +
     '<div class="panel" style="margin-top:14px"><h3>أسئلة الفهم</h3>' +
     r.qs.map(function (q, qi) {
       return '<div style="margin:14px 0"><b dir="auto" style="display:block;margin-bottom:8px">' + (qi + 1) + ". " + q[0] + "</b>" +
@@ -194,7 +194,7 @@ function ieltsHTML() {
     '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="examNextCue()">بطاقة تانية</button>' +
     '<button class="btn soft" onclick="toggleExamModel()">إظهار نموذج الإجابة</button></div>' +
     '<div id="examModel" style="display:none;margin-top:12px"><p dir="ltr" style="text-align:left;line-height:1.9">' + c.model + "</p>" +
-    '<button class="btn soft" onclick="speakText(this.dataset.s)" data-s="' + c.model.replace(/"/g, "&quot;") + '">🔊 اسمع النموذج</button></div></div>' +
+    '<button class="btn soft" onclick="speakText(this.dataset.s)" data-s="' + c.model.replace(/"/g, "&quot;") + '"><svg class=ic><use href=#i-speaker/></svg> اسمع النموذج</button></div></div>' +
     '<div class="panel" style="margin-top:14px"><h2>Writing Task 2</h2>' +
     exams.ielts.writing.map(function (w, i) {
       return '<div style="margin:14px 0"><b dir="auto">' + (i + 1) + ". " + w.prompt + "</b>" +
@@ -212,7 +212,7 @@ function toeflHTML() {
       return '<div style="margin:14px 0"><b dir="auto">' + (i + 1) + ". " + s.prompt + "</b>" +
         '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn soft" onclick="toggleTOEFLModel(' + i + ')">إظهار نموذج</button></div>' +
         '<div id="tm' + i + '" style="display:none;margin-top:10px"><p dir="ltr" style="text-align:left;line-height:1.9;font-size:13px">' + s.model + "</p>" +
-        '<button class="btn soft" onclick="speakText(this.dataset.s)" data-s="' + s.model.replace(/"/g, "&quot;") + '">🔊 اسمع</button></div></div>';
+        '<button class="btn soft" onclick="speakText(this.dataset.s)" data-s="' + s.model.replace(/"/g, "&quot;") + '"><svg class=ic><use href=#i-speaker/></svg> اسمع</button></div></div>';
     }).join("") + "</div>" +
     '<div style="margin-top:14px">' + examReadingHTML(exams.toefl.reading, "tr") + "</div>" +
     '<div class="panel" style="margin-top:14px"><h2>Structure — Written Expression</h2><p class="muted" style="font-size:12px">١٠ أسئلة قواعد بمستوى متقدم، زي جزء Structure في التوفل.</p><button class="btn" onclick="examDrill()">ابدأ ١٠ أسئلة</button><div id="examDrill" style="margin-top:12px"></div></div>';
@@ -276,7 +276,7 @@ async function genStory() {
     }).join("");
     out.innerHTML = '<div class="panel" style="margin-top:12px"><span class="badge">' + s.level + " • " + (s.genre || "قصة") + "</span>" +
       '<h2 style="margin:8px 0">' + s.title + "</h2>" +
-      '<button class="btn soft" onclick="speakText(this.dataset.s)" data-s="' + String(s.text).replace(/"/g, "&quot;") + '" style="margin-bottom:10px">🔊 اسمع القصة</button>' +
+      '<button class="btn soft" onclick="speakText(this.dataset.s)" data-s="' + String(s.text).replace(/"/g, "&quot;") + '" style="margin-bottom:10px"><svg class=ic><use href=#i-speaker/></svg> اسمع القصة</button>' +
       '<p dir="ltr" style="text-align:left;line-height:2;font-size:15px">' + s.text + "</p>" +
       (gloss ? "<h3 style='margin-top:16px'>كلمات من القصة</h3>" + gloss : "") +
       (qs ? "<h3 style='margin-top:16px'>أسئلة الفهم</h3>" + qs : "") + "</div>";
