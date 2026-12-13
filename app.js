@@ -21,8 +21,8 @@ function openPage(id,fromPop){
  if(id==="admin"&&!isAdminUser()){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));const nf=document.getElementById("notfound");if(nf)nf.classList.add("active");document.getElementById("crumb").textContent="";updateBackBar();window.scrollTo(0,0);return}
  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
  const p=document.getElementById(id); if(p)p.classList.add("active");
- const NAVPARENT={chat:"train","level-a1":"learn","level-a2":"learn","level-b1":"learn","level-b2":"learn","level-c1":"learn","level-c2":"learn",path:"learn",roadmap:"learn",lessons:"learn",grammar:"learn",vocab:"learn",plan:"learn",videos:"learn",podcasts:"learn",placement:"train",tests:"train",exams:"train",listening:"train",speaking:"train",reading:"train",writing:"train",stories:"train",review:"train",support:"about",progress:"me",mydict:"me",awards:"me",account:"me"};
- const TITLES={chat:"المحادثة مع مدرّس ذكي","level-a1":"A1 — خطة المستوى","level-a2":"A2 — خطة المستوى","level-b1":"B1 — خطة المستوى","level-b2":"B2 — خطة المستوى","level-c1":"C1 — خطة المستوى","level-c2":"C2 — خطة المستوى",home:"الرئيسية",learn:"اتعلّم",train:"اتدرّب",me:"أنا",about:"عن الأكاديمية",support:"الدعم الفني",admin:"لوحة الإدارة",path:"خطة التعلم",roadmap:"المستويات A1–C2",lessons:"مكتبة الدروس",grammar:"القواعد",vocab:"المفردات",plan:"خطتي اليومية",videos:"فيديوهات الشرح",podcasts:"بودكاست",placement:"تحديد المستوى",tests:"مركز الاختبارات",exams:"IELTS وTOEFL",listening:"الاستماع",speaking:"التحدث والنطق",reading:"القراءة",writing:"الكتابة",stories:"قصص متدرجة",review:"مراجعة الكلمات",progress:"تقدمي",mydict:"قاموسي",awards:"الإنجازات",account:"الحساب"};
+ const NAVPARENT={chat:"train","level-a1":"learn","level-a2":"learn","level-b1":"learn","level-b2":"learn","level-c1":"learn","level-c2":"learn",path:"learn",roadmap:"learn",lessons:"learn",grammar:"learn",vocab:"learn",plan:"learn",videos:"learn",podcasts:"learn",placement:"train",tests:"train",exams:"train",listening:"train",speaking:"train",reading:"train",writing:"train",stories:"train",review:"train",support:"about",games:"train",progress:"me",mydict:"me",awards:"me",account:"me"};
+ const TITLES={chat:"المحادثة مع مدرّس ذكي","level-a1":"A1 — خطة المستوى","level-a2":"A2 — خطة المستوى","level-b1":"B1 — خطة المستوى","level-b2":"B2 — خطة المستوى","level-c1":"C1 — خطة المستوى","level-c2":"C2 — خطة المستوى",home:"الرئيسية",learn:"اتعلّم",train:"اتدرّب",me:"أنا",about:"عن الأكاديمية",support:"الدعم الفني",admin:"لوحة الإدارة",games:"ألعاب كلمات",path:"خطة التعلم",roadmap:"المستويات A1–C2",lessons:"مكتبة الدروس",grammar:"القواعد",vocab:"المفردات",plan:"خطتي اليومية",videos:"فيديوهات الشرح",podcasts:"بودكاست",placement:"تحديد المستوى",tests:"مركز الاختبارات",exams:"IELTS وTOEFL",listening:"الاستماع",speaking:"التحدث والنطق",reading:"القراءة",writing:"الكتابة",stories:"قصص متدرجة",review:"مراجعة الكلمات",progress:"تقدمي",mydict:"قاموسي",awards:"الإنجازات",account:"الحساب"};
  const navKey=NAVPARENT[id]||id;
  document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===navKey));
  document.getElementById("crumb").textContent=TITLES[id]||"";
@@ -39,6 +39,7 @@ function openPage(id,fromPop){
  if(id==="account")renderAccount();
  if(id==="chat"){renderChat();fillVoiceSel()}
  if(id==="admin")renderAdmin();
+ if(id==="games"){if(!document.getElementById("gameArea").children.length)gamePick("scramble")}
  if(id==="dictation"){if(!dictList.length)dictBuild();dictShow()}
  if(id==="reading")renderReading(readingIndex);
  if(id==="writing")renderWriting(writingIndex);
@@ -67,7 +68,21 @@ try{voicePref=localStorage.getItem("emaVoice")||"auto"}catch(e){}
 try{var _r=parseFloat(localStorage.getItem("emaRate"));if(_r>0.5&&_r<1.6)ratePref=_r}catch(e){}
 function setVoice(n){voicePref=n;try{localStorage.setItem("emaVoice",n)}catch(e){};toast("تم اختيار الصوت")}
 function setRate(r){ratePref=parseFloat(r)||0.92;try{localStorage.setItem("emaRate",String(ratePref))}catch(e){};toast("سرعة القراءة اتظبطت")}
-function testVoice(){speakText("Hi! I am Adam, your English teacher. Let us practise together.")}
+function testVoice(){
+  const line="Hi! I am Adam, your English teacher. Let us practise together.";
+  try{
+    if(!("speechSynthesis" in window)){toast("المتصفح مش بيدعم الصوت");return}
+    primeSpeech();
+    if(speechSynthesis.resume)speechSynthesis.resume();
+    const u=new SpeechSynthesisUtterance(line);
+    u.lang="en-US"; u.rate=ratePref; u.volume=1;
+    u.onstart=function(){speechStatus(true)};
+    u.onerror=function(){speechStatus(false);toast("الصوت مش طالع. شوف زرار الصامت على جنب التليفون، وارفع الصوت.")};
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+    setTimeout(function(){ if(speechWorks===null){ speechStatus(false); toast("لو مفيش صوت: شيل زرار الصامت على جنب الآيفون، وارفع الصوت لأقصى حاجة، وبعدين جرّب تاني."); } }, 1600);
+  }catch(e){ toast("المتصفح مش بيدعم الصوت") }
+}
 function fillVoiceSel(){
  const sel=document.getElementById("voiceSel"); if(!sel)return;
  const list=voicesLoaded.filter(function(v){return /^en/i.test(v.lang)});
@@ -122,14 +137,22 @@ function startSpeechWatch() {
     } catch (e) {}
   }, 4000);
 }
-let speechPrimed=false, lastNoAudioWarn=0;
+let speechPrimed=false, lastNoAudioWarn=0, speechWorks=null;
+function isIOS(){try{return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)}catch(e){return false}}
+function speechStatus(ok){
+  speechWorks=ok;
+  const el=document.getElementById("speechState");
+  if(el){el.textContent=ok?"الصوت شغال 🔊":"الصوت مش طالع 🔇";el.style.color=ok?"#8ff0bb":"#ff9fb0"}
+}
 function primeSpeech(){
  if(speechPrimed)return; speechPrimed=true;
  try{
    if(!("speechSynthesis" in window))return;
-   const u=new SpeechSynthesisUtterance(" ");
-   u.volume=0; u.rate=1; u.pitch=1; u.lang="en-US";
+   if(!voicesLoaded.length)loadVoices();
+   const u=new SpeechSynthesisUtterance(".");
+   u.volume=0.01; u.rate=2; u.pitch=1; u.lang="en-US";
    speechSynthesis.speak(u);
+   if(speechSynthesis.resume)speechSynthesis.resume();
  }catch(e){}
 }
 function warnNoAudio(){
@@ -144,14 +167,19 @@ function speakNext() {
   const text = speechQ[speechIdx++];
   if (!voicesLoaded.length) loadVoices();
   const u = new SpeechSynthesisUtterance(text);
-  const v = pickVoice(); if (v) u.voice = v;
+  const v = isIOS() ? null : pickVoice(); if (v) u.voice = v;
   u.lang = (v && v.lang) || "en-US"; u.rate = ratePref; u.pitch = 1; u.volume = 1;
   let started = false;
-  u.onstart = function () { started = true; };
+  u.onstart = function () { started = true; speechStatus(true); };
   u.onend = function () { if (token === speechToken) setTimeout(speakNext, 60); };
-  u.onerror = function () { if (token === speechToken) setTimeout(speakNext, 60); };
-  try { speechSynthesis.speak(u); } catch (e) {}
-  setTimeout(function(){ if(token===speechToken && !started) warnNoAudio(); }, 1900);
+  u.onerror = function (ev) {
+    if (!started && ev && (ev.error === "voice-unavailable" || ev.error === "synthesis-failed")) {
+      try { const u2 = new SpeechSynthesisUtterance(text); u2.lang = "en-US"; u2.rate = ratePref; speechSynthesis.speak(u2); started = true; speechStatus(true); } catch (e) {}
+    }
+    if (token === speechToken) setTimeout(speakNext, 60);
+  };
+  try { if (speechSynthesis.resume) speechSynthesis.resume(); speechSynthesis.speak(u); } catch (e) {}
+  setTimeout(function(){ if(token===speechToken && !started){ speechStatus(false); warnNoAudio(); } }, 1900);
   startSpeechWatch();
 }
 function speechQueueInfo() { return { chunks: speechQ.length, idx: speechIdx }; }
@@ -249,6 +277,7 @@ function renderChat(){
  if(!chatMsgs.length){
    log.appendChild(chatBubble("ai","Hi! I'm Adam. What's your name?"));
    log.appendChild(chatBubble("fix","اكتب بالإنجليزي أو اضغط المايك. تصحيحك هيظهر في كل رسالة، ولو مش فاهم حاجة اكتبها بالعربي."));
+   if(speechWorks===null)log.appendChild(chatBubble("fix","لو مسمعتش صوت آدم: دوس على 🔊 فوق مرة واحدة، وشيل زرار الصامت من جنب التليفون."));
  }
  chatMsgs.forEach(m=>{log.appendChild(chatBubble(m.role==="user"?"me":"ai",m.content))});
  const left=document.getElementById("chatLeft");
@@ -443,6 +472,98 @@ function dictNext(){
  dictPos=(dictPos+1)%dictList.length;
  dictShow();
  setTimeout(dictPlay,300);
+}
+
+
+/* ============ ألعاب الكلمات ============ */
+let gameMode="scramble", gameScoreVal=0, gWord=null, gTyped=[], gTiles=[], gSel=null;
+function gamePick(m){
+ gameMode=m;
+ document.querySelectorAll("#gameTabs .chip").forEach(function(b){b.classList.toggle("on",b.dataset.g===m)});
+ gameScoreVal=0; const sc=document.getElementById("gameScore"); if(sc)sc.textContent="0";
+ gameNew();
+}
+function gPool(){
+ const src=(typeof words!=="undefined"?words:[]).filter(function(w){return w&&w[0]&&w[1]});
+ return src.length?src:[["Hello","مرحبا"]];
+}
+function gameNew(){ if(gameMode==="scramble")gScramble(); else gMatch(); }
+function gPickWord(){
+ const pool=gPool().filter(function(w){const ww=String(w[0]).replace(/[^A-Za-z]/g,"");return ww.length>=4&&ww.length<=10});
+ const p=pool.length?pool:gPool();
+ return p[Math.floor(Math.random()*p.length)];
+}
+function gScramble(){
+ const w=gPickWord();
+ const clean=String(w[0]).replace(/[^A-Za-z]/g,"");
+ gWord={en:clean,ar:w[1]||""}; gTyped=[];
+ const letters=clean.split("");
+ const shuffled=letters.slice().sort(function(){return Math.random()-0.5});
+ const area=document.getElementById("gameArea");
+ area.innerHTML='<div class="ghint">المعنى: '+esc(gWord.ar)+'</div>'+
+  '<div class="gslot">'+letters.map(function(_,i){return '<div class="gbox" data-slot="'+i+'"></div>'}).join("")+'</div>'+
+  '<div class="grow" id="gLetters">'+shuffled.map(function(ch,i){return '<button class="glet" data-ch="'+esc(ch)+'" onclick="gTap(this)">'+esc(ch)+'</button>'}).join("")+'</div>'+
+  '<div class="gmsg" id="gMsg">دوس الحروف بالترتيب.</div>'+
+  '<div style="text-align:center;margin-top:12px"><button class="btn soft" onclick="gScramble()">كلمة تانية</button></div>';
+}
+function gTap(btn){
+ if(!gWord)return;
+ const ch=btn.dataset.ch; btn.classList.add("used");
+ gTyped.push(ch);
+ const slots=document.querySelectorAll("#gameArea .gbox");
+ slots.forEach(function(b,i){b.textContent=gTyped[i]||""});
+ if(gTyped.length>=gWord.en.length)gCheck();
+}
+function gCheck(){
+ const got=gTyped.join("");
+ const msg=document.getElementById("gMsg");
+ if(got.toLowerCase()===gWord.en.toLowerCase()){
+   gameScoreVal++; document.getElementById("gameScore").textContent=String(gameScoreVal);
+   if(msg){msg.innerHTML='<b style="color:#8ff0bb">صح ✓ '+esc(gWord.en)+'</b>';}
+   setTimeout(gScramble,1100);
+ }else{
+   if(msg){msg.innerHTML='<b style="color:#ff9fb0">مش دقيق. جرّب تاني.</b>';}
+   setTimeout(function(){ if(gWord)gScramble() },1200);
+ }
+}
+function gMatch(){
+ const pool=gPool().slice();
+ const picks=[];
+ while(picks.length<4&&pool.length){picks.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}
+ gTiles=[];
+ picks.forEach(function(w,i){
+   gTiles.push({id:i,type:"en",txt:String(w[0])});
+   gTiles.push({id:i,type:"ar",txt:String(w[1])});
+ });
+ gTiles.sort(function(){return Math.random()-0.5});
+ gSel=null;
+ const area=document.getElementById("gameArea");
+ area.innerHTML='<div class="ghint">وصّل كل كلمة إنجليزي بمعناها العربي.</div>'+
+  '<div class="grow" id="gTiles">'+gTiles.map(function(t,i){return '<button class="gtile" data-i="'+i+'" onclick="gMatchTap(this)">'+esc(t.txt)+'</button>'}).join("")+'</div>'+
+  '<div class="gmsg" id="gMsg"></div>';
+}
+function gMatchTap(btn){
+ const i=Number(btn.dataset.i), t=gTiles[i];
+ if(!gSel){gSel={i:i,t:t};btn.classList.add("sel");return}
+ if(gSel.i===i){gSel=null;btn.classList.remove("sel");return}
+ const a=gSel, b={i:i,t:t};
+ if(a.t.id===b.t.id&&a.t.type!==b.t.type){
+   gameScoreVal++; document.getElementById("gameScore").textContent=String(gameScoreVal);
+   document.querySelectorAll('#gTiles .gtile[data-i="'+a.i+'"], #gTiles .gtile[data-i="'+b.i+'"]').forEach(function(x){x.classList.remove("sel");x.classList.add("done")});
+   gSel=null;
+   if(document.querySelectorAll("#gTiles .gtile.done").length>=8){
+     const m=document.getElementById("gMsg"); if(m)m.innerHTML='<b style="color:#8ff0bb">خلصت الجولة ✓</b>';
+     setTimeout(gMatch,900);
+   }
+ }else{
+   btn.classList.add("wrong");
+   document.querySelectorAll('#gTiles .gtile[data-i="'+a.i+'"]').forEach(function(x){x.classList.add("wrong")});
+   const m=document.getElementById("gMsg"); if(m)m.innerHTML='مش مطابق، جرّب تاني.';
+   setTimeout(function(){
+     document.querySelectorAll("#gTiles .gtile").forEach(function(x){x.classList.remove("wrong","sel")});
+     gSel=null;
+   },600);
+ }
 }
 
 /* ============ لوحة الإدارة ============ */
@@ -834,4 +955,4 @@ function renderDailyPlan() {
   document.getElementById("planBar").style.width = p + "%";
   const tb = document.getElementById("planTotal");
   if (tb) tb.textContent = total + " دقيقة على قد مستواك";
-  }
+   }
