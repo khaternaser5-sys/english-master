@@ -1024,12 +1024,12 @@ body.fs-chat #chat .chatlog{max-height:none}
  </div>
 </div>
 </main></div><div class="toast" id="toast"></div>
-<script src="app-data.js?v=90"></script>
-<script src="app.js?v=90"></script>
+<script src="app-data.js?v=91"></script>
+<script src="app.js?v=91"></script>
 <script>
 /* الحاجات اللي مش محتاجة أول شاشة بتتحمّل بعد load، وبعدها بنجهّز المحتوى اللي جاي في السكات */
 (function(){
-  var chain=["path.js?v=90","tests-data.js?v=90","tests.js?v=90","study.js?v=90","https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","auth.js?v=90"];
+  var chain=["path.js?v=91","tests-data.js?v=91","tests.js?v=91","study.js?v=91","https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","auth.js?v=91"];
   function next(){
     var src=chain.shift(); if(!src) return;
     var el=document.createElement("script"); el.src=src;
@@ -1045,7 +1045,7 @@ body.fs-chat #chat .chatlog{max-height:none}
         if(c.saveData) return;
         if(/2g/.test(c.effectiveType||"")) return;
         if(!document.querySelector('link[href*="app-data-2.js"]')){
-          var l=document.createElement("link"); l.rel="prefetch"; l.href="app-data-2.js?v=90"; l.as="script";
+          var l=document.createElement("link"); l.rel="prefetch"; l.href="app-data-2.js?v=91"; l.as="script";
           document.head.appendChild(l);
         }
       }catch(e){}
