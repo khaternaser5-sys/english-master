@@ -9,6 +9,15 @@ function sbClient() {
   sb = window.supabase.createClient(SB_URL, SB_KEY);
   return sb;
 }
+function authErr(msg) {
+  var m = String(msg || "").toLowerCase();
+  if (m.indexOf("rate limit") > -1) return "بعتنالك رسائل كتير في وقت قصير. استنى دقيقة وحاول تاني.";
+  if (m.indexOf("invalid login") > -1) return "الإيميل أو كلمة السر مش صح.";
+  if (m.indexOf("not confirmed") > -1) return "لازم تأكد إيميلك الأول. اضغط «إعادة إرسال رابط التأكيد» تحت.";
+  if (m.indexOf("user not found") > -1) return "مفيش حساب بالإيميل ده. اعمل حساب جديد.";
+  if (m.indexOf("password should be") > -1) return "كلمة السر قصيرة. ٨ حروف على الأقل.";
+  return "حصلت مشكلة، جرّب تاني بعد شوية.";
+}
 function authBox() {
   try { if (document.body.classList.contains("gated")) { const g = document.getElementById("gateBox"); if (g) return g; } } catch (e) {}
   return document.getElementById("accountBox") || document.getElementById("gateBox");
@@ -167,7 +176,7 @@ async function sendReset() {
   const email = (document.getElementById("fgEmail").value || "").trim();
   if (!email) { authMsg("اكتب الإيميل الأول"); return; }
   const r = await c.auth.signInWithOtp({ email: email, options: { shouldCreateUser: false } });
-  if (r.error) { authMsg(r.error.message); return; }
+  if (r.error) { authMsg(authErr(r.error.message)); return; }
   resetEmail = email;
   const box = authBox();
   box.innerHTML = '<div class="panel"><h2>ادخل الكود</h2><p class="muted" style="font-size:12px">بعتنالك كود ٦ أرقام على ' + esc(email) + "</p>" +
