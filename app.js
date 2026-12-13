@@ -182,7 +182,7 @@ function completeLesson(id){
 
 /* ============ المحادثة مع مدرّس ذكي ============ */
 const CHAT_API="https://text.pollinations.ai/openai";
-const CHAT_SYS="You are Adam, a warm English tutor for an Arabic-speaking learner. Always answer in simple English, 1-3 short sentences, then ask one short question to keep the conversation going. Your answer MUST have exactly two parts: the English reply, then a new line that begins with FIX: followed by a very short correction in Egyptian Arabic of the student's last message (grammar, word choice, or spelling). If the student's message was correct, write FIX: تمام كده. No markdown, no lists.";
+const CHAT_SYS="You are Adam, a warm English tutor for an Arabic-speaking learner. Always answer in simple English, 1-3 short sentences, and ask one short question to keep the conversation going. Your answer MUST be exactly two lines and nothing else. First line starts with REPLY: then your English reply. Second line starts with FIX: then a very short correction in Egyptian Arabic of the student\u0027s last message (grammar, word choice or spelling); if the message was already correct write exactly: \u0633\u0644\u064a\u0645\u0629. Never omit either line. No markdown, no lists, no extra text.";
 const CHAT_LIMIT=40;
 let chatMsgs=[], chatBusy=false, chatRec=null;
 function chatDay(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -214,45 +214,63 @@ function chatMic(){
  chatRec.onend=()=>{chatRec=null;if(btn)btn.textContent="🎙️"};
  try{chatRec.start()}catch(e){toast("مش قادر أشغل المايك")}
 }
+function chatParse(out){
+ const t=String(out||"").replace(/\r/g,"").trim();
+ const mF=t.match(/FIX\s*:\s*([\s\S]*)$/i);
+ if(!mF)return null;
+ const fix=mF[1].trim();
+ let head=t.slice(0,mF.index).replace(/REPLY\s*:\s*/i,"").trim();
+ if(!fix||!head)return null;
+ return {reply:head,fix:fix};
+}
+async function chatAsk(history,retry){
+ const sys=CHAT_SYS+(retry?" Your previous answer was rejected because it was missing the REPLY: line or the FIX: line. You MUST output both lines exactly.":"");
+ const msgs=[{role:"system",content:sys}].concat(history.slice(-8));
+ const r=await fetch(CHAT_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({model:"openai",messages:msgs,private:true,temperature:0.6})});
+ if(!r.ok)throw new Error("http "+r.status);
+ const data=await r.json();
+ const out=(data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content)||"";
+ const p=chatParse(out);
+ if(!p)throw new Error("nofix");
+ return p;
+}
+function chatFixText(fix){
+ const f=String(fix||"").trim();
+ if(/^(سليم|سليمة|صح|صحيحة|تمام|مفيش غلط|لا يوجد)/.test(f))return "تصحيح: الجملة سليمة ✅";
+ return "تصحيح: "+f;
+}
 async function chatSend(){
  if(chatBusy)return;
  const inp=document.getElementById("chatInput"); if(!inp)return;
  const text=(inp.value||"").trim(); if(!text)return;
  if(chatCount()>=CHAT_LIMIT){toast("وصلت للحد اليومي المجاني");return}
- inp.value=""; chatMsgs.push({role:"user",content:text}); chatBusy=true;
+ inp.value=""; chatBusy=true;
  const log=document.getElementById("chatLog");
+ const sendBtn=document.getElementById("chatSendBtn"); if(sendBtn)sendBtn.disabled=true;
+ const history=chatMsgs.concat([{role:"user",content:text}]);
  const wait=document.createElement("div");wait.className="chatwait";wait.textContent="بيفكر...";log.appendChild(wait);
  log.appendChild(chatBubble("me",text)); log.scrollTop=log.scrollHeight;
- const sendBtn=document.getElementById("chatSendBtn"); if(sendBtn)sendBtn.disabled=true;
- try{
-  const msgs=[{role:"system",content:CHAT_SYS}].concat(chatMsgs.slice(-8));
-  const r=await fetch(CHAT_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({model:"openai",messages:msgs,private:true,temperature:0.6})});
-  if(!r.ok)throw new Error("http "+r.status);
-  const data=await r.json();
-  let out=(data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content)||"";
-  out=out.replace(/\r/g,"").trim();
-  if(!out)throw new Error("empty");
-  let reply=out, fix="";
-  const m=out.match(/FIX:\s*([\s\S]*)$/i);
-  if(m){reply=out.slice(0,m.index).trim();fix=m[1].trim()}
-  reply=reply.replace(/^REPLY:\s*/i,"").trim();
-  chatBump();
-  chatMsgs.push({role:"assistant",content:reply});
-  if(wait.parentNode)wait.remove();
-  log.appendChild(chatBubble("ai",reply));
-  if(fix)log.appendChild(chatBubble("fix","تصحيح: "+fix));
-  log.scrollTop=log.scrollHeight;
-  try{speakText(reply,0.92)}catch(e){}
- }catch(err){
-  if(wait.parentNode)wait.remove();
-  log.appendChild(chatBubble("fix","الخدمة مش متاحة دلوقتي. جرب تاني بعد شوية، أو كمّل درس من المكتبة."));
-  log.scrollTop=log.scrollHeight;
- }finally{
-  chatBusy=false; if(sendBtn)sendBtn.disabled=false;
-  const left=document.getElementById("chatLeft"); if(left)left.textContent=Math.max(0,CHAT_LIMIT-chatCount())+" رسالة متبقية النهارده";
+ let parsed=null;
+ for(let i=0;i<3&&!parsed;i++){
+   try{ parsed=await chatAsk(history,i>0) }catch(e){ await new Promise(r=>setTimeout(r,1200+i*1300)) }
  }
+ if(wait.parentNode)wait.remove();
+ if(!parsed){
+   log.appendChild(chatBubble("fix","مقدرتش أرد برد كامل دلوقتي، فمش هسيبك من غير تصحيح. جرّب تبعت تاني بعد لحظة."));
+   log.scrollTop=log.scrollHeight;
+   chatBusy=false; if(sendBtn)sendBtn.disabled=false;
+   return;
+ }
+ chatBump();
+ chatMsgs.push({role:"user",content:text});
+ chatMsgs.push({role:"assistant",content:parsed.reply});
+ log.appendChild(chatBubble("ai",parsed.reply));
+ log.appendChild(chatBubble("fix",chatFixText(parsed.fix)));
+ log.scrollTop=log.scrollHeight;
+ try{speakText(parsed.reply,0.92)}catch(e){}
+ chatBusy=false; if(sendBtn)sendBtn.disabled=false;
+ const left=document.getElementById("chatLeft"); if(left)left.textContent=Math.max(0,CHAT_LIMIT-chatCount())+" رسالة متبقية النهارده";
 }
-
 /* ============ الإحصائيات ============ */
 function renderStats(){
  const total=lessons.length,done=state.done.length,pct=total?Math.round(done/total*100):0;
