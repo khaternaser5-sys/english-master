@@ -10,9 +10,11 @@ function toast(m){let t=document.getElementById("toast");t.textContent=m;t.class
 function openPage(id){
  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
  const p=document.getElementById(id); if(p)p.classList.add("active");
- document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));
- let b=document.querySelector(`[data-page="${id}"]`);
- document.getElementById("crumb").textContent=b?b.textContent.trim():"التعلم";
+ const NAVPARENT={path:"learn",roadmap:"learn",lessons:"learn",grammar:"learn",vocab:"learn",plan:"learn",videos:"learn",podcasts:"learn",placement:"train",tests:"train",exams:"train",listening:"train",speaking:"train",reading:"train",writing:"train",stories:"train",review:"train",progress:"me",mydict:"me",awards:"me",account:"me"};
+ const TITLES={home:"الرئيسية",learn:"اتعلّم",train:"اتدرّب",me:"أنا",about:"عن الأكاديمية",path:"خطة التعلم",roadmap:"المستويات A1–C2",lessons:"مكتبة الدروس",grammar:"القواعد",vocab:"المفردات",plan:"خطتي اليومية",videos:"فيديوهات الشرح",podcasts:"بودكاست",placement:"تحديد المستوى",tests:"مركز الاختبارات",exams:"IELTS وTOEFL",listening:"الاستماع",speaking:"التحدث والنطق",reading:"القراءة",writing:"الكتابة",stories:"قصص متدرجة",review:"مراجعة الكلمات",progress:"تقدمي",mydict:"قاموسي",awards:"الإنجازات",account:"الحساب"};
+ const navKey=NAVPARENT[id]||id;
+ document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===navKey));
+ document.getElementById("crumb").textContent=TITLES[id]||"";
  document.getElementById("sidebar").classList.remove("open");
  if(id==="progress")renderProgress();
  if(id==="tests")renderTests(testLevel);
@@ -29,6 +31,10 @@ function openPage(id){
  if(id==="listening")renderListening();
  if(id==="speaking"){renderSpeaking();renderPron();}
  window.scrollTo(0,0);
+}
+function startHere(){
+ try{ if(state&&state.done&&state.done.length){ openPage("plan"); return; } }catch(e){}
+ openPage("lessons");
 }
 document.getElementById("menuBtn").addEventListener("click",()=>document.getElementById("sidebar").classList.toggle("open"));
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>openPage(b.dataset.page)));
