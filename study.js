@@ -73,29 +73,20 @@ function reviewWriting() {
 }
 
 /* ============ القصص المتدرجة ============ */
-let storyIndex = 0;
+let storyIndex = 0, storyLv = "A1";
+function storyLevels() { var seen = {}; var out = []; stories.forEach(function (s) { if (!seen[s.level]) { seen[s.level] = 1; out.push(s.level); } }); return out; }
+function storyLevel(l) { storyLv = l; for (var k = 0; k < stories.length; k++) { if (stories[k].level === l) { storyIndex = k; break; } } renderStories(); }
 function renderStories() {
-  const tabs = document.getElementById("storyTabs");
-  const box = document.getElementById("storyBox");
+  var tabs = document.getElementById("storyTabs"); var box = document.getElementById("storyBox");
   if (!tabs || !box) return;
-  tabs.innerHTML = stories.map(function (s, i) {
-    return '<button class="' + (i === storyIndex ? "on" : "") + '" onclick="showStory(' + i + ')">' + s.level + "</button>";
-  }).join("");
-  const s = stories[storyIndex];
-  box.innerHTML =
-    '<div class="panel"><span class="badge">' + s.level + " • قصة</span><h2>" + s.title + "</h2>" +
-    '<p dir="ltr" style="text-align:left;line-height:2;font-size:15px">' + s.text + "</p>" +
-    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" onclick="speakText(this.dataset.s)" data-s="' + s.text.replace(/"/g, "&quot;") + '">🔊 اسمع القصة</button>' +
-    '<button class="btn soft" onclick="toggleStoryAr()">إظهار الترجمة</button>' +
-    '<button class="btn soft" onclick="saveStoryWords()">احفظ كلمات القصة</button></div>' +
-    '<div id="storyAr" style="display:none;margin-top:12px"><p class="muted" style="line-height:2">' + s.ar + "</p></div>" +
-    "</div>" +
-    '<div class="panel" style="margin-top:14px"><h3>اختبر فهمك</h3>' +
-    s.qs.map(function (q, qi) {
-      return '<div style="margin:14px 0"><b dir="auto" style="display:block;margin-bottom:8px">' + (qi + 1) + ". " + q[0] + "</b>" +
-        q[1].map(function (o, j) { return '<button class="option" id="sq' + qi + '_' + j + '" onclick="storyAnswer(' + qi + "," + j + ')">' + o + "</button>"; }).join("") +
-        '<div id="sqf' + qi + '"></div></div>';
-    }).join("") + "</div>";
+  var levels = storyLevels();
+  if (levels.indexOf(storyLv) < 0) storyLv = levels[0];
+  if (stories[storyIndex].level !== storyLv) { for (var k = 0; k < stories.length; k++) { if (stories[k].level === storyLv) { storyIndex = k; break; } } }
+  tabs.innerHTML = levels.map(function (l) { var n = stories.filter(function (s) { return s.level === l; }).length; return '<button class="' + (l === storyLv ? "on" : "") + '" data-lv="' + l + '" onclick="storyLevel(this.dataset.lv)">' + l + " (" + n + ")</button>"; }).join("");
+  var list = stories.map(function (s, i) { return { s: s, i: i }; }).filter(function (x) { return x.s.level === storyLv; });
+  var listHtml = '<div class="panel" style="margin-bottom:14px"><div class="head" style="margin-top:0"><h2>مكتبة ' + storyLv + '</h2><span class="mini">' + list.length + ' قصص</span></div>' + list.map(function (x) { return '<button class="hubrow" style="margin-bottom:8px" data-i="' + x.i + '" onclick="showStory(+this.dataset.i)"><span class="hubico">📖</span><span class="hubtxt"><b>' + x.s.title + '</b><small>' + x.s.text.split(" ").length + ' كلمة</small></span><span class="hubarrow">‹</span></button>'; }).join("") + "</div>";
+  var s = stories[storyIndex];
+  box.innerHTML = listHtml + '<div class="panel"><span class="badge">' + s.level + ' • قصة</span><h2>' + s.title + '</h2>' + '<p dir="ltr" style="text-align:left;line-height:2;font-size:15px">' + s.text + "</p>" + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" onclick="speakText(this.dataset.s)" data-s="' + s.text.replace(/"/g, "&quot;") + '">🔊 اسمع القصة</button><button class="btn soft" onclick="toggleStoryAr()">إظهار الترجمة</button><button class="btn soft" onclick="saveStoryWords()">احفظ كلمات القصة</button></div>' + '<div id="storyAr" style="display:none;margin-top:12px"><p class="muted" style="line-height:2">' + s.ar + "</p></div></div>" + '<div class="panel" style="margin-top:14px"><h3>اختبر فهمك</h3>' + s.qs.map(function (q, qi) { return '<div style="margin:14px 0"><b dir="auto" style="display:block;margin-bottom:8px">' + (qi + 1) + ". " + q[0] + "</b>" + q[1].map(function (o, j) { return '<button class="option" id="sq' + qi + "_" + j + '" onclick="storyAnswer(' + qi + "," + j + ')">' + o + "</button>"; }).join("") + '<div id="sqf' + qi + '"></div></div>'; }).join("") + "</div>";
 }
 function showStory(i) { storyIndex = i; renderStories(); window.scrollTo(0, 0); }
 function toggleStoryAr() {
