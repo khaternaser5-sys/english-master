@@ -19,10 +19,42 @@ function guestBlocked(id){
 function toast(m){let t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2300)}
 
 /* ============ التنقل ============ */
+var __extraLoading=false, __extraCbs=[];
+var EXTRA_PAGES={stories:1,news:1,work:1,glossary:1,phrasebook:1,reading:1,writing:1,listening:1,videos:1,podcasts:1,exams:1,tests:1};
+function extraReady(){ return window.__EMA_EXTRA===true }
+function showLoadBar(on){
+  var el=document.getElementById("loadBar");
+  if(on){
+    if(!el){
+      el=document.createElement("div");
+      el.id="loadBar";
+      el.style.cssText="position:fixed;left:0;right:0;top:0;z-index:80;padding:10px 14px;text-align:center;font-size:13px;font-weight:700;color:#fff;background:linear-gradient(90deg,#5b6cff,#8a5bff);box-shadow:0 2px 10px #0006";
+      el.textContent="بيحمّل المحتوى...";
+      document.body.appendChild(el);
+    }
+  } else if(el){ el.remove() }
+}
+function ensureExtra(cb){
+  if(extraReady()){ cb(); return }
+  __extraCbs.push(cb);
+  if(__extraLoading) return;
+  __extraLoading=true;
+  var s=document.createElement("script");
+  s.src="app-data-2.js?v=1";
+  s.onload=function(){ __extraLoading=false; var q=__extraCbs; __extraCbs=[]; q.forEach(function(f){try{f()}catch(e){}}) };
+  s.onerror=function(){ __extraLoading=false; toast("مش قادر أحمّل المحتوى. اتأكد من النت وجرب تاني."); var q=__extraCbs; __extraCbs=[]; q.forEach(function(f){try{f()}catch(e){}}) };
+  document.body.appendChild(s);
+}
 let navCur="home";
 function openPage(id,fromPop){
  if(guestBlocked(id))return;
  if(id==="admin"&&!isAdminUser()){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));const nf=document.getElementById("notfound");if(nf)nf.classList.add("active");document.getElementById("crumb").textContent="";updateBackBar();window.scrollTo(0,0);return}
+ if(EXTRA_PAGES[id] && !extraReady()){
+   var cur=document.getElementById("crumb"); if(cur) cur.textContent="بيحمّل...";
+   showLoadBar(true);
+   ensureExtra(function(){ showLoadBar(false); openPage(id,fromPop) });
+   return;
+ }
  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
  const p=document.getElementById(id); if(p)p.classList.add("active");
  const NAVPARENT={settings:"me",stats:"me",news:"train",work:"learn",glossary:"learn",phrasebook:"learn",chat:"train","level-a1":"learn","level-a2":"learn","level-b1":"learn","level-b2":"learn","level-c1":"learn","level-c2":"learn",path:"learn",roadmap:"learn",lessons:"learn",grammar:"learn",vocab:"learn",plan:"learn",videos:"learn",podcasts:"learn",placement:"train",tests:"train",exams:"train",listening:"train",speaking:"train",reading:"train",writing:"train",stories:"train",review:"train",support:"about",games:"train",progress:"me",mydict:"me",awards:"me",account:"me"};
@@ -1063,7 +1095,9 @@ window.addEventListener("popstate",function(e){
 updateBackBar();
 
 /* ============ بدء التشغيل ============ */
-renderLessons();renderStats();renderWord();renderGrammar();renderListening();renderReading(0);renderWriting(0);renderSpeaking();renderPron();renderVideos("الكل");renderTests("A1");renderPlan();
+renderLessons();renderStats();renderWord();renderGrammar();renderSpeaking();renderPlan();
+function __bootExtra(){ try{ renderListening();renderReading(0);renderWriting(0);renderVideos("الكل");renderTests("A1");renderPron(); }catch(e){} }
+/* extra data loads on demand */
 if(micBlockedByHttp()&&SR){/* note only */}
 
 /* ============ القاموس الشخصي ============ */
@@ -1303,4 +1337,4 @@ function gMemTap(btn){
    setTimeout(function(){ [a,b].forEach(function(x){ x.classList.remove("on"); x.textContent="؟"; }); memState.open=[]; },700);
   }
  }
-       }
+}
