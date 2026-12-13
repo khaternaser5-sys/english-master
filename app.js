@@ -28,6 +28,7 @@ function openPage(id,fromPop){
  if(id==="exams")renderExams();
  if(id==="account")renderAccount();
  if(id==="chat"){renderChat();fillVoiceSel()}
+ if(id==="dictation"){if(!dictList.length)dictBuild();dictShow()}
  if(id==="reading")renderReading(readingIndex);
  if(id==="writing")renderWriting(writingIndex);
  if(id==="listening")renderListening();
@@ -371,6 +372,67 @@ async function chatSend(){
  chatBusy=false; if(sendBtn)sendBtn.disabled=false;
  const left=document.getElementById("chatLeft"); if(left)left.textContent=Math.max(0,CHAT_LIMIT-chatCount())+" رسالة متبقية النهارده";
 }
+
+/* ============ الإملاء ============ */
+let dictLv="all", dictList=[], dictPos=0, dictDone=0, dictRight=0, dictCur="";
+function dictBuild(){
+ const src=(typeof lessons!=="undefined"?lessons:[]).filter(function(l){return dictLv==="all"||l.level===dictLv});
+ const out=[];
+ src.forEach(function(l){
+   (l.phrases||[]).forEach(function(ph){
+     const s=String(ph[3]||"").trim();
+     const w=s.split(/\s+/).length;
+     if(s && w>=3 && w<=14) out.push({s:s,ar:ph[1]||"",lv:l.level});
+   });
+ });
+ dictList=out; dictPos=0; dictCur="";
+}
+function dictLevel(lv){
+ dictLv=lv;
+ document.querySelectorAll("#dictLevels .chip").forEach(function(b){b.classList.toggle("on",b.dataset.lv===lv)});
+ dictBuild(); dictShow();
+}
+function dictShow(){
+ const idxEl=document.getElementById("dictIdx"), st=document.getElementById("dictStats");
+ if(idxEl)idxEl.textContent=dictList.length?String(dictPos+1):"0";
+ if(st)st.textContent="صح "+dictRight+" من "+dictDone;
+ const r=document.getElementById("dictResult"); if(r)r.innerHTML="";
+ const inp=document.getElementById("dictInput"); if(inp)inp.value="";
+ if(!dictList.length){if(r)r.innerHTML='<div class="dsum">مفيش جمل في المستوى ده.</div>';return}
+ dictCur=dictList[dictPos].s;
+}
+function dictPlay(){if(dictCur){ratePref=ratePref;speakText(dictCur)}}
+function dictSlow(){if(!dictCur)return;const old=ratePref;ratePref=0.65;speakText(dictCur);setTimeout(function(){ratePref=old},3000)}
+function dictReveal(){const r=document.getElementById("dictResult");if(r&&dictCur)r.innerHTML='<div class="dright"><span>الجملة الصح:</span><div class="dsent" dir="ltr">'+esc(dictCur)+'</div></div>'}
+function dictNorm(w){return String(w||"").toLowerCase().replace(/[^a-z0-9']/g,"")}
+function dictCheck(){
+ const inp=document.getElementById("dictInput"); if(!inp||!dictCur)return;
+ const typed=String(inp.value||"").trim();
+ if(!typed){toast("اكتب الجملة الأول، أو دوس «اسمع الجملة» تاني.");return}
+ const a=typed.split(/\s+/).filter(Boolean), b=dictCur.split(/\s+/).filter(Boolean);
+ const n=Math.max(a.length,b.length);
+ let right=0, html='<div class="dwords" dir="ltr">';
+ for(let i=0;i<n;i++){
+   const x=a[i]||"", y=b[i]||"";
+   if(!x){html+='<span class="dw miss">'+esc(y)+'</span>';continue}
+   if(dictNorm(x)===dictNorm(y)){right++;html+='<span class="dw ok">'+esc(x)+'</span>'}
+   else{html+='<span class="dw bad">'+esc(x)+'</span>'}
+ }
+ html+='</div>';
+ const pct=Math.round(right/b.length*100);
+ dictDone++; if(pct>=80)dictRight++;
+ const r=document.getElementById("dictResult");
+ r.innerHTML=html+'<div class="dsum">'+pct+'% صح ('+right+' من '+b.length+' كلمة). '+(pct>=80?"ممتاز 👏":"اسمعها تاني وجرب.")+'</div><div class="dright"><span>الجملة الصح:</span><div class="dsent" dir="ltr">'+esc(dictCur)+'</div></div>';
+ const st=document.getElementById("dictStats"); if(st)st.textContent=dictRight+" / "+dictDone;
+ try{state.dictDone=(state.dictDone||0)+1; if(pct>=80)state.dictRight=(state.dictRight||0)+1; save()}catch(e){}
+}
+function dictNext(){
+ if(!dictList.length)return;
+ dictPos=(dictPos+1)%dictList.length;
+ dictShow();
+ setTimeout(dictPlay,300);
+}
+
 /* ============ الإحصائيات ============ */
 function renderStats(){
  const total=lessons.length,done=state.done.length,pct=total?Math.round(done/total*100):0;
@@ -742,4 +804,4 @@ function renderDailyPlan() {
   document.getElementById("planBar").style.width = p + "%";
   const tb = document.getElementById("planTotal");
   if (tb) tb.textContent = total + " دقيقة على قد مستواك";
-}
+     }
