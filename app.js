@@ -193,7 +193,7 @@ function stopNeural(){ if(ttsEl){ try{ttsEl.pause(); ttsEl.src=""; }catch(e){} t
 async function neuralSpeak(text){
   const seq=++ttsSeq;
   try{ stopSpeech(); }catch(e){}
-  const r=await fetch(TTS_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text:String(text).slice(0,480)})});
+  const r=await fetch(TTS_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text:String(text).slice(0,1900)})});
   if(!r.ok) throw new Error("tts "+r.status);
   const blob=await r.blob();
   if(!blob.size) throw new Error("tts empty");
