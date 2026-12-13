@@ -299,6 +299,7 @@ function answerQ(i) {
   const rec = state.srs[q.key] || { r: 0, w: 0 };
   if (ok) { SESS.correct++; rec.r++; beep(true); }
   else { SESS.wrong.push(q.key); rec.w++; beep(false); }
+  rec.en = q.en || ""; rec.ar = q.reveal || ""; rec.due = srsNext(rec, ok);
   state.srs[q.key] = rec;
   const fb = document.getElementById("fb");
   fb.className = "fb show " + (ok ? "good" : "bad");
@@ -406,3 +407,118 @@ window.addEventListener("load", function () {
   const hm = document.getElementById("homeReminder");
   if (hm) hm.id = "homeReminder";
 });
+
+/* ============ التكرار المتباعد + صفحة المراجعة ============ */
+const SRS_STEPS = [1, 2, 4, 7, 15, 30, 60];
+function srsNext(rec, ok) {
+  const d = new Date();
+  const days = ok ? SRS_STEPS[Math.min(Math.max(rec.r, 0), SRS_STEPS.length - 1)] : 1;
+  d.setDate(d.getDate() + days);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function srsPool() {
+  const out = [];
+  lessons.forEach((l) => l.phrases.forEach((p, i) => {
+    out.push({ key: "l" + l.id + "p" + i, en: p[0], ar: p[1], lv: l.level });
+  }));
+  words.forEach((w, i) => {
+    if (w[0] && w[1]) out.push({ key: "w" + i, en: w[0], ar: w[1], lv: "ALL" });
+  });
+  return out;
+}
+function srsTracked() { return Object.keys(state.srs || {}).length; }
+function srsDueList() {
+  const t = todayStr();
+  const pool = srsPool();
+  const byKey = {};
+  pool.forEach((p) => { byKey[p.key] = p; });
+  return Object.keys(state.srs || {})
+    .filter((k) => {
+      const r = state.srs[k];
+      if (!r) return false;
+      if (!r.due) return (r.w || 0) > 0;
+      return r.due <= t;
+    })
+    .map((k) => byKey[k] || { key: k, en: state.srs[k].en || "", ar: state.srs[k].ar || "" })
+    .filter((x) => x.en && x.ar);
+}
+function srsMastered() {
+  return Object.keys(state.srs || {}).filter((k) => {
+    const r = state.srs[k];
+    return r && (r.r || 0) >= 4;
+  }).length;
+}
+let RV = null;
+function renderReview() {
+  const box = document.getElementById("reviewBox");
+  if (!box) return;
+  if (RV && RV.active) return renderReviewQ();
+  const due = srsDueList();
+  const tracked = srsTracked(), mastered = srsMastered();
+  box.innerHTML =
+    '<div class="panel"><div class="stats" style="margin-bottom:14px">' +
+    '<div class="stat"><div><b>' + due.length + '</b><small>مستحقة النهارده</small></div></div>' +
+    '<div class="stat"><div><b>' + tracked + '</b><small>كلمات في المراجعة</small></div></div>' +
+    '<div class="stat"><div><b>' + mastered + '</b><small>ثبتت خلاص</small></div></div>' +
+    "</div>" +
+    (due.length
+      ? '<p>عندك <b>' + due.length + "</b> كلمة مستحقة. المراجعة بتاخد حوالي " + Math.max(2, Math.ceil(due.length * 0.4)) + " دقيقة.</p>" +
+        '<button class="btn" onclick="reviewStart()">ابدأ المراجعة ←</button>'
+      : '<p class="muted">مفيش حاجة مستحقة دلوقتي. خلّص درس أو جلسة، وأي كلمة تغلط فيها هترجعلك تلقائيًا بكرة.</p>' +
+        '<button class="btn soft" onclick="openPage(\'path\')">اعمل جلسة جديدة</button>') +
+    "</div>" +
+    '<div class="panel" style="margin-top:14px"><h3>إزاي بيشتغل</h3>' +
+    '<p class="muted" style="font-size:12px;line-height:2">الكلمة اللي تغلط فيها بترجع بعد يوم، وبعد ما تظبطها بترجع بعد يومين، ثم ٤ أيام، ثم أسبوع، ثم أسبوعين، ثم شهر. الهدف إنك تسيبها في اللحظة اللي هتنساها فيها بالظبط، فتفضل معاك. مفيش أي بيانات بتطلع من جهازك: كل التقدم محفوظ عندك في المتصفح.</p></div>';
+}
+function reviewStart() {
+  const due = shuffle(srsDueList()).slice(0, 12);
+  if (!due.length) { renderReview(); return; }
+  RV = { active: true, items: due, i: 0, right: 0, answered: false };
+  renderReviewQ();
+}
+function renderReviewQ() {
+  const it = RV.items[RV.i];
+  const pool = srsPool().filter((x) => x.ar !== it.ar);
+  const opts = shuffle([it.ar].concat(shuffle(pool).slice(0, 2).map((x) => x.ar)));
+  RV.opts = opts;
+  RV.ans = opts.indexOf(it.ar);
+  const box = document.getElementById("reviewBox");
+  box.innerHTML =
+    '<div class="panel"><div class="goalrow" style="margin-bottom:10px"><span class="mini">' + (RV.i + 1) + " من " + RV.items.length + '</span><span class="mini">صح: ' + RV.right + "</span></div>" +
+    '<div style="font-size:20px;font-weight:bold;margin:10px 0" dir="ltr">' + esc(it.en) + "</div>" +
+    '<button class="btn soft" style="margin-bottom:10px" onclick="speakText(this.dataset.s)" data-s="' + esc(it.en) + '">🔊 اسمعها</button>' +
+    '<div id="rvOpts">' + opts.map((o, j) => '<button class="option" onclick="reviewAnswer(' + j + ')">' + esc(o) + "</button>").join("") + "</div>" +
+    '<div id="rvFeed"></div></div>';
+}
+function reviewAnswer(j) {
+  if (!RV || RV.answered) return;
+  RV.answered = true;
+  const it = RV.items[RV.i];
+  const ok = j === RV.ans;
+  const rec = state.srs[it.key] || { r: 0, w: 0 };
+  if (ok) { rec.r++; RV.right++; beep(true); } else { rec.w++; beep(false); }
+  rec.en = it.en; rec.ar = it.ar; rec.due = srsNext(rec, ok);
+  state.srs[it.key] = rec;
+  save();
+  document.querySelectorAll("#rvOpts .option").forEach(function (b, k) {
+    if (k === RV.ans) b.classList.add("correct");
+    else if (k === j) b.classList.add("wrong");
+    b.onclick = null;
+  });
+  document.getElementById("rvFeed").innerHTML =
+    '<div class="fb show ' + (ok ? "good" : "bad") + '"><b>' + (ok ? "صح ✓" : "مش دقيق") + "</b>" +
+    (ok ? "" : 'الإجابة: <b>' + esc(it.ar) + "</b>") +
+    '<div style="margin-top:10px"><button class="btn" onclick="reviewNext()">' + (RV.i + 1 < RV.items.length ? "التالي" : "خلصت") + "</button></div></div>";
+}
+function reviewNext() {
+  if (!RV) return;
+  RV.answered = false;
+  RV.i++;
+  if (RV.i < RV.items.length) { renderReviewQ(); return; }
+  const n = RV.items.length, right = RV.right;
+  RV = null;
+  const box = document.getElementById("reviewBox");
+  box.innerHTML = '<div class="panel" style="text-align:center"><h2 style="margin:6px 0">' + Math.round((right / n) * 100) + "%</h2>" +
+    '<p class="muted">' + right + " صح من " + n + ' • الكلمات اللي غلطت فيها رجعت لبكرة</p>' +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px"><button class="btn" onclick="renderReview()">رجوع للمراجعة</button><button class="btn soft" onclick="openPage(\'path\')">جلسة درس</button></div></div>';
+}
