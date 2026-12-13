@@ -315,6 +315,8 @@ html,body{max-width:100%;overflow-x:hidden}
 .lesson-art{margin:-4px 0 14px;border-radius:16px;overflow:hidden;line-height:0}
 .lesson-art svg{width:100%;height:auto;display:block}
 .chatwrap{padding:0;overflow:hidden}
+.voicerow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:4px 14px 10px;font-size:12px;color:#c9c1e6}
+.voicerow select{background:#ffffff12;color:#fff;border:1px solid #ffffff26;border-radius:10px;padding:7px 9px;font-size:12px;max-width:150px}
 .scenes{display:flex;gap:8px;overflow-x:auto;padding:14px 14px 4px;scrollbar-width:none}
 .scenes::-webkit-scrollbar{display:none}
 .chip{white-space:nowrap;border:1px solid #ffffff26;background:#ffffff10;color:#d8d2f0;border-radius:30px;padding:9px 14px;font-size:13px;cursor:pointer;flex:0 0 auto}
@@ -458,6 +460,7 @@ html,body{max-width:100%;overflow-x:hidden}
  <h1 class="page-title">المحادثة مع مدرّس ذكي</h1><p class="sub">اتكلم أو اكتب بالإنجليزي، والمدرّس يرد عليك ويكمل معاك ويصحح غلطك في سطر واحد.</p>
  <div class="panel chatwrap">
   <div class="scenes" id="chatScenes"><button class="chip on" data-scene="auto" onclick="chatScene('auto')">🎲 أي موقف</button><button class="chip" data-scene="hotel" onclick="chatScene('hotel')">🏨 فندق</button><button class="chip" data-scene="interview" onclick="chatScene('interview')">💼 مقابلة عمل</button><button class="chip" data-scene="restaurant" onclick="chatScene('restaurant')">🍽️ مطعم</button><button class="chip" data-scene="meeting" onclick="chatScene('meeting')">👥 اجتماع شغل</button><button class="chip" data-scene="intro" onclick="chatScene('intro')">👋 تعريف بنفسك</button><button class="chip" data-scene="shopping" onclick="chatScene('shopping')">🛍️ تسوق</button><button class="chip" data-scene="doctor" onclick="chatScene('doctor')">🩺 عند الدكتور</button><button class="chip" data-scene="airport" onclick="chatScene('airport')">✈️ المطار</button></div>
+  <div class="voicerow"><label>🔊 الصوت <select id="voiceSel" onchange="setVoice(this.value)"></select></label><label>السرعة <select id="rateSel" onchange="setRate(this.value)"><option value="0.75">بطيء</option><option value="0.92">عادي</option><option value="1.05">سريع</option></select></label><button class="chip" onclick="testVoice()">جرّب</button></div>
   <div class="chathead"><b>Adam</b><button class="btn soft" id="chatCallBtn" onclick="chatToggleCall()" style="padding:6px 12px;font-size:12px">🎧 وضع المكالمة</button><span class="mini" id="chatLeft"></span></div>
   <div class="chatlog" id="chatLog"></div>
   <div class="chatrow">
