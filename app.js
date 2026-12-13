@@ -1,8 +1,23 @@
 /* ============ الحالة ============ */
 let state=JSON.parse(localStorage.getItem("emaState")||'null')||{done:[],points:0,words:[],daily:[],pron:{},tests:{}};
 if(!state.pron)state.pron={};if(!state.tests)state.tests={};if(!state.voice)state.voice="orion";
-let AURA_VOICES=[{id:"orion",name:"أوريون",desc:"راجل هادي وواضح — الأقرب لمدرّس بيكلم واحد"},{id:"asteria",name:"أستيريا",desc:"ست دافية وودودة"},{id:"zeus",name:"زيوس",desc:"راجل صوته أعمق وأثقل"},{id:"athena",name:"أثينا",desc:"ست واضحة ومشرقة"}];
-function auraVoice(){ try{ return state.voice||"orion" }catch(e){ return "orion" } }
+let AURA_VOICES=[
+ {id:"mutawali",name:"متولي",desc:"صوت راجل دافي وواضح، متوسط السرعة — الأقرب لطريقة كلامي"},
+ {id:"Achird",name:"أشيرد",desc:"صوت دافي وواضح — نفس صوت متولي بس من غير الاسم"},
+ {id:"Iapetus",name:"يابيتوس",desc:"صوت أهدى وأبطأ شوية — مناسب للمبتدئ"}
+];
+let VOICE_ALIAS={orion:"Achird",asteria:"Achird",zeus:"Iapetus",athena:"Achird",mutawali:"Achird"};
+let __previewVoice=null;
+function auraVoice(){
+  if(__previewVoice) return __previewVoice;
+  try{
+    var v=state.voice||"mutawali";
+    if(VOICE_ALIAS[v]) v=VOICE_ALIAS[v];
+    for(var i=0;i<AURA_VOICES.length;i++){ if(AURA_VOICES[i].id===v) return v }
+    return "Achird";
+  }catch(e){ return "Achird" }
+}
+
 let currentLesson=1,wordIndex=0,flipped=false,answers={},submitted=false;
 let lessonLevel="A1",videoCat="الكل",readingIndex=0,writingIndex=0,testLevel="A1";
 var __lastPts = (state.points||0);
@@ -335,18 +350,27 @@ async function neuralSpeak(text, rate){
   ttsLastText=String(text||"");
   try{ stopSpeech(); }catch(e){}
   const clean=String(text).slice(0,1200);
+  const voice=auraVoice();
+  const r0=(Number(rate)>0?Number(rate):1);
   let blob=null;
-  try{
-    const r2=await fetch(TTS2_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text:clean,speaker:auraVoice()})});
-    if(r2.ok){ const b2=await r2.blob(); if(b2.size>1000) blob=new Blob([b2],{type:"audio/mpeg"}) }
-  }catch(e){}
+  // 1) كاش على الجهاز — نفس الجملة بنفس الصوت والسرعة مجانًا
+  const key="tts2|"+voice+"|"+r0+"|"+clean;
+  try{ blob=await ttsCacheGet(key) }catch(e){}
+  // 2) Gemini (الأساسي)
   if(!blob){
-    const r=await fetch(TTS_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text:clean})});
-    if(!r.ok) throw new Error("tts "+r.status);
-    const b1=await r.blob();
-    blob=new Blob([b1],{type:b1.type||"audio/wav"});
+    try{
+      const r=await fetch(TTS_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text:clean,voice:voice})});
+      if(r.ok){ const b=await r.blob(); if(b.size>1000){ blob=new Blob([b],{type:b.type||"audio/wav"}); ttsCachePut(key,blob) } }
+    }catch(e){}
   }
-  if(!blob.size) throw new Error("tts empty");
+  // 3) Cloudflare Aura (احتياطي)
+  if(!blob){
+    try{
+      const r2=await fetch(TTS2_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text:clean,speaker:(VOICE_ALIAS[voice]||voice)})});
+      if(r2.ok){ const b2=await r2.blob(); if(b2.size>1000){ blob=new Blob([b2],{type:"audio/mpeg"}); ttsCachePut(key,blob) } }
+    }catch(e){}
+  }
+  if(!blob) throw new Error("tts unavailable");
   if(seq!==ttsSeq) throw new Error("superseded");
   if(ttsLastUrl){ try{URL.revokeObjectURL(ttsLastUrl)}catch(e){} }
   const url=URL.createObjectURL(blob);
@@ -358,6 +382,21 @@ async function neuralSpeak(text, rate){
   if(typeof hfMode!=="undefined"&&hfMode) hfState("بيتكلم...");
   await playUrl(url, done, rate);
   speechStatus(true);
+}
+async function ttsCacheGet(key){
+  try{
+    const c=await caches.open("ema-tts-v1");
+    const r=await c.match(key);
+    if(!r) return null;
+    const b=await r.blob();
+    return b.size>500?b:null;
+  }catch(e){ return null }
+}
+async function ttsCachePut(key,blob){
+  try{
+    const c=await caches.open("ema-tts-v1");
+    await c.put(key, new Response(blob,{headers:{"content-type":blob.type||"audio/mpeg"}}));
+  }catch(e){}
 }
 function speakText(t, rate) {
   const text=String(t||"").trim();
@@ -901,18 +940,18 @@ function setAuraVoice(id){
   try{ localStorage.setItem("emaVoice",id) }catch(e){}
   renderSettings();
   toast("الصوت اتغير ✓");
-  setTimeout(function(){ try{ speakText("Hello! I am your English teacher. Let us practise together.") }catch(e){} },250);
+  __previewVoice=id;
+  speakText("Hello! I am your English teacher. Let us practise together.").then(function(){ setTimeout(function(){ __previewVoice=null },300) });
 }
 function previewVoice(id){
-  const t="Hello! I am your English teacher. This is how I will speak with you. Let us practise together today.";
-  fetch(TTS2_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text:t,speaker:id})})
-   .then(function(r){ if(!r.ok) throw new Error("x"); return r.blob() })
-   .then(function(b){ try{stopNeural()}catch(e){}; const u=URL.createObjectURL(b); const au=new Audio(u); ttsEl=au; au.play(); })
-   .catch(function(){ toast("مش قادر أجيب العينة دلوقتي") });
+  try{
+    __previewVoice=id;
+    speakText("Hello! I am your English teacher. Let us practise together.").then(function(){ setTimeout(function(){ __previewVoice=null },300) });
+  }catch(e){ __previewVoice=null }
 }
 function renderSettings(){
   const box=document.getElementById("settingsBox"); if(!box) return;
-  const cur=auraVoice();
+  var cur=(state.voice||"mutawali"); if(VOICE_ALIAS[cur]) cur=VOICE_ALIAS[cur];
   box.innerHTML='<div class="panel"><div class="head" style="margin-top:0"><h2>صوت المدرّس</h2><span class="mini">اسمع قبل ما تختار</span></div>'+
    AURA_VOICES.map(function(v){
      return '<div style="display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)">'+
@@ -1458,4 +1497,4 @@ function gMemTap(btn){
    setTimeout(function(){ [a,b].forEach(function(x){ x.classList.remove("on"); x.textContent="؟"; }); memState.open=[]; },700);
   }
  }
-     }
+   }
