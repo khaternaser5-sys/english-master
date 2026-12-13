@@ -414,7 +414,7 @@ body.gated .authgate{display:flex;position:fixed;inset:0;z-index:80;background:r
  <button data-page="train"><span class="ico">🏋️</span>اتدرّب</button>
  <button data-page="me"><span class="ico">👤</span>أنا</button>
  </nav>
- <nav class="nav" style="margin-top:22px"><button data-page="about"><span class="ico">ⓘ</span>عن الأكاديمية</button><button data-page="support"><span class="ico">🛟</span>الدعم الفني</button></nav>
+ <nav class="nav" style="margin-top:22px"><button data-page="about"><span class="ico">ⓘ</span>عن الأكاديمية</button><button data-page="support"><span class="ico">🛟</span>الدعم الفني</button><button data-page="admin" id="navAdmin" style="display:none"><span class="ico">🛠️</span>لوحة الإدارة</button></nav>
  <div class="side-note">💡 <b>قاعدة النجاح</b><br>ذاكر قليلًا كل يوم. الاستمرار أهم من عدد الساعات.</div>
 </aside>
 <main class="main">
@@ -743,6 +743,15 @@ body.gated .authgate{display:flex;position:fixed;inset:0;z-index:80;background:r
   </div>
   <p class="muted" style="font-size:11.5px;margin:16px 0 0;line-height:1.8">مفيش فورم هنا عن قصد: مفيش بيانات بتتجمع من الصفحة دي، والكلام بيتم بينك وبيني على واتساب أو الإيميل على طول.</p>
  </div>
+</section>
+
+<section class="page" id="admin">
+ <h1 class="page-title">لوحة الإدارة</h1><p class="sub">كل المستخدمين المسجلين، قراءة فقط.</p>
+ <div id="adminList"></div>
+</section>
+<section class="page" id="notfound">
+ <h1 class="page-title">الصفحة غير موجودة</h1><p class="sub">الرابط ده مش متاح.</p>
+ <div class="panel"><button class="btn" onclick="openPage('home')">الرجوع للرئيسية</button></div>
 </section>
 <div class="footer">English Master Academy © 2026 — Learn a little every day. · <a href="#" onclick="openPage('support');return false" style="color:#a9a2c8;text-decoration:underline">الدعم الفني</a></div>
 </div></main></div><div class="toast" id="toast"></div>
