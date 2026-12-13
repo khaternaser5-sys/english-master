@@ -10,8 +10,8 @@ function toast(m){let t=document.getElementById("toast");t.textContent=m;t.class
 function openPage(id){
  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
  const p=document.getElementById(id); if(p)p.classList.add("active");
- const NAVPARENT={"level-a1":"learn","level-a2":"learn","level-b1":"learn","level-b2":"learn","level-c1":"learn","level-c2":"learn",path:"learn",roadmap:"learn",lessons:"learn",grammar:"learn",vocab:"learn",plan:"learn",videos:"learn",podcasts:"learn",placement:"train",tests:"train",exams:"train",listening:"train",speaking:"train",reading:"train",writing:"train",stories:"train",review:"train",progress:"me",mydict:"me",awards:"me",account:"me"};
- const TITLES={"level-a1":"A1 — خطة المستوى","level-a2":"A2 — خطة المستوى","level-b1":"B1 — خطة المستوى","level-b2":"B2 — خطة المستوى","level-c1":"C1 — خطة المستوى","level-c2":"C2 — خطة المستوى",home:"الرئيسية",learn:"اتعلّم",train:"اتدرّب",me:"أنا",about:"عن الأكاديمية",path:"خطة التعلم",roadmap:"المستويات A1–C2",lessons:"مكتبة الدروس",grammar:"القواعد",vocab:"المفردات",plan:"خطتي اليومية",videos:"فيديوهات الشرح",podcasts:"بودكاست",placement:"تحديد المستوى",tests:"مركز الاختبارات",exams:"IELTS وTOEFL",listening:"الاستماع",speaking:"التحدث والنطق",reading:"القراءة",writing:"الكتابة",stories:"قصص متدرجة",review:"مراجعة الكلمات",progress:"تقدمي",mydict:"قاموسي",awards:"الإنجازات",account:"الحساب"};
+ const NAVPARENT={chat:"train","level-a1":"learn","level-a2":"learn","level-b1":"learn","level-b2":"learn","level-c1":"learn","level-c2":"learn",path:"learn",roadmap:"learn",lessons:"learn",grammar:"learn",vocab:"learn",plan:"learn",videos:"learn",podcasts:"learn",placement:"train",tests:"train",exams:"train",listening:"train",speaking:"train",reading:"train",writing:"train",stories:"train",review:"train",progress:"me",mydict:"me",awards:"me",account:"me"};
+ const TITLES={chat:"المحادثة مع مدرّس ذكي","level-a1":"A1 — خطة المستوى","level-a2":"A2 — خطة المستوى","level-b1":"B1 — خطة المستوى","level-b2":"B2 — خطة المستوى","level-c1":"C1 — خطة المستوى","level-c2":"C2 — خطة المستوى",home:"الرئيسية",learn:"اتعلّم",train:"اتدرّب",me:"أنا",about:"عن الأكاديمية",path:"خطة التعلم",roadmap:"المستويات A1–C2",lessons:"مكتبة الدروس",grammar:"القواعد",vocab:"المفردات",plan:"خطتي اليومية",videos:"فيديوهات الشرح",podcasts:"بودكاست",placement:"تحديد المستوى",tests:"مركز الاختبارات",exams:"IELTS وTOEFL",listening:"الاستماع",speaking:"التحدث والنطق",reading:"القراءة",writing:"الكتابة",stories:"قصص متدرجة",review:"مراجعة الكلمات",progress:"تقدمي",mydict:"قاموسي",awards:"الإنجازات",account:"الحساب"};
  const navKey=NAVPARENT[id]||id;
  document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===navKey));
  document.getElementById("crumb").textContent=TITLES[id]||"";
@@ -26,6 +26,7 @@ function openPage(id){
  if(id==="stories")renderStories();
  if(id==="exams")renderExams();
  if(id==="account")renderAccount();
+ if(id==="chat")renderChat();
  if(id==="reading")renderReading(readingIndex);
  if(id==="writing")renderWriting(writingIndex);
  if(id==="listening")renderListening();
@@ -176,6 +177,80 @@ function completeLesson(id){
  if(!state.done.includes(id)){state.done.push(id);state.points+=20;save();toast("أحسنت! أضفنا 20 نقطة ⭐")}
  else toast("هذا الدرس مكتمل بالفعل");
  showLesson(id);
+}
+
+
+/* ============ المحادثة مع مدرّس ذكي ============ */
+const CHAT_API="https://text.pollinations.ai/openai";
+const CHAT_SYS="You are Adam, a warm English tutor for an Arabic-speaking learner. Always answer in simple English, 1-3 short sentences, then ask one short question to keep the conversation going. After your English answer, on a new line, write FIX: followed by a very short correction in Egyptian Arabic of the student's last message (grammar, word choice, or spelling). If the student's message was correct, write FIX: تمام كده. No markdown, no lists.";
+const CHAT_LIMIT=40;
+let chatMsgs=[], chatBusy=false, chatRec=null;
+function chatDay(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function chatCount(){try{const o=JSON.parse(localStorage.getItem("emaChat")||"{}");return o.day===chatDay()?(o.n||0):0}catch(e){return 0}}
+function chatBump(){try{localStorage.setItem("emaChat",JSON.stringify({day:chatDay(),n:chatCount()+1}))}catch(e){}}
+function chatBubble(cls,text){const d=document.createElement("div");d.className="bub "+cls;d.textContent=text;return d}
+function renderChat(){
+ const log=document.getElementById("chatLog"); if(!log)return;
+ log.innerHTML="";
+ if(!chatMsgs.length){
+   log.appendChild(chatBubble("ai","Hi! I'm Adam. What's your name?"));
+   log.appendChild(chatBubble("fix","اكتب بالإنجليزي أو اضغط المايك. أنا هرد وأصحح غلطك في سطر."));
+ }
+ chatMsgs.forEach(m=>{log.appendChild(chatBubble(m.role==="user"?"me":"ai",m.content))});
+ const left=document.getElementById("chatLeft");
+ if(left)left.textContent=Math.max(0,CHAT_LIMIT-chatCount())+" رسالة متبقية النهارده";
+ const hint=document.getElementById("chatHint");
+ if(hint&&chatCount()>=CHAT_LIMIT)hint.textContent="وصلت للحد اليومي المجاني. جرب تاني بكرة، أو كمّل درس في مكتبة الدروس.";
+ log.scrollTop=log.scrollHeight;
+}
+function chatMic(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){toast("المتصفح ده مش بيدعم المايك. اكتب في الخانة.");return}
+ if(chatRec){try{chatRec.stop()}catch(e){};chatRec=null;return}
+ chatRec=new SR();chatRec.lang="en-US";chatRec.interimResults=true;chatRec.continuous=false;
+ const btn=document.getElementById("chatMicBtn"); if(btn)btn.textContent="⏺";
+ chatRec.onresult=(e)=>{let t="";for(const r of e.results)t+=r[0].transcript;const inp=document.getElementById("chatInput");if(inp)inp.value=t};
+ chatRec.onerror=()=>{toast("مش سامعك. جرب تاني أو اكتب.")};
+ chatRec.onend=()=>{chatRec=null;if(btn)btn.textContent="🎙️"};
+ try{chatRec.start()}catch(e){toast("مش قادر أشغل المايك")}
+}
+async function chatSend(){
+ if(chatBusy)return;
+ const inp=document.getElementById("chatInput"); if(!inp)return;
+ const text=(inp.value||"").trim(); if(!text)return;
+ if(chatCount()>=CHAT_LIMIT){toast("وصلت للحد اليومي المجاني");return}
+ inp.value=""; chatMsgs.push({role:"user",content:text}); chatBusy=true;
+ const log=document.getElementById("chatLog");
+ const wait=document.createElement("div");wait.className="chatwait";wait.textContent="بيفكر...";log.appendChild(wait);
+ log.appendChild(chatBubble("me",text)); log.scrollTop=log.scrollHeight;
+ const sendBtn=document.getElementById("chatSendBtn"); if(sendBtn)sendBtn.disabled=true;
+ try{
+  const msgs=[{role:"system",content:CHAT_SYS}].concat(chatMsgs.slice(-8));
+  const r=await fetch(CHAT_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({model:"openai",messages:msgs,private:true,temperature:0.6})});
+  if(!r.ok)throw new Error("http "+r.status);
+  const data=await r.json();
+  let out=(data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content)||"";
+  out=out.replace(/\r/g,"").trim();
+  if(!out)throw new Error("empty");
+  let reply=out, fix="";
+  const m=out.match(/FIX:\s*([\s\S]*)$/i);
+  if(m){reply=out.slice(0,m.index).trim();fix=m[1].trim()}
+  reply=reply.replace(/^REPLY:\s*/i,"").trim();
+  chatBump();
+  chatMsgs.push({role:"assistant",content:reply});
+  if(wait.parentNode)wait.remove();
+  log.appendChild(chatBubble("ai",reply));
+  if(fix)log.appendChild(chatBubble("fix","تصحيح: "+fix));
+  log.scrollTop=log.scrollHeight;
+  try{speakText(reply,0.92)}catch(e){}
+ }catch(err){
+  if(wait.parentNode)wait.remove();
+  log.appendChild(chatBubble("fix","الخدمة مش متاحة دلوقتي. جرب تاني بعد شوية، أو كمّل درس من المكتبة."));
+  log.scrollTop=log.scrollHeight;
+ }finally{
+  chatBusy=false; if(sendBtn)sendBtn.disabled=false;
+  const left=document.getElementById("chatLeft"); if(left)left.textContent=Math.max(0,CHAT_LIMIT-chatCount())+" رسالة متبقية النهارده";
+ }
 }
 
 /* ============ الإحصائيات ============ */
@@ -539,4 +614,4 @@ function renderDailyPlan() {
   document.getElementById("planBar").style.width = p + "%";
   const tb = document.getElementById("planTotal");
   if (tb) tb.textContent = total + " دقيقة على قد مستواك";
-}
+     }
