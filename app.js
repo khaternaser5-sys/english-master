@@ -70,18 +70,19 @@ function setVoice(n){voicePref=n;try{localStorage.setItem("emaVoice",n)}catch(e)
 function setRate(r){ratePref=parseFloat(r)||0.92;try{localStorage.setItem("emaRate",String(ratePref))}catch(e){};toast("سرعة القراءة اتظبطت")}
 function testVoice(){
   const line="Hi! I am Adam, your English teacher. Let us practise together.";
-  try{
-    if(!("speechSynthesis" in window)){toast("المتصفح مش بيدعم الصوت");return}
-    primeSpeech();
-    if(speechSynthesis.resume)speechSynthesis.resume();
-    const u=new SpeechSynthesisUtterance(line);
-    u.lang="en-US"; u.rate=ratePref; u.volume=1;
-    u.onstart=function(){speechStatus(true)};
-    u.onerror=function(){speechStatus(false);toast("الصوت مش طالع. شوف زرار الصامت على جنب التليفون، وارفع الصوت.")};
-    speechSynthesis.cancel();
-    speechSynthesis.speak(u);
-    setTimeout(function(){ if(speechWorks===null){ speechStatus(false); toast("لو مفيش صوت: شيل زرار الصامت على جنب الآيفون، وارفع الصوت لأقصى حاجة، وبعدين جرّب تاني."); } }, 1600);
-  }catch(e){ toast("المتصفح مش بيدعم الصوت") }
+  let el=null;
+  try{ el=new Audio(); }catch(e){}
+  if(el){ el.preload="auto"; ttsEl=el; }
+  fetch(TTS_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text:line})})
+    .then(function(r){ if(!r.ok) throw new Error("tts"); return r.blob() })
+    .then(function(blob){
+      if(!el) throw new Error("no audio");
+      el.src=URL.createObjectURL(blob);
+      return el.play();
+    })
+    .then(function(){ speechStatus(true) })
+    .catch(function(){ try{ browserSpeak(line) }catch(e){} });
+  setTimeout(function(){ if(speechWorks===null){ toast("لو مفيش صوت: شيل زرار الصامت من جنب الآيفون، وارفع الصوت، وجرّب تاني.") } }, 2200);
 }
 function fillVoiceSel(){
  const sel=document.getElementById("voiceSel"); if(!sel)return;
@@ -183,7 +184,30 @@ function speakNext() {
   startSpeechWatch();
 }
 function speechQueueInfo() { return { chunks: speechQ.length, idx: speechIdx }; }
+let ttsEl=null, ttsSeq=0;
+function stopNeural(){ if(ttsEl){ try{ttsEl.pause(); ttsEl.src=""; }catch(e){} ttsEl=null; } }
+async function neuralSpeak(text){
+  const seq=++ttsSeq;
+  try{ stopSpeech(); }catch(e){}
+  const r=await fetch(TTS_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text:String(text).slice(0,480)})});
+  if(!r.ok) throw new Error("tts "+r.status);
+  const blob=await r.blob();
+  if(!blob.size) throw new Error("tts empty");
+  if(seq!==ttsSeq) throw new Error("superseded");
+  const url=URL.createObjectURL(blob);
+  const a=new Audio(url);
+  a.onended=function(){ if(typeof chatCallMode!=="undefined"&&chatCallMode) setTimeout(function(){try{startChatListen()}catch(e){}},450) };
+  ttsEl=a;
+  await a.play();
+  speechStatus(true);
+}
 function speakText(t) {
+  const text=String(t||"").trim();
+  if(!text) return;
+  stopNeural();
+  neuralSpeak(text).catch(function(){ browserSpeak(text) });
+}
+function browserSpeak(t) {
   if (!("speechSynthesis" in window)) { toast("الصوت مش مدعوم في المتصفح ده"); return; }
   if (!voicesLoaded.length) loadVoices();
   const chunks = speechChunks(t);
@@ -263,6 +287,7 @@ function completeLesson(id){
 
 /* ============ المحادثة مع مدرّس ذكي ============ */
 const CHAT_API="https://english-master-ai.khaternaser5.workers.dev/chat";
+const TTS_API=CHAT_API.replace(/\/chat$/,"/tts");
 const CHAT_LIMIT=40;
 let chatMsgs=[], chatBusy=false, chatRec=null, chatSceneSel="auto", chatWatchdog=null;
 function chatDay(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -409,7 +434,7 @@ async function chatSend(){
  log.appendChild(chatBubble("fix",chatFixText(parsed.fix),/^(سليم|سليمة|صح|صحيحة|تمام|مفيش غلط)/.test(String(parsed.fix||"").trim())?false:true));
  log.scrollTop=log.scrollHeight;
  try{speakText(parsed.reply,0.92)}catch(e){}
- if(chatCallMode){clearTimeout(chatWatchdog);chatWatchdog=setTimeout(function(){if(chatCallMode&&!chatRec&&!(window.speechSynthesis&&speechSynthesis.speaking))startChatListen()},1500+String(parsed.reply).length*45)}
+ if(chatCallMode){clearTimeout(chatWatchdog);chatWatchdog=setTimeout(function(){if(chatCallMode&&!chatRec&&!(window.speechSynthesis&&speechSynthesis.speaking)&&!(ttsEl&&!ttsEl.paused))startChatListen()},1500+String(parsed.reply).length*45)}
  chatBusy=false; if(sendBtn)sendBtn.disabled=false;
  const left=document.getElementById("chatLeft"); if(left)left.textContent=Math.max(0,CHAT_LIMIT-chatCount())+" رسالة متبقية النهارده";
 }
