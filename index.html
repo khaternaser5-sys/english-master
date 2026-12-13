@@ -97,7 +97,11 @@
 .sceneIcon #sceneName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .sceneIcon .ic{width:15px;height:15px;color:#9f8ff5}
 .sceneIcon #sceneName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sceneMenu{display:none;position:absolute;z-index:30;right:10px;left:10px;top:calc(100% + 4px);background:#201741;border:1px solid #ffffff24;border-radius:16px;padding:8px;box-shadow:0 18px 40px #0009;grid-template-columns:1fr 1fr;gap:6px}
+.sceneRow{position:relative;padding:8px 12px 0}
+.sceneBtn{display:flex;align-items:center;gap:7px;width:100%;height:36px;padding:0 11px;border-radius:12px;border:1px solid #ffffff1f;background:#1c1436;color:#efe9ff;font-size:12.5px;font-weight:700}
+.sceneBtn .ic{width:16px;height:16px;color:#9f8ff5}
+.sceneBtn #sceneName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sceneMenu{display:none;position:absolute;z-index:30;right:12px;left:12px;top:calc(100% + 4px);background:#201741;border:1px solid #ffffff24;border-radius:16px;padding:8px;box-shadow:0 18px 40px #0009;grid-template-columns:1fr 1fr;gap:6px}
 .chatopts{display:none}
 .chatopts.open{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid #ffffff12}
 
@@ -669,11 +673,13 @@ body.fs-chat #chat .chatlog{max-height:none}
   <div class="chead">
     <div class="chead-l"><span class="cdot"></span><b>Adam</b><span class="mini" id="speechState">متصل</span></div>
     <div class="chead-r">
-      <button class="iconbtn sceneIcon" id="sceneBtn" onclick="toggleScenes()" aria-expanded="false" title="اختار الموقف"><svg class="ic"><use href="#i-speech"/></svg><span id="sceneName">أي موقف</span><span class="sceneCaret">▾</span></button>
       <button class="iconbtn stopbtn" id="chatStopBtn" onclick="chatStop()" title="إيقاف فوري" aria-label="إيقاف فوري"><svg class="ic"><use href="#i-stop"/></svg></button>
       <button class="iconbtn" onclick="toggleChatOpts()" title="إعدادات الصوت"><svg class="ic"><use href="#i-gear"/></svg></button>
     </div>
-    <div class="sceneMenu" id="chatScenes" role="menu"><button class="sceneItem on" data-scene="auto" onclick="chatScene('auto')">أي موقف</button><button class="sceneItem" data-scene="hotel" onclick="chatScene('hotel')">فندق</button><button class="sceneItem" data-scene="interview" onclick="chatScene('interview')">مقابلة عمل</button><button class="sceneItem" data-scene="restaurant" onclick="chatScene('restaurant')">مطعم</button><button class="sceneItem" data-scene="meeting" onclick="chatScene('meeting')">اجتماع شغل</button><button class="sceneItem" data-scene="intro" onclick="chatScene('intro')">تعريف بنفسك</button><button class="sceneItem" data-scene="shopping" onclick="chatScene('shopping')">تسوق</button><button class="sceneItem" data-scene="doctor" onclick="chatScene('doctor')">عند الدكتور</button><button class="sceneItem" data-scene="airport" onclick="chatScene('airport')">المطار</button></div>
+    <div class="sceneRow">
+      <button class="sceneBtn" id="sceneBtn" onclick="toggleScenes()" aria-expanded="false"><svg class="ic"><use href="#i-speech"/></svg><span id="sceneName">أي موقف</span><span class="sceneCaret">▾</span></button>
+      <div class="sceneMenu" id="chatScenes" role="menu"><button class="sceneItem on" data-scene="auto" onclick="chatScene('auto')">أي موقف</button><button class="sceneItem" data-scene="hotel" onclick="chatScene('hotel')">فندق</button><button class="sceneItem" data-scene="interview" onclick="chatScene('interview')">مقابلة عمل</button><button class="sceneItem" data-scene="restaurant" onclick="chatScene('restaurant')">مطعم</button><button class="sceneItem" data-scene="meeting" onclick="chatScene('meeting')">اجتماع شغل</button><button class="sceneItem" data-scene="intro" onclick="chatScene('intro')">تعريف بنفسك</button><button class="sceneItem" data-scene="shopping" onclick="chatScene('shopping')">تسوق</button><button class="sceneItem" data-scene="doctor" onclick="chatScene('doctor')">عند الدكتور</button><button class="sceneItem" data-scene="airport" onclick="chatScene('airport')">المطار</button></div>
+    </div>
   </div>
   <div class="chatopts" id="chatOpts"><label>الصوت<select id="voiceSel" onchange="setVoice(this.value)"></select></label><label>السرعة<select id="rateSel" onchange="setRate(this.value)"><option value="0.8">بطيء</option><option value="1">عادي</option><option value="1.15">سريع</option></select></label><button class="chip" onclick="testVoice()">جرّب الصوت</button><button class="chip" id="chatCallBtn" onclick="chatToggleCall()">إنهاء الجلسة</button><button class="iconbtn" id="chatFsBtn" onclick="chatFullscreen()" title="ملء الشاشة"><svg class="ic"><use href="#i-expand"/></svg></button><button class="iconbtn" id="chatSpeakBtn" onclick="testVoice()" title="جرّب الصوت"><svg class="ic"><use href="#i-speaker"/></svg></button></div>
   <div class="chatlog" id="chatLog"></div>
@@ -937,12 +943,12 @@ body.fs-chat #chat .chatlog{max-height:none}
 </section>
 <div class="footer">English Master Academy © 2026 — Learn a little every day. · <a href="#support" onclick="openPage('support');return false" style="color:#a9a2c8;text-decoration:underline">الدعم الفني</a></div>
 </div></main></div><div class="toast" id="toast"></div>
-<script src="app-data.js?v=83"></script>
-<script src="app.js?v=83"></script>
+<script src="app-data.js?v=84"></script>
+<script src="app.js?v=84"></script>
 <script>
 /* الحاجات اللي مش محتاجة أول شاشة بتتحمّل بعد load، وبعدها بنجهّز المحتوى اللي جاي في السكات */
 (function(){
-  var chain=["path.js?v=83","tests-data.js?v=83","tests.js?v=83","study.js?v=83","https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","auth.js?v=83"];
+  var chain=["path.js?v=84","tests-data.js?v=84","tests.js?v=84","study.js?v=84","https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","auth.js?v=84"];
   function next(){
     var src=chain.shift(); if(!src) return;
     var el=document.createElement("script"); el.src=src;
@@ -958,7 +964,7 @@ body.fs-chat #chat .chatlog{max-height:none}
         if(c.saveData) return;
         if(/2g/.test(c.effectiveType||"")) return;
         if(!document.querySelector('link[href*="app-data-2.js"]')){
-          var l=document.createElement("link"); l.rel="prefetch"; l.href="app-data-2.js?v=83"; l.as="script";
+          var l=document.createElement("link"); l.rel="prefetch"; l.href="app-data-2.js?v=84"; l.as="script";
           document.head.appendChild(l);
         }
       }catch(e){}
@@ -986,4 +992,4 @@ body.fs-chat #chat .chatlog{max-height:none}
 })();
 </script>
 </body>
-                                                                                                                                         </html>
+</html>
