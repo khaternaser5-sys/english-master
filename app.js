@@ -182,7 +182,7 @@ function completeLesson(id){
 
 /* ============ المحادثة مع مدرّس ذكي ============ */
 const CHAT_API="https://text.pollinations.ai/openai";
-const CHAT_SYS="You are Adam, a warm English tutor for an Arabic-speaking learner. Always answer in simple English, 1-3 short sentences, then ask one short question to keep the conversation going. After your English answer, on a new line, write FIX: followed by a very short correction in Egyptian Arabic of the student's last message (grammar, word choice, or spelling). If the student's message was correct, write FIX: تمام كده. No markdown, no lists.";
+const CHAT_SYS="You are Adam, a warm English tutor for an Arabic-speaking learner. Always answer in simple English, 1-3 short sentences, then ask one short question to keep the conversation going. Your answer MUST have exactly two parts: the English reply, then a new line that begins with FIX: followed by a very short correction in Egyptian Arabic of the student's last message (grammar, word choice, or spelling). If the student's message was correct, write FIX: تمام كده. No markdown, no lists.";
 const CHAT_LIMIT=40;
 let chatMsgs=[], chatBusy=false, chatRec=null;
 function chatDay(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -614,4 +614,4 @@ function renderDailyPlan() {
   document.getElementById("planBar").style.width = p + "%";
   const tb = document.getElementById("planTotal");
   if (tb) tb.textContent = total + " دقيقة على قد مستواك";
-     }
+}
