@@ -85,6 +85,38 @@
 .stopbtn{background:#ff2d5522;color:#ff8fa3;border:1px solid #ff2d5555}
 .stopbtn:active{transform:scale(.94)}
 .stopbtn.busy{background:#ff2d55;color:#fff;border-color:#ff2d55}
+/* رأس الشات: سطر واحد مضغوط */
+.chead{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid #ffffff14;position:relative}
+.chead-l{display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 auto;overflow:hidden}
+.chead-l b{white-space:nowrap}
+.chead-l #speechState{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90px}
+.chead-r{flex:0 0 auto;display:flex;align-items:center;gap:4px}
+.chead .iconbtn{width:34px;height:34px;padding:0;display:grid;place-items:center;flex:none}
+.chead .sceneIcon{width:auto;max-width:118px;display:flex;padding:0 9px;gap:5px;place-items:unset}
+.sceneIcon{display:flex;align-items:center;gap:4px;padding:0 8px;height:34px;border-radius:11px;border:1px solid #ffffff1f;background:#1c1436;color:#efe9ff;font-size:11.5px;font-weight:700;max-width:104px;min-width:0;overflow:hidden;flex:0 1 auto}
+.sceneIcon #sceneName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.sceneIcon .ic{width:15px;height:15px;color:#9f8ff5}
+.sceneIcon #sceneName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sceneMenu{display:none;position:absolute;z-index:30;right:10px;left:10px;top:calc(100% + 4px);background:#201741;border:1px solid #ffffff24;border-radius:16px;padding:8px;box-shadow:0 18px 40px #0009;grid-template-columns:1fr 1fr;gap:6px}
+.chatopts{display:none}
+.chatopts.open{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid #ffffff12}
+
+.sceneWrap{position:relative;margin:10px 0 4px}
+.sceneBtn{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;border-radius:14px;border:1px solid #ffffff1f;background:#1c1436;color:#efe9ff;font-size:13px;font-weight:700}
+.sceneBtn .ic{width:17px;height:17px;color:#9f8ff5}
+.sceneCaret{margin-right:auto;font-size:11px;color:#a99dd0;transition:transform .18s var(--ease)}
+.sceneBtn[aria-expanded="true"] .sceneCaret{transform:rotate(180deg)}
+.sceneMenu{display:none;position:absolute;z-index:12;right:0;left:0;top:calc(100% + 6px);background:#201741;border:1px solid #ffffff24;border-radius:16px;padding:8px;box-shadow:0 18px 40px #0009;grid-template-columns:1fr 1fr;gap:6px}
+.sceneMenu.open{display:grid}
+.sceneItem{padding:10px 8px;border-radius:11px;border:1px solid #ffffff14;background:#2a1f52;color:#e9e2ff;font-size:12.5px;text-align:center}
+.sceneItem.on{background:#5368f5;border-color:#5368f5;color:#fff;font-weight:800}
+/* كروت القاعدة مطوية جوه الرسالة */
+.bub.fix{padding:0;overflow:hidden}
+.fixToggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:10px 12px;background:transparent;border:0;color:#bfeee6;font-size:12.5px;font-weight:700}
+.fixArrow{transition:transform .18s var(--ease);font-size:11px}
+.bub.fix.open .fixArrow{transform:rotate(90deg)}
+.fixInner{display:none;padding:0 12px 12px}
+.bub.fix.open .fixInner{display:block}
 /* ===== inline SVG icons ===== */
 .ico svg,.hubico svg,.qicon svg,.stat-icon svg,.ic{width:max(15px,1em);height:max(15px,1em);fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;display:inline-block;vertical-align:-.14em;flex:none}
 .stat-icon svg,.qicon svg,.hubico svg{width:1.08em;height:1.08em;display:block;margin:auto}
@@ -634,10 +666,16 @@ body.fs-chat #chat .chatlog{max-height:none}
 </section>
 <section class="page" id="chat">
  <div class="chatshell">
-  <div class="chead"><div class="chead-l"><span class="cdot"></span><b>Adam</b><span class="mini">مدرّسك الذكي</span></div><div class="chead-r"><button class="iconbtn stopbtn" id="chatStopBtn" onclick="chatStop()" title="إيقاف فوري" aria-label="إيقاف فوري"><svg class="ic"><use href="#i-stop"/></svg></button>
-    <button class="iconbtn" id="chatFsBtn" onclick="chatFullscreen()" title="ملء الشاشة"><svg class="ic"><use href="#i-expand"/></svg></button><span class="mini" id="speechState" style="margin-left:6px">الصوت؟</span><button class="iconbtn" id="chatSpeakBtn" onclick="testVoice()" title="جرّب الصوت"><svg class="ic"><use href="#i-speaker"/></svg></button><button class="iconbtn" id="chatCallBtn" onclick="chatToggleCall()" title="إنهاء الجلسة ومسح المحادثة"><svg class="ic"><use href="#i-close"/></svg></button><button class="iconbtn" onclick="toggleChatOpts()" title="إعدادات الصوت"><svg class="ic"><use href="#i-gear"/></svg></button></div></div>
-  <div class="scenes" id="chatScenes"><button class="chip on" data-scene="auto" onclick="chatScene('auto')">أي موقف</button><button class="chip" data-scene="hotel" onclick="chatScene('hotel')">فندق</button><button class="chip" data-scene="interview" onclick="chatScene('interview')">مقابلة عمل</button><button class="chip" data-scene="restaurant" onclick="chatScene('restaurant')">مطعم</button><button class="chip" data-scene="meeting" onclick="chatScene('meeting')">اجتماع شغل</button><button class="chip" data-scene="intro" onclick="chatScene('intro')">تعريف بنفسك</button><button class="chip" data-scene="shopping" onclick="chatScene('shopping')">تسوق</button><button class="chip" data-scene="doctor" onclick="chatScene('doctor')">عند الدكتور</button><button class="chip" data-scene="airport" onclick="chatScene('airport')">المطار</button></div>
-  <div class="chatopts" id="chatOpts"><label>الصوت<select id="voiceSel" onchange="setVoice(this.value)"></select></label><label>السرعة<select id="rateSel" onchange="setRate(this.value)"><option value="0.8">بطيء</option><option value="1">عادي</option><option value="1.15">سريع</option></select></label><button class="chip" onclick="testVoice()">جرّب الصوت</button></div>
+  <div class="chead">
+    <div class="chead-l"><span class="cdot"></span><b>Adam</b><span class="mini" id="speechState">متصل</span></div>
+    <div class="chead-r">
+      <button class="iconbtn sceneIcon" id="sceneBtn" onclick="toggleScenes()" aria-expanded="false" title="اختار الموقف"><svg class="ic"><use href="#i-speech"/></svg><span id="sceneName">أي موقف</span><span class="sceneCaret">▾</span></button>
+      <button class="iconbtn stopbtn" id="chatStopBtn" onclick="chatStop()" title="إيقاف فوري" aria-label="إيقاف فوري"><svg class="ic"><use href="#i-stop"/></svg></button>
+      <button class="iconbtn" onclick="toggleChatOpts()" title="إعدادات الصوت"><svg class="ic"><use href="#i-gear"/></svg></button>
+    </div>
+    <div class="sceneMenu" id="chatScenes" role="menu"><button class="sceneItem on" data-scene="auto" onclick="chatScene('auto')">أي موقف</button><button class="sceneItem" data-scene="hotel" onclick="chatScene('hotel')">فندق</button><button class="sceneItem" data-scene="interview" onclick="chatScene('interview')">مقابلة عمل</button><button class="sceneItem" data-scene="restaurant" onclick="chatScene('restaurant')">مطعم</button><button class="sceneItem" data-scene="meeting" onclick="chatScene('meeting')">اجتماع شغل</button><button class="sceneItem" data-scene="intro" onclick="chatScene('intro')">تعريف بنفسك</button><button class="sceneItem" data-scene="shopping" onclick="chatScene('shopping')">تسوق</button><button class="sceneItem" data-scene="doctor" onclick="chatScene('doctor')">عند الدكتور</button><button class="sceneItem" data-scene="airport" onclick="chatScene('airport')">المطار</button></div>
+  </div>
+  <div class="chatopts" id="chatOpts"><label>الصوت<select id="voiceSel" onchange="setVoice(this.value)"></select></label><label>السرعة<select id="rateSel" onchange="setRate(this.value)"><option value="0.8">بطيء</option><option value="1">عادي</option><option value="1.15">سريع</option></select></label><button class="chip" onclick="testVoice()">جرّب الصوت</button><button class="chip" id="chatCallBtn" onclick="chatToggleCall()">إنهاء الجلسة</button><button class="iconbtn" id="chatFsBtn" onclick="chatFullscreen()" title="ملء الشاشة"><svg class="ic"><use href="#i-expand"/></svg></button><button class="iconbtn" id="chatSpeakBtn" onclick="testVoice()" title="جرّب الصوت"><svg class="ic"><use href="#i-speaker"/></svg></button></div>
   <div class="chatlog" id="chatLog"></div>
   <div class="composer">
    <textarea id="chatInput" rows="1" placeholder="اكتب أو اتكلم..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();chatSend()}"></textarea>
@@ -899,12 +937,12 @@ body.fs-chat #chat .chatlog{max-height:none}
 </section>
 <div class="footer">English Master Academy © 2026 — Learn a little every day. · <a href="#support" onclick="openPage('support');return false" style="color:#a9a2c8;text-decoration:underline">الدعم الفني</a></div>
 </div></main></div><div class="toast" id="toast"></div>
-<script src="app-data.js?v=82"></script>
-<script src="app.js?v=82"></script>
+<script src="app-data.js?v=83"></script>
+<script src="app.js?v=83"></script>
 <script>
 /* الحاجات اللي مش محتاجة أول شاشة بتتحمّل بعد load، وبعدها بنجهّز المحتوى اللي جاي في السكات */
 (function(){
-  var chain=["path.js?v=82","tests-data.js?v=82","tests.js?v=82","study.js?v=82","https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","auth.js?v=82"];
+  var chain=["path.js?v=83","tests-data.js?v=83","tests.js?v=83","study.js?v=83","https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","auth.js?v=83"];
   function next(){
     var src=chain.shift(); if(!src) return;
     var el=document.createElement("script"); el.src=src;
@@ -920,7 +958,7 @@ body.fs-chat #chat .chatlog{max-height:none}
         if(c.saveData) return;
         if(/2g/.test(c.effectiveType||"")) return;
         if(!document.querySelector('link[href*="app-data-2.js"]')){
-          var l=document.createElement("link"); l.rel="prefetch"; l.href="app-data-2.js?v=82"; l.as="script";
+          var l=document.createElement("link"); l.rel="prefetch"; l.href="app-data-2.js?v=83"; l.as="script";
           document.head.appendChild(l);
         }
       }catch(e){}
@@ -948,4 +986,4 @@ body.fs-chat #chat .chatlog{max-height:none}
 })();
 </script>
 </body>
-</html>
+                                                                                                                                         </html>
