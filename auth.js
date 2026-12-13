@@ -1,3 +1,4 @@
+window.__emaAuthLoaded=true;
 
 /* ============ الحساب والمزامنة (Supabase) ============ */
 const SB_URL = "https://pgqxtkekinxegrzailvd.supabase.co";
