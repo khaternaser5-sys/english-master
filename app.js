@@ -3,7 +3,7 @@ let state=JSON.parse(localStorage.getItem("emaState")||'null')||{done:[],points:
 if(!state.pron)state.pron={};if(!state.tests)state.tests={};
 let currentLesson=1,wordIndex=0,flipped=false,answers={},submitted=false;
 let lessonLevel="A1",videoCat="الكل",readingIndex=0,writingIndex=0,testLevel="A1";
-function save(skipCloud){localStorage.setItem("emaState",JSON.stringify(state));renderStats();if(window.__syncPush)window.__syncPush(state)}
+function save(skipCloud){localStorage.setItem("emaState",JSON.stringify(state));renderStats();if(!skipCloud&&typeof cloudPush==="function"&&typeof sbUser!=="undefined"&&sbUser){try{cloudPush(false)}catch(e){}}}
 function toast(m){let t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2300)}
 
 /* ============ التنقل ============ */
@@ -29,7 +29,6 @@ function openPage(id){
  if(id==="listening")renderListening();
  if(id==="speaking"){renderSpeaking();renderPron();}
  window.scrollTo(0,0);
- if(!skipCloud&&window.cloudPush&&typeof sbUser!=="undefined"&&sbUser){try{cloudPush(false)}catch(e){}}
 }
 document.getElementById("menuBtn").addEventListener("click",()=>document.getElementById("sidebar").classList.toggle("open"));
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>openPage(b.dataset.page)));
@@ -96,6 +95,7 @@ function speakNext() {
   try { speechSynthesis.speak(u); } catch (e) {}
   startSpeechWatch();
 }
+function speechQueueInfo() { return { chunks: speechQ.length, idx: speechIdx }; }
 function speakText(t) {
   if (!("speechSynthesis" in window)) { toast("الصوت مش مدعوم في المتصفح ده"); return; }
   if (!voicesLoaded.length) loadVoices();
