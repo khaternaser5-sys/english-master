@@ -249,3 +249,57 @@ function checkExamWriting(i) {
     (res.issues.length ? "<ul>" + res.issues.map(function (x) { return "<li>" + x.msg + "</li>"; }).join("") + "</ul>" : "<br>مفيش أخطاء من النوع اللي بنقيسه.") +
     "</div>";
 }
+
+/* ============ قصة جديدة (توليد) ============ */
+let genLv = "A1";
+function genLevel(lv) {
+  genLv = lv;
+  document.querySelectorAll("#genLevels .chip").forEach(function (b) { b.classList.toggle("on", b.dataset.lv === lv); });
+}
+function genTitles() { try { return JSON.parse(localStorage.getItem("emaStoryTitles") || "[]"); } catch (e) { return []; } }
+function genRemember(t) {
+  const a = genTitles().filter(function (x) { return x !== t; });
+  a.unshift(t);
+  try { localStorage.setItem("emaStoryTitles", JSON.stringify(a.slice(0, 40))); } catch (e) {}
+}
+async function genStory() {
+  const btn = document.getElementById("genBtn"), st = document.getElementById("genStatus"), out = document.getElementById("genStory");
+  if (!st || !out) return;
+  if (typeof isGuestUser === "function" && isGuestUser()) { toast("القصص الجديدة للحسابات. اعمل حساب مجاني."); return; }
+  btn.disabled = true; st.textContent = "بكتبلك قصة على مستوى " + genLv + "...";
+  try {
+    const r = await fetch(CHAT_API.replace(/\/chat$/, "/story"), {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ level: genLv, avoid: genTitles() })
+    });
+    if (r.status === 429) { st.textContent = "وصلت حد القصص النهاردة. اقرأ من المكتبة تحت أو ارجع بكرة."; btn.disabled = false; return; }
+    if (!r.ok) throw new Error("story " + r.status);
+    const s = await r.json();
+    genRemember(s.title);
+    const gloss = (s.gloss || []).map(function (g) {
+      return '<div style="display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)"><b dir="ltr" style="min-width:110px">' + g[0] + '</b><span class="muted">' + g[1] + "</span></div>";
+    }).join("");
+    const qs = (s.qs || []).map(function (q, qi) {
+      return '<div style="margin:14px 0"><b style="display:block;margin-bottom:8px;font-size:13px">' + (qi + 1) + ". " + q.q + "</b>" +
+        q.opts.map(function (o, j) { return '<button class="option" data-ok="' + (j === q.a ? "1" : "0") + '" onclick="genAns(this,' + (j === q.a) + ')">' + o + "</button>"; }).join("") + "</div>";
+    }).join("");
+    out.innerHTML = '<div class="panel" style="margin-top:12px"><span class="badge">' + s.level + " • " + (s.genre || "قصة") + "</span>" +
+      '<h2 style="margin:8px 0">' + s.title + "</h2>" +
+      '<button class="btn soft" onclick="speakText(this.dataset.s)" data-s="' + String(s.text).replace(/"/g, "&quot;") + '" style="margin-bottom:10px">🔊 اسمع القصة</button>' +
+      '<p dir="ltr" style="text-align:left;line-height:2;font-size:15px">' + s.text + "</p>" +
+      (gloss ? "<h3 style='margin-top:16px'>كلمات من القصة</h3>" + gloss : "") +
+      (qs ? "<h3 style='margin-top:16px'>أسئلة الفهم</h3>" + qs : "") + "</div>";
+    st.textContent = "قصة جديدة على مستوى " + s.level + " — كل مرة قصة مختلفة.";
+    if (typeof state !== "undefined") { state.points += 2; try { save(); } catch (e) {} }
+  } catch (e) {
+    st.textContent = "مش قادر أجيب قصة دلوقتي. جرّب تاني، أو اقرأ من المكتبة تحت.";
+  }
+  btn.disabled = false;
+}
+function genAns(btn, ok) {
+  btn.classList.add(ok ? "correct" : "wrong");
+  if (!ok) {
+    const p = btn.parentNode;
+    p.querySelectorAll('.option[data-ok="1"]').forEach(function (b) { b.classList.add("correct"); });
+  }
+}
