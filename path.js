@@ -119,7 +119,7 @@ function renderGoalChips() {
   const goalHTML = '<div class="goalcard"><div class="goalrow"><div><b>هدف النهارده</b><br><span class="mini">' +
     state.xpToday + " من " + goalXP() + " XP</span></div><div class=\"ring\" style=\"--p:" + pct + '%\"><span>' + pct + '%</span></div></div>' +
     '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
-    '<div class="goalrow"><span><svg class=ic><use href=#i-flame/></svg> الستريك</span><b>' + streakTxt + '</b></div>' +
+    '<div class="goalrow"><span><svg class=ic><use href=#i-flame></use></svg> الستريك</span><b>' + streakTxt + '</b></div>' +
     '<div class="goalrow"><span>' + ico("star") + ' إجمالي XP</span><b>' + (state.points || 0) + '</b></div>' +
     (document.getElementById("goalCard") ? "" : '<button class="btn" onclick="openPage(\'path\')">افتح خريطة المسار ←</button>') + '</div>';
   const g = document.getElementById("goalCard");
@@ -129,12 +129,12 @@ function renderGoalChips() {
   const rb = document.getElementById("reminderBox");
   if (rb) {
     rb.innerHTML = missedDay()
-      ? '<div class="banner"><span style="font-size:19px"><svg class=ic><use href=#i-sun/></svg></span><div><b>وحشتنا امبارح</b><br>مش مشكلة، ٥ دقايق وترجع تاني. جلسة واحدة كفاية النهارده.</div><button class="btn soft" style="margin-right:auto" onclick="openPage(\'path\')">ابدأ</button></div>'
+      ? '<div class="banner"><span style="font-size:19px"><svg class=ic><use href=#i-sun></use></svg></span><div><b>وحشتنا امبارح</b><br>مش مشكلة، ٥ دقايق وترجع تاني. جلسة واحدة كفاية النهارده.</div><button class="btn soft" style="margin-right:auto" onclick="openPage(\'path\')">ابدأ</button></div>'
       : "";
   }
   const hm = document.getElementById("homeReminder");
   if (hm) hm.innerHTML = missedDay()
-    ? '<div class="banner"><span style="font-size:19px"><svg class=ic><use href=#i-sun/></svg></span><div><b>وحشتنا امبارح</b><br>٥ دقايق وترجع للستريك. ابدأ جلسة قصيرة.</div><button class="btn soft" style="margin-right:auto" onclick="openPage(\'path\')">ابدأ</button></div>'
+    ? '<div class="banner"><span style="font-size:19px"><svg class=ic><use href=#i-sun></use></svg></span><div><b>وحشتنا امبارح</b><br>٥ دقايق وترجع للستريك. ابدأ جلسة قصيرة.</div><button class="btn soft" style="margin-right:auto" onclick="openPage(\'path\')">ابدأ</button></div>'
     : "";
 }
 
@@ -264,7 +264,7 @@ function startSession(lessonId) {
   renderQuestion();
 }
 function typeLabel(t) {
-  return t === "listen" ? "<svg class=ic><use href=#i-headphones/></svg> استماع" : t === "blank" ? "<svg class=ic><use href=#i-pen/></svg> أكمل الفراغ" : t === "en2ar" ? "ترجم للعربي" : "اختر الإنجليزية";
+  return t === "listen" ? "<svg class=ic><use href=#i-headphones></use></svg> استماع" : t === "blank" ? "<svg class=ic><use href=#i-pen></use></svg> أكمل الفراغ" : t === "en2ar" ? "ترجم للعربي" : "اختر الإنجليزية";
 }
 function renderQuestion() {
   const q = SESS.qs[SESS.i];
@@ -277,11 +277,11 @@ function renderQuestion() {
     return '<button class="opt' + (q.optEn ? " en" : "") + '" id="o' + i + '" onclick="answerQ(' + i + ')">' + esc(o) + "</button>";
   }).join("");
   let body = "";
-  if (q.type === "listen") body = '<p class="qp" style="text-align:center;font-size:34px"><svg class=ic><use href=#i-headphones/></svg></p>';
+  if (q.type === "listen") body = '<p class="qp" style="text-align:center;font-size:34px"><svg class=ic><use href=#i-headphones></use></svg></p>';
   else if (q.type === "blank") body = '<p class="qp en" style="font-size:18px">' + esc(q.prompt) + "</p>";
   else if (q.type === "en2ar") body = '<p class="qp en">' + esc(q.prompt) + "</p>";
   else body = '<p class="qp">' + esc(q.prompt) + "</p>";
-  const speakBtn = q.speak ? '<button class="btn soft" style="margin:6px 0" onclick="speakText(this.dataset.s)" data-s="' + esc(q.speak) + '"><svg class=ic><use href=#i-speaker/></svg> اسمع</button>' : "";
+  const speakBtn = q.speak ? '<button class="btn soft" style="margin:6px 0" onclick="speakText(this.dataset.s)" data-s="' + esc(q.speak) + '"><svg class=ic><use href=#i-speaker></use></svg> اسمع</button>' : "";
   document.getElementById("sessBody").innerHTML =
     '<div class="qcard"><div class="qt">' + typeLabel(q.type) + "</div>" + body + speakBtn + opts +
     '</div><div class="fb" id="fb"></div>';
@@ -393,7 +393,7 @@ function renderAwards() {
   const list = badges();
   const on = list.filter(function (b) { return b.on; }).length;
   document.getElementById("awardsBox").innerHTML =
-    '<div class="goalrow" style="margin-bottom:12px"><b>فتحت ' + on + " من " + list.length + " شارة</b><span class=\"xpchip\"><svg class=ic><use href=#i-star/></svg> " + (state.points || 0) + " XP</span></div>" +
+    '<div class="goalrow" style="margin-bottom:12px"><b>فتحت ' + on + " من " + list.length + " شارة</b><span class=\"xpchip\"><svg class=ic><use href=#i-star></use></svg> " + (state.points || 0) + " XP</span></div>" +
     '<div class="badges">' + list.map(function (b) {
       return '<div class="badge-card ' + (b.on ? "" : "off") + '"><span class="bi">' + ico(b.icon) + '</span><div><b>' + b.title + "</b><small>" + b.desc + "</small></div></div>";
     }).join("") + "</div>";
@@ -486,7 +486,7 @@ function renderReviewQ() {
   box.innerHTML =
     '<div class="panel"><div class="goalrow" style="margin-bottom:10px"><span class="mini">' + (RV.i + 1) + " من " + RV.items.length + '</span><span class="mini">صح: ' + RV.right + "</span></div>" +
     '<div style="font-size:20px;font-weight:bold;margin:10px 0" dir="ltr">' + esc(it.en) + "</div>" +
-    '<button class="btn soft" style="margin-bottom:10px" onclick="speakText(this.dataset.s)" data-s="' + esc(it.en) + '"><svg class=ic><use href=#i-speaker/></svg> اسمعها</button>' +
+    '<button class="btn soft" style="margin-bottom:10px" onclick="speakText(this.dataset.s)" data-s="' + esc(it.en) + '"><svg class=ic><use href=#i-speaker></use></svg> اسمعها</button>' +
     '<div id="rvOpts">' + opts.map((o, j) => '<button class="option" onclick="reviewAnswer(' + j + ')">' + esc(o) + "</button>").join("") + "</div>" +
     '<div id="rvFeed"></div></div>';
 }
