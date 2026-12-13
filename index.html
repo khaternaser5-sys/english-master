@@ -293,23 +293,28 @@ details summary{color:#fff}
 <div class="app">
 <aside class="sidebar" id="sidebar">
  <div class="brand"><div class="brand-icon">E</div><div><b>English Master</b><small>ACADEMY • تعلّم بثقة</small></div></div>
- <div class="nav-label">لوحة التعلم</div><nav class="nav">
+ <div class="nav-label">التعلم اليومي</div><nav class="nav">
  <button class="active" data-page="home"><span class="ico">⌂</span>الرئيسية</button>
  <button data-page="path"><span class="ico">🗺️</span>خريطة المسار</button>
+ <button data-page="plan"><span class="ico">📅</span>خطتي اليومية</button>
+ <button data-page="awards"><span class="ico">🏅</span>الإنجازات</button>
+ <button data-page="progress"><span class="ico">📊</span>تقدمي</button></nav>
+ <div class="nav-label">المنهج</div><nav class="nav">
  <button data-page="roadmap"><span class="ico">🧭</span>المسار والمستويات</button>
  <button data-page="lessons"><span class="ico">🎓</span>مكتبة الدروس</button>
- <button data-page="videos"><span class="ico">▶</span>فيديوهات الشرح</button>
- <button data-page="podcasts"><span class="ico">🎙</span>بودكاست Podcast</button>
  <button data-page="grammar"><span class="ico">📘</span>القواعد Grammar</button>
  <button data-page="vocab"><span class="ico">🧠</span>المفردات Vocabulary</button>
+ <button data-page="review"><span class="ico">🔁</span>مراجعة الكلمات</button></nav>
+ <div class="nav-label">المهارات</div><nav class="nav">
  <button data-page="listening"><span class="ico">🎧</span>الاستماع Listening</button>
  <button data-page="reading"><span class="ico">📖</span>القراءة Reading</button>
  <button data-page="writing"><span class="ico">✍️</span>الكتابة Writing</button>
  <button data-page="speaking"><span class="ico">🗣️</span>التحدث والنطق</button>
- <button data-page="tests"><span class="ico">🏆</span>الاختبارات</button>
- <button data-page="plan"><span class="ico">📅</span>خطتي اليومية</button>
- <button data-page="awards"><span class="ico">🏅</span>الإنجازات</button>
- <button data-page="progress"><span class="ico">📊</span>إنجازاتي</button></nav>
+ <button data-page="videos"><span class="ico">▶</span>فيديوهات الشرح</button>
+ <button data-page="podcasts"><span class="ico">🎙</span>بودكاست Podcast</button></nav>
+ <div class="nav-label">القياس</div><nav class="nav">
+ <button data-page="placement"><span class="ico">🎯</span>تحديد المستوى</button>
+ <button data-page="tests"><span class="ico">🏆</span>الاختبارات</button></nav>
  <div class="nav-label">معلومات</div><nav class="nav"><button data-page="about"><span class="ico">ⓘ</span>عن الأكاديمية</button></nav>
  <div class="side-note">💡 <b>قاعدة النجاح</b><br>ذاكر قليلًا كل يوم. الاستمرار أهم من عدد الساعات.</div>
 </aside>
@@ -318,6 +323,7 @@ details summary{color:#fff}
 <div class="content">
 
 <section class="page active" id="home">
+ <div id="placeBanner"></div>
  <div class="hero"><div><h1>رحلتك لإتقان الإنجليزية تبدأ هنا 👋</h1><p>من أول حرف إلى التواصل بثقة في الدراسة والعمل والحياة.</p><div style="margin-top:17px"><button class="btn light" onclick="openPage('roadmap')">استكشف مسار التعلم ←</button></div></div><div class="hero-art">🌍</div></div>
  <div class="stats">
   <div class="stat"><div class="stat-icon">📚</div><div><b id="statLessons">0</b><small>دروس مكتملة</small></div></div>
@@ -415,6 +421,16 @@ details summary{color:#fff}
  <div class="panel"><span class="badge">موقف 1 • التعارف</span><h2>Introduce yourself</h2><p>تخيل أنك تقابل شخصًا للمرة الأولى. حاول الإجابة بصوت مرتفع عن الأسئلة التالية.</p><div id="speakingPrompts"></div></div>
  <div class="panel" style="margin-top:14px"><span class="badge">تدريب النطق • Pronunciation</span><h2>اسمع الجملة، بعدين قولها</h2><p class="muted" style="font-size:12px">اضغط «🎤 سجّل» واتكلم في المايك. الموقع هيسمعك، يكتب اللي فهمه، ويحسب نسبة تطابق مع الجملة الأصلية ويعلّم الكلمات اللي اتفهّمتش.</p><div id="micStatus"></div><div id="pronList"></div></div>
  <div class="panel" style="margin-top:14px"><h3>تحدي الدقيقة الواحدة</h3><p>تحدث لمدة دقيقة عن نفسك مستخدمًا: الاسم، البلد، العمل أو الدراسة، والهوايات.</p><button class="btn soft" onclick="speakText('Hello. My name is Adam. I am from Egypt. I am learning English. Nice to meet you.')">🔊 اسمع نموذجًا</button></div>
+</section>
+
+<section class="page" id="placement">
+ <h1 class="page-title">امتحان تحديد المستوى</h1><p class="sub">١٨ سؤال من A1 لـC2، ٣ لكل مستوى. النتيجة بتقولك تبدأ من أنهي مستوى بالظبط.</p>
+ <div id="placementBox"></div>
+</section>
+
+<section class="page" id="review">
+ <h1 class="page-title">مراجعة الكلمات</h1><p class="sub">الكلمة اللي تغلط فيها بترجعلك بكرة، وبعدها كل يومين، ثم أسبوع... لحد ما تثبت. ده التكرار المتباعد.</p>
+ <div id="reviewBox"></div>
 </section>
 
 <section class="page" id="tests">
