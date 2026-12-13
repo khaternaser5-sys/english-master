@@ -18,6 +18,10 @@ function authErr(msg) {
   if (m.indexOf("password should be") > -1) return "كلمة السر قصيرة. ٨ حروف على الأقل.";
   return "حصلت مشكلة، جرّب تاني بعد شوية.";
 }
+function afield(id) {
+  var all = [].slice.call(document.querySelectorAll("#" + id));
+  return all.filter(function (e) { return e.offsetParent !== null; })[0] || all[0];
+}
 function authBox() {
   try { if (document.body.classList.contains("gated")) { const g = document.getElementById("gateBox"); if (g) return g; } } catch (e) {}
   return document.getElementById("accountBox") || document.getElementById("gateBox");
@@ -110,7 +114,7 @@ function updateAuthUi() {
 }
 function guestMode() { try { localStorage.setItem("emaGuest", "1"); } catch (e) {} hideGate(); updateAuthUi(); toast("دخلت كضيف: المستوى الأول بس، من غير اختبارات ولا مدرّس ولا حفظ تقدم."); }
 function passHint(v){
-  const el = document.getElementById("passHint");
+  const el = afield("passHint");
   if (!el) return;
   const s = String(v || "");
   if (!s) { el.textContent = ""; return; }
@@ -123,14 +127,14 @@ function passHint(v){
 }
 function setAuthMode(m) { authMode = m; renderAccount(); renderGate(); }
 function togglePass() {
-  const p = document.getElementById("authPass"), b = document.getElementById("passBtn");
+  const p = afield("authPass"), b = afield("passBtn");
   if (!p) return;
   p.type = p.type === "password" ? "text" : "password";
   if (b) b.textContent = p.type === "password" ? "إظهار" : "إخفاء";
 }
 async function resendConfirm() {
   const c = sbClient(); if (!c) { authMsg("محتاجين نت عشان نبعت الرابط."); return; }
-  const email = (document.getElementById("authEmail").value || "").trim();
+  const email = (afield("authEmail").value || "").trim();
   if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { authMsg("اكتب إيميلك الأول في الخانة اللي فوق."); return; }
   authMsg("بنبعت الرابط…", true);
   const r = await c.auth.resend({ type: "signup", email: email });
@@ -139,8 +143,8 @@ async function resendConfirm() {
 }
 async function doSignup() {
   const c = sbClient(); if (!c) return;
-  const email = (document.getElementById("authEmail").value || "").trim();
-  const pass = (document.getElementById("authPass").value || "");
+  const email = (afield("authEmail").value || "").trim();
+  const pass = (afield("authPass").value || "");
   if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { authMsg("اكتب إيميل صحيح."); return; }
   if (pass.length < 8) { authMsg("كلمة السر لازم ٨ حروف على الأقل."); return; }
   const r = await c.auth.signUp({ email: email, password: pass });
@@ -151,8 +155,8 @@ async function doSignup() {
 }
 async function doLogin() {
   const c = sbClient(); if (!c) return;
-  const email = (document.getElementById("authEmail").value || "").trim();
-  const pass = (document.getElementById("authPass").value || "");
+  const email = (afield("authEmail").value || "").trim();
+  const pass = (afield("authPass").value || "");
   const r = await c.auth.signInWithPassword({ email: email, password: pass });
   if (r.error) { authMsg(r.error.message); return; }
   await afterAuth(r.data.session);
