@@ -21,8 +21,8 @@ function openPage(id,fromPop){
  if(id==="admin"&&!isAdminUser()){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));const nf=document.getElementById("notfound");if(nf)nf.classList.add("active");document.getElementById("crumb").textContent="";updateBackBar();window.scrollTo(0,0);return}
  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
  const p=document.getElementById(id); if(p)p.classList.add("active");
- const NAVPARENT={chat:"train","level-a1":"learn","level-a2":"learn","level-b1":"learn","level-b2":"learn","level-c1":"learn","level-c2":"learn",path:"learn",roadmap:"learn",lessons:"learn",grammar:"learn",vocab:"learn",plan:"learn",videos:"learn",podcasts:"learn",placement:"train",tests:"train",exams:"train",listening:"train",speaking:"train",reading:"train",writing:"train",stories:"train",review:"train",support:"about",games:"train",progress:"me",mydict:"me",awards:"me",account:"me"};
- const TITLES={chat:"المحادثة مع مدرّس ذكي","level-a1":"A1 — خطة المستوى","level-a2":"A2 — خطة المستوى","level-b1":"B1 — خطة المستوى","level-b2":"B2 — خطة المستوى","level-c1":"C1 — خطة المستوى","level-c2":"C2 — خطة المستوى",home:"الرئيسية",learn:"اتعلّم",train:"اتدرّب",me:"أنا",about:"عن الأكاديمية",support:"الدعم الفني",admin:"لوحة الإدارة",games:"ألعاب كلمات",path:"خطة التعلم",roadmap:"المستويات A1–C2",lessons:"مكتبة الدروس",grammar:"القواعد",vocab:"المفردات",plan:"خطتي اليومية",videos:"فيديوهات الشرح",podcasts:"بودكاست",placement:"تحديد المستوى",tests:"مركز الاختبارات",exams:"IELTS وTOEFL",listening:"الاستماع",speaking:"التحدث والنطق",reading:"القراءة",writing:"الكتابة",stories:"قصص متدرجة",review:"مراجعة الكلمات",progress:"تقدمي",mydict:"قاموسي",awards:"الإنجازات",account:"الحساب"};
+ const NAVPARENT={news:"train",work:"learn",glossary:"learn",phrasebook:"learn",chat:"train","level-a1":"learn","level-a2":"learn","level-b1":"learn","level-b2":"learn","level-c1":"learn","level-c2":"learn",path:"learn",roadmap:"learn",lessons:"learn",grammar:"learn",vocab:"learn",plan:"learn",videos:"learn",podcasts:"learn",placement:"train",tests:"train",exams:"train",listening:"train",speaking:"train",reading:"train",writing:"train",stories:"train",review:"train",support:"about",games:"train",progress:"me",mydict:"me",awards:"me",account:"me"};
+ const TITLES={news:"أخبار ومقالات",work:"الإنجليزية للشغل",glossary:"المصطلحات",phrasebook:"عبارات السفر",chat:"المحادثة مع مدرّس ذكي","level-a1":"A1 — خطة المستوى","level-a2":"A2 — خطة المستوى","level-b1":"B1 — خطة المستوى","level-b2":"B2 — خطة المستوى","level-c1":"C1 — خطة المستوى","level-c2":"C2 — خطة المستوى",home:"الرئيسية",learn:"اتعلّم",train:"اتدرّب",me:"أنا",about:"عن الأكاديمية",support:"الدعم الفني",admin:"لوحة الإدارة",games:"ألعاب كلمات",path:"خطة التعلم",roadmap:"المستويات A1–C2",lessons:"مكتبة الدروس",grammar:"القواعد",vocab:"المفردات",plan:"خطتي اليومية",videos:"فيديوهات الشرح",podcasts:"بودكاست",placement:"تحديد المستوى",tests:"مركز الاختبارات",exams:"IELTS وTOEFL",listening:"الاستماع",speaking:"التحدث والنطق",reading:"القراءة",writing:"الكتابة",stories:"قصص متدرجة",review:"مراجعة الكلمات",progress:"تقدمي",mydict:"قاموسي",awards:"الإنجازات",account:"الحساب"};
  const navKey=NAVPARENT[id]||id;
  document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===navKey));
  document.getElementById("crumb").textContent=TITLES[id]||"";
@@ -35,6 +35,10 @@ function openPage(id,fromPop){
  if(id==="review")renderReview();
  if(id==="mydict")renderMyDict();
  if(id==="stories")renderStories();
+ if(id==="news")renderNews();
+ if(id==="work")renderWork();
+ if(id==="glossary")renderGlossary();
+ if(id==="phrasebook")renderPhrasebook();
  if(id==="exams")renderExams();
  if(id==="account")renderAccount();
  if(id==="chat"){renderChat();fillVoiceSel()}
@@ -981,3 +985,62 @@ function renderDailyPlan() {
   const tb = document.getElementById("planTotal");
   if (tb) tb.textContent = total + " دقيقة على قد مستواك";
 }
+
+/* ============ أخبار متدرجة ============ */
+let newsCur=-1,workTabCur="emails",glossCur="marketing",pbCur=0;
+function renderNews(){
+ const box=document.getElementById("newsBox"); if(!box)return;
+ if(newsCur>=0){const a=news[newsCur];
+  const qs=a.qs.map((q,qi)=>`<div class="exercise" style="margin-top:10px"><b style="font-size:13px">${qi+1}. ${q[0]}</b><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">${q[1].map((o,oi)=>`<button class="btn soft" style="text-align:right;justify-content:flex-start" onclick="newsAns(this,${oi===q[2]})">${o}</button>`).join("")}</div></div>`).join("");
+  const gl=a.gloss.map(g=>`<div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)"><b dir="ltr" style="min-width:120px">${g[0]}</b><span class="muted">${g[1]}</span></div>`).join("");
+  box.innerHTML=`<button class="btn soft" onclick="newsCur=-1;renderNews()" style="margin-bottom:12px">→ كل المقالات</button>
+   <div class="panel"><span class="badge">${a.level} • ${a.topic}</span><h2 style="margin:8px 0">${a.title}</h2>
+   <p class="muted" style="font-size:12px">اضغط أي كلمة صعبة في القاموس تحت، واسمع المقال الأول قبل ما تقرأ.</p>
+   <button class="btn soft" onclick="speakText(${JSON.stringify(a.text)})" style="margin:10px 0">🔊 اسمع المقال</button>
+   <p dir="ltr" style="line-height:2.1;font-size:15px;text-align:left">${a.text}</p>
+   <h3 style="margin-top:18px">كلمات مهمة</h3><div>${gl}</div>
+   <h3 style="margin-top:18px">أسئلة الفهم</h3>${qs}</div>`;
+  return;
+ }
+ box.innerHTML=news.map((a,i)=>`<button class="hubrow" onclick="newsCur=${i};renderNews()" style="margin-bottom:10px"><span class="hubico">${"🗞️"}</span><span class="hubtxt"><b>${a.title}</b><small>${a.level} • ${a.topic} • ${a.text.split(" ").length} كلمة</small></span><span class="hubarrow">‹</span></button>`).join("");
+}
+function newsAns(btn,ok){btn.style.background=ok?"rgba(34,197,94,.18)":"rgba(239,68,68,.16)";btn.style.borderColor=ok?"#22c55e":"#ef4444";toast(ok?"صح ✓":"مش الإجابة الصح — جرّب تاني")}
+
+/* ============ الإنجليزية للشغل ============ */
+function renderWork(){const box=document.getElementById("workBox");if(!box)return;
+ document.querySelectorAll("#workTabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===workTabCur));
+ if(workTabCur==="emails"){
+  box.innerHTML=workKit.emails.map(e=>`<div class="panel" style="margin-bottom:12px"><div class="head" style="margin-top:0"><h2 style="font-size:15px">${e.name}</h2><span class="mini" dir="ltr">${e.subject}</span></div>
+   <pre dir="ltr" style="white-space:pre-wrap;font-family:inherit;font-size:13.5px;line-height:1.9;text-align:left;margin:6px 0 12px;color:var(--txt)">${e.body}</pre>
+   <button class="btn soft" onclick="speakText(${JSON.stringify(e.body)})">🔊 اسمعه</button>
+   <button class="btn soft" style="margin-left:8px" onclick="copyText(${JSON.stringify(e.body)})">📋 انسخه</button></div>`).join("");
+ }else if(workTabCur==="phrases"){
+  box.innerHTML=workKit.phrases.map(g=>`<div class="panel" style="margin-bottom:12px"><div class="head" style="margin-top:0"><h2 style="font-size:15px">${g.group}</h2><span class="mini">${g.items.length} عبارة</span></div>
+   ${g.items.map(p=>`<div style="display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)"><button class="iconbtn" onclick="speakText(${JSON.stringify(p[0])})" style="flex:none">🔊</button><div><b dir="ltr" style="display:block;text-align:left;font-size:13.5px">${p[0]}</b><span class="muted" style="font-size:12.5px">${p[1]}</span></div></div>`).join("")}</div>`).join("");
+ }else{
+  box.innerHTML=workKit.interview.map(q=>`<div class="panel" style="margin-bottom:12px"><h3 style="margin:0 0 8px;font-size:14px">${q[0]}</h3><p dir="ltr" style="text-align:left;line-height:2;font-size:13.5px;margin:0 0 10px">${q[1]}</p><button class="btn soft" onclick="speakText(${JSON.stringify(q[1])})">🔊 اسمع الإجابة النموذجية</button></div>`).join("");
+ }
+}
+function workTab(t){workTabCur=t;renderWork()}
+function copyText(t){try{navigator.clipboard.writeText(t);toast("اتنسخ ✓")}catch(e){toast("مش قادر أنسخ — حدد النص وانسخه")}}
+
+/* ============ المصطلحات ============ */
+function renderGlossary(){const box=document.getElementById("glossaryBox");if(!box)return;
+ document.querySelectorAll("#glossTabs button").forEach(b=>b.classList.toggle("on",b.dataset.g===glossCur));
+ const list=glossaries[glossCur]||[];
+ box.innerHTML=`<input class="field" id="glossSearch" placeholder="دوّر على مصطلح بالإنجليزي أو بالعربي..." oninput="glossFilter(this.value)" style="margin-bottom:12px">
+ <div id="glossList">${list.map((t,i)=>`<div class="panel gitem" data-s="${(t[0]+" "+t[1]+" "+t[2]).toLowerCase()}" style="margin-bottom:10px;padding:14px 16px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><b dir="ltr" style="font-size:14.5px">${t[0]}</b><button class="iconbtn" onclick="speakText(${JSON.stringify(t[0])})" style="flex:none">🔊</button></div><div style="color:var(--acc);font-size:13px;margin:3px 0 6px">${t[1]}</div><p class="muted" style="font-size:12.5px;line-height:1.9;margin:0 0 6px">${t[2]}</p><p dir="ltr" style="text-align:left;font-size:12.5px;color:var(--txt2);margin:0"><i>${t[3]}</i></p></div>`).join("")}</div>
+ <p class="muted mini" style="text-align:center;margin-top:14px">${list.length} مصطلح في ${glossaryMeta[glossCur].name}</p>`;
+}
+function glossTab(k){glossCur=k;renderGlossary()}
+function glossFilter(v){const q=(v||"").trim().toLowerCase();document.querySelectorAll(".gitem").forEach(el=>{el.style.display=!q||el.dataset.s.includes(q)?"":"none"})}
+
+/* ============ عبارات السفر ============ */
+function renderPhrasebook(){const box=document.getElementById("phraseBox");if(!box)return;
+ const c=phrasebook[pbCur];
+ box.innerHTML=phrasebook.map((p,i)=>`<button class="chip ${i===pbCur?"on":""}" onclick="pbCat(${i})">${p.icon} ${p.cat}</button>`).join("")+
+ `<div class="panel" style="margin-top:14px"><div class="head" style="margin-top:0"><h2>${c.icon} ${c.cat}</h2><span class="mini">${c.items.length} عبارة</span></div>
+ ${c.items.map(p=>`<div style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)"><button class="iconbtn" onclick="speakText(${JSON.stringify(p[0])})" style="flex:none">🔊</button><div><b dir="ltr" style="display:block;text-align:left;font-size:14px">${p[0]}</b><span class="muted" style="font-size:12.5px">${p[1]}</span></div></div>`).join("")}</div>
+ <p class="muted mini" style="text-align:center;margin-top:14px">نزّلها معاك أوفلاين: افتح الصفحة مرة واحدة على النت وهتشتغل بعدها من غير إنترنت.</p>`;
+}
+function pbCat(i){pbCur=i;renderPhrasebook()}
