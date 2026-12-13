@@ -407,6 +407,26 @@ body.gated .authgate{display:flex;position:fixed;inset:0;z-index:80;background:r
 #gameArea .gtile.done{background:#1c3b2e;color:#8ff0bb;border-color:#2e6b52;pointer-events:none}
 #gameArea .gtile.wrong{background:#3b1c26;color:#ff9fb0;border-color:#7a3247}
 #gameArea .gmsg{text-align:center;font-size:13px;margin-top:12px;color:#cfc7ea}
+
+/* ===== motion & fullscreen ===== */
+@keyframes riseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.page.active>*{animation:riseIn .34s var(--ease) both}
+.page.active>*:nth-child(2){animation-delay:.03s}
+.page.active>*:nth-child(3){animation-delay:.06s}
+.page.active>*:nth-child(4){animation-delay:.09s}
+.panel,.hubrow,.quick,.stat,.lesson-card{transition:transform .18s var(--ease),box-shadow .18s var(--ease),border-color .18s var(--ease)}
+.hubrow:active,.quick:active,.stat:active{transform:scale(.975)}
+.btn,.chip,.iconbtn{transition:transform .12s var(--ease),background .2s,color .2s,border-color .2s,box-shadow .2s}
+.btn:active,.chip:active,.iconbtn:active{transform:scale(.94)}
+.bar i{transition:width .6s var(--ease)}
+.chatlog .msg{animation:popIn .22s var(--ease) both}
+#sidebar{transition:transform .28s var(--ease)}
+#backBar{transition:opacity .2s,transform .2s}
+body.fs-chat #chat{position:fixed;inset:0;z-index:60;overflow:auto;padding:10px;background:var(--bg);margin:0}
+body.fs-chat .topbar,body.fs-chat .backbar,body.fs-chat aside,body.fs-chat #backBar,body.fs-chat #sidebar{display:none!important}body.fs-chat #chat{display:flex;flex-direction:column;height:100vh;height:100dvh;border-radius:0;width:100%;max-width:none;padding:6px 10px;box-sizing:border-box;overflow-x:hidden}body.fs-chat #chat .chatshell{width:100%;max-width:100%;margin:0;box-sizing:border-box;flex:1;display:flex;flex-direction:column;min-height:0}body.fs-chat #chat .chatlog{flex:1;max-height:none;min-height:0;overflow-y:auto}body.fs-chat #chat .composer{margin-top:auto}body.fs-chat .main{padding:0}
+body.fs-chat #chat .chatlog{max-height:none}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -560,7 +580,7 @@ body.gated .authgate{display:flex;position:fixed;inset:0;z-index:80;background:r
 </section>
 <section class="page" id="chat">
  <div class="chatshell">
-  <div class="chead"><div class="chead-l"><span class="cdot"></span><b>Adam</b><span class="mini">مدرّسك الذكي</span></div><div class="chead-r"><span class="mini" id="speechState" style="margin-left:6px">الصوت؟</span><button class="iconbtn" id="chatSpeakBtn" onclick="testVoice()" title="جرّب الصوت">🔊</button><button class="iconbtn" id="chatCallBtn" onclick="chatToggleCall()" title="وضع المكالمة">🎧</button><button class="iconbtn" onclick="toggleChatOpts()" title="إعدادات الصوت">⚙</button></div></div>
+  <div class="chead"><div class="chead-l"><span class="cdot"></span><b>Adam</b><span class="mini">مدرّسك الذكي</span></div><div class="chead-r"><button class="iconbtn" id="chatFsBtn" onclick="chatFullscreen()" title="ملء الشاشة">⛶</button><span class="mini" id="speechState" style="margin-left:6px">الصوت؟</span><button class="iconbtn" id="chatSpeakBtn" onclick="testVoice()" title="جرّب الصوت">🔊</button><button class="iconbtn" id="chatCallBtn" onclick="chatToggleCall()" title="وضع المكالمة">🎧</button><button class="iconbtn" onclick="toggleChatOpts()" title="إعدادات الصوت">⚙</button></div></div>
   <div class="scenes" id="chatScenes"><button class="chip on" data-scene="auto" onclick="chatScene('auto')">أي موقف</button><button class="chip" data-scene="hotel" onclick="chatScene('hotel')">فندق</button><button class="chip" data-scene="interview" onclick="chatScene('interview')">مقابلة عمل</button><button class="chip" data-scene="restaurant" onclick="chatScene('restaurant')">مطعم</button><button class="chip" data-scene="meeting" onclick="chatScene('meeting')">اجتماع شغل</button><button class="chip" data-scene="intro" onclick="chatScene('intro')">تعريف بنفسك</button><button class="chip" data-scene="shopping" onclick="chatScene('shopping')">تسوق</button><button class="chip" data-scene="doctor" onclick="chatScene('doctor')">عند الدكتور</button><button class="chip" data-scene="airport" onclick="chatScene('airport')">المطار</button></div>
   <div class="chatopts" id="chatOpts"><label>الصوت<select id="voiceSel" onchange="setVoice(this.value)"></select></label><label>السرعة<select id="rateSel" onchange="setRate(this.value)"><option value="0.75">بطيء</option><option value="0.92">عادي</option><option value="1.05">سريع</option></select></label><button class="chip" onclick="testVoice()">جرّب الصوت</button></div>
   <div class="chatlog" id="chatLog"></div>
