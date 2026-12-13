@@ -532,6 +532,7 @@ body.fs-chat #chat .chatlog{max-height:none}
 .voicePick .vmeta b{display:block;font-size:13px}
 .voicePick .vmeta span{font-size:11px;color:#a9a4bd;line-height:1.4;display:block}
 .voicePick .btn,.voicePick .iconbtn{flex:none;padding:6px 10px;font-size:11px}
+.vgroup{font-size:11px;font-weight:700;color:#8f8aa6;margin:10px 0 6px}
 .segRow{display:flex;gap:8px}
 .segRow .chip{flex:1;text-align:center}
 .segRow .chip.on{background:#5b6cff;color:#fff;border-color:#5b6cff}
@@ -1023,12 +1024,12 @@ body.fs-chat #chat .chatlog{max-height:none}
  </div>
 </div>
 </main></div><div class="toast" id="toast"></div>
-<script src="app-data.js?v=87"></script>
-<script src="app.js?v=87"></script>
+<script src="app-data.js?v=90"></script>
+<script src="app.js?v=90"></script>
 <script>
 /* الحاجات اللي مش محتاجة أول شاشة بتتحمّل بعد load، وبعدها بنجهّز المحتوى اللي جاي في السكات */
 (function(){
-  var chain=["path.js?v=87","tests-data.js?v=87","tests.js?v=87","study.js?v=87","https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","auth.js?v=87"];
+  var chain=["path.js?v=90","tests-data.js?v=90","tests.js?v=90","study.js?v=90","https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","auth.js?v=90"];
   function next(){
     var src=chain.shift(); if(!src) return;
     var el=document.createElement("script"); el.src=src;
@@ -1044,7 +1045,7 @@ body.fs-chat #chat .chatlog{max-height:none}
         if(c.saveData) return;
         if(/2g/.test(c.effectiveType||"")) return;
         if(!document.querySelector('link[href*="app-data-2.js"]')){
-          var l=document.createElement("link"); l.rel="prefetch"; l.href="app-data-2.js?v=87"; l.as="script";
+          var l=document.createElement("link"); l.rel="prefetch"; l.href="app-data-2.js?v=90"; l.as="script";
           document.head.appendChild(l);
         }
       }catch(e){}
