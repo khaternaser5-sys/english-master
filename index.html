@@ -397,7 +397,7 @@ body.gated .authgate{display:flex;position:fixed;inset:0;z-index:80;background:r
 #dictResult .dsent{direction:ltr;text-align:left;font-weight:600;margin-top:3px;font-size:14px}
 </style>
 </head>
-<body class="gated">
+<body>
 <div class="authgate" id="authGate">
  <div class="gatewrap">
   <div class="gatebrand"><div class="brand-icon">E</div><div><b>English Master Academy</b><small>سجّل دخولك وابدأ من حيث ما وقفت</small></div></div>
@@ -754,5 +754,19 @@ body.gated .authgate{display:flex;position:fixed;inset:0;z-index:80;background:r
 <script src="study.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="auth.js"></script>
+<script>
+(function(){
+  function ungate(){ try{ document.body.classList.remove("gated"); var g=document.getElementById("authGate"); if(g) g.style.display="none"; }catch(e){} }
+  setTimeout(function(){
+    try{
+      var box=document.getElementById("gateBox");
+      var g=document.getElementById("authGate");
+      var hidden=document.body.classList.contains("gated") || (g && getComputedStyle(g).display!=="none" && g.style.display!=="none");
+      if(hidden && (!box || !String(box.innerHTML||"").trim())) ungate();
+    }catch(e){ ungate(); }
+  }, 2500);
+  window.__emaUngate = ungate;
+})();
+</script>
 </body>
 </html>
