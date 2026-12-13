@@ -326,8 +326,17 @@ html,body{max-width:100%;overflow-x:hidden}
 .backbtn .bico{font-size:19px;line-height:1}
 .bub.fix bdi{unicode-bidi:isolate;direction:ltr}
 .bub.fix .fx{direction:rtl;text-align:right}
+.bub.fix .fxr{color:#dcd6f5;margin:2px 0}
+.bub.fix .fxp{margin:6px 0;direction:ltr;text-align:right;font-size:13px}
+.bub.fix .fxw{color:#ff8fa3;text-decoration:line-through;font-weight:700}
+.bub.fix .fxg{color:#5ee6a8;font-weight:800}
+.bub.fix .fxarr{color:#8f86b8;margin:0 7px}
+.bub.fix .fxe{color:#c9c1e6;margin-top:6px;font-size:12px}
+.bub.fix .fxgl{color:#c9c1e6}
+.bub.fix .fxe .fxen{margin:3px 0}
 .bub.fix .fxen{direction:ltr;unicode-bidi:isolate;text-align:right;margin:5px 0;color:#eaf6ff;font-weight:600}
 .bub.fix .fixlbl{color:#7de3d0;font-weight:700}
+#chatCallBtn.on{background:#5ee6a8;color:#0d0722;font-weight:800}
 @media(max-width:650px){.backbar{padding:10px 13px 0}}
 .bub.me{align-self:flex-start;background:#ffffff16;color:#fff;border-bottom-right-radius:5px}
 .bub.ai{align-self:flex-end;background:linear-gradient(135deg,#5368f5,#8b5cf6);color:#fff;border-bottom-left-radius:5px}
@@ -444,7 +453,7 @@ html,body{max-width:100%;overflow-x:hidden}
 <section class="page" id="chat">
  <h1 class="page-title">المحادثة مع مدرّس ذكي</h1><p class="sub">اتكلم أو اكتب بالإنجليزي، والمدرّس يرد عليك ويكمل معاك ويصحح غلطك في سطر واحد.</p>
  <div class="panel chatwrap">
-  <div class="chathead"><b>Adam</b><span class="mini" id="chatLeft"></span></div>
+  <div class="chathead"><b>Adam</b><button class="btn soft" id="chatCallBtn" onclick="chatToggleCall()" style="padding:6px 12px;font-size:12px">🎧 وضع المكالمة</button><span class="mini" id="chatLeft"></span></div>
   <div class="chatlog" id="chatLog"></div>
   <div class="chatrow">
    <button class="btn gray" id="chatMicBtn" onclick="chatMic()" title="اتكلم">🎙️</button>
