@@ -20,6 +20,7 @@ function openPage(id){
  if(id==="podcasts")renderPodcasts();
  if(id==="placement")renderPlacement();
  if(id==="review")renderReview();
+ if(id==="mydict")renderMyDict();
  if(id==="reading")renderReading(readingIndex);
  if(id==="writing")renderWriting(writingIndex);
  if(id==="listening")renderListening();
@@ -68,7 +69,7 @@ function setLessonLevel(k){lessonLevel=k;renderLessons()}
 function showLesson(id){
  currentLesson=id;openPage("lessons");
  let l=lessons.find(x=>x.id===id); if(!l)return;
- const phrases=l.phrases.map((p,i)=>`<div class="phrase"><div class="en">${i+1}. ${p[0]}</div><div class="pron">${p[2]}</div><div>${p[1]}</div><div class="example">مثال: <span dir="ltr">${p[3]}</span> <button class="btn soft" style="padding:4px 8px;font-size:11px" onclick="speakText(this.dataset.s)" data-s="${p[0].replace(/"/g,"&quot;")}">🔊</button></div></div>`).join("");
+ const phrases=l.phrases.map((p,i)=>`<div class="phrase"><div class="en">${i+1}. ${wrapWords(p[0])}</div><div class="pron">${p[2]}</div><div>${p[1]}</div><div class="example">مثال: <span dir="ltr">${p[3]}</span> <button class="btn soft" style="padding:4px 8px;font-size:11px" onclick="speakText(this.dataset.s)" data-s="${p[0].replace(/"/g,"&quot;")}">🔊</button></div></div>`).join("");
  document.getElementById("lessonDetail").innerHTML=`<div class="panel"><div class="head" style="margin-top:0"><div><span class="badge">${l.level} • الدرس ${id}</span><h2>${l.title}</h2><p class="muted">${l.desc}</p></div></div><div class="exercise"><b>هدف الدرس:</b> ${l.goal}</div><h3>العبارات الأساسية</h3>${phrases}<div class="exercise"><h3>تطبيق سريع 🎯</h3><p>اقرأ العبارات بصوت مسموع، ثم اختر ثلاث عبارات واكتب بها جملًا من عندك.</p><textarea class="field" id="lessonNotes" placeholder="اكتب جملك هنا..."></textarea><div style="margin-top:10px"><button class="btn soft" onclick="openPage('speaking')">🎙️ جرّب تنطقها في تدريب النطق</button></div></div><button class="btn" onclick="completeLesson(${id})">${state.done.includes(id)?"الدرس مكتمل ✓":"أنهيت الدرس — احفظ تقدمي"}</button></div>`;
  document.getElementById("lessonDetail").scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -112,6 +113,7 @@ function resetProgress(){
 /* ============ المفردات ============ */
 function renderWord(){
  document.getElementById("flashWord").textContent=words[wordIndex][0];
+ const fw=document.getElementById("flashWord");if(fw){fw.style.cursor="pointer";fw.title="اضغط لتحفظ الكلمة في قاموسك";fw.onclick=function(){saveWord(words[wordIndex][0],words[wordIndex][1])}}
  document.getElementById("flashMeaning").textContent=words[wordIndex][1];
  document.getElementById("flashMeaning").style.display=flipped?"block":"none";
  document.querySelector("#flashcard small").textContent=flipped?"المعنى بالعربية":"اضغط على البطاقة لإظهار المعنى";
@@ -327,10 +329,8 @@ function submitTest(){
 
 /* ============ الخطة ============ */
 function renderPlan(){
+ if(typeof renderDailyPlan==="function"){renderDailyPlan();return}
  document.getElementById("dailyTasks").innerHTML=tasks.map((t,i)=>`<label style="display:flex;gap:10px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)"><input type="checkbox" ${state.daily.includes(i)?"checked":""} onchange="toggleTask(${i},this.checked)"><span>${t}</span></label>`).join("");
- const p=Math.round(state.daily.length/tasks.length*100);
- document.getElementById("planPct").textContent=p+"%";
- document.getElementById("planBar").style.width=p+"%";
 }
 function toggleTask(i,on){
  if(on&&!state.daily.includes(i))state.daily.push(i);
@@ -359,4 +359,85 @@ if("serviceWorker" in navigator){
 renderLessons();renderStats();renderWord();renderGrammar();renderListening();renderReading(0);renderWriting(0);renderSpeaking();renderPron();renderVideos("الكل");renderTests("A1");renderPlan();
 if(micBlockedByHttp()&&SR){/* note only */}
 
+/* ============ القاموس الشخصي ============ */
+function dictLookup(w) {
+  const k = String(w || "").toLowerCase().replace(/[^a-z'-]/g, "");
+  if (!k) return "";
+  const hit = words.find(function (x) { return String(x[0]).toLowerCase() === k; });
+  return hit ? hit[1] : "";
+}
+function myWordList() { if (!Array.isArray(state.myWords)) state.myWords = []; return state.myWords; }
+function saveWord(en, ar) {
+  en = String(en || "").trim();
+  if (!en) return;
+  const list = myWordList();
+  if (list.some(function (w) { return w.en.toLowerCase() === en.toLowerCase(); })) { toast("الكلمة محفوظة عندك بالفعل"); return; }
+  list.push({ en: en, ar: ar || dictLookup(en) || "", at: todayStr() });
+  save(); renderMyDict();
+  toast("اتحفظت في قاموسك: " + en);
+}
+function removeWord(en) {
+  state.myWords = myWordList().filter(function (w) { return w.en !== en; });
+  save(); renderMyDict();
+}
+function tapWord(el) { saveWord(el.dataset.w); }
+function wrapWords(s) {
+  return String(s).split(/\s+/).map(function (w) {
+    const clean = w.replace(/[^A-Za-z'-]/g, "");
+    if (!clean) return w;
+    return '<span class="w" data-w="' + clean.replace(/"/g, "&quot;") + '" onclick="tapWord(this)">' + w + "</span>";
+  }).join(" ");
+}
+function manualAddWord() {
+  const en = (document.getElementById("mwEn").value || "").trim();
+  const ar = (document.getElementById("mwAr").value || "").trim();
+  if (!en) { toast("اكتب الكلمة الأول"); return; }
+  saveWord(en, ar);
+  document.getElementById("mwEn").value = ""; document.getElementById("mwAr").value = "";
+}
+function renderMyDict() {
+  const box = document.getElementById("myDictBox");
+  if (!box) return;
+  const list = myWordList();
+  let html = list.length
+    ? '<div class="panel"><div class="goalrow" style="margin-bottom:8px"><b>' + list.length + ' كلمة في قاموسك</b><span class="mini">اضغط 🔊 تسمع النطق</span></div>' +
+      list.slice().reverse().map(function (w) {
+        return '<div class="goalrow" style="padding:10px 0;border-bottom:1px solid #ffffff14"><div><b dir="ltr" style="display:block;text-align:left">' + esc(w.en) + '</b><span class="mini">' + (w.ar ? esc(w.ar) : "لسه من غير معنى") + "</span></div>" +
+          '<div style="display:flex;gap:6px"><button class="btn soft" style="padding:5px 9px;font-size:11px" onclick="speakText(this.dataset.s)" data-s="' + esc(w.en) + '">🔊</button>' +
+          '<button class="btn gray" style="padding:5px 9px;font-size:11px" onclick="removeWord(this.dataset.w)" data-w="' + esc(w.en) + '">حذف</button></div></div>';
+      }).join("") + "</div>"
+    : '<div class="panel"><p class="muted">لسه مفيش كلمات. افتح أي درس واضغط على أي كلمة إنجليزية في العبارات، أو استخدم البطاقة في صفحة المفردات.</p><button class="btn" onclick="openPage(\'lessons\')">افتح مكتبة الدروس</button></div>';
+  html += '<div class="panel" style="margin-top:14px"><h3>أضف كلمة بنفسك</h3><p class="muted" style="font-size:12px">مناسبة لو سمعت كلمة بره التطبيق وعايز تحفظها بمعناها.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input class="field" id="mwEn" dir="ltr" placeholder="English word" style="flex:1;min-width:120px"><input class="field" id="mwAr" placeholder="المعنى بالعربي" style="flex:1;min-width:120px"><button class="btn" onclick="manualAddWord()">أضف</button></div></div>';
+  box.innerHTML = html;
+}
 
+/* ============ خطة ١٥ دقيقة ============ */
+function buildDailyPlan() {
+  const lv = state.placed || "A1";
+  const due = (typeof srsDueList === "function") ? srsDueList().length : 0;
+  const out = [];
+  out.push({ m: 4, txt: "درس جديد من مستوى " + lv, act: "openPage('lessons');setLessonLevel('" + lv + "')", ico: "📘" });
+  out.push(due
+    ? { m: 4, txt: "مراجعة " + Math.min(due, 10) + " كلمة مستحقة عليك", act: "openPage('review')", ico: "🔁" }
+    : { m: 4, txt: "احفظ ٥ كلمات جديدة من البطاقات", act: "openPage('vocab')", ico: "🧠" });
+  out.push({ m: 4, txt: "استماع: حلقة بودكاست أو فيديو واحد", act: "openPage('podcasts')", ico: "🎧" });
+  out.push({ m: 3, txt: "اختبار سريع ١٠ أسئلة", act: "openPage('tests')", ico: "🏆" });
+  return out;
+}
+function renderDailyPlan() {
+  const box = document.getElementById("planTasks");
+  if (!box) return;
+  const plan = buildDailyPlan();
+  const total = plan.reduce(function (a, x) { return a + x.m; }, 0);
+  box.innerHTML = plan.map(function (t, i) {
+    const done = state.daily.includes(i);
+    return '<div class="goalrow" style="padding:12px 0;border-bottom:1px solid #ffffff14;gap:10px;align-items:center">' +
+      '<label style="display:flex;gap:10px;align-items:center;flex:1"><input type="checkbox" ' + (done ? "checked" : "") + ' onchange="toggleTask(' + i + ',this.checked)"><span>' + t.ico + " " + t.txt + "</span></label>" +
+      '<span class="mini" style="white-space:nowrap">' + t.m + ' د</span><button class="btn soft" style="padding:6px 10px;font-size:11px" onclick="' + t.act + '">ابدأ</button></div>';
+  }).join("");
+  const p = Math.round(state.daily.length / plan.length * 100);
+  document.getElementById("planPct").textContent = p + "%";
+  document.getElementById("planBar").style.width = p + "%";
+  const tb = document.getElementById("planTotal");
+  if (tb) tb.textContent = total + " دقيقة على قد مستواك";
+}
