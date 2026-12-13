@@ -131,8 +131,43 @@ function showLesson(id){
  currentLesson=id;openPage("lessons");
  let l=lessons.find(x=>x.id===id); if(!l)return;
  const phrases=l.phrases.map((p,i)=>`<div class="phrase"><div class="en">${i+1}. ${wrapWords(p[0])}</div><div class="pron">${p[2]}</div><div>${p[1]}</div><div class="example">مثال: <span dir="ltr">${p[3]}</span> <button class="btn soft" style="padding:4px 8px;font-size:11px" onclick="speakText(this.dataset.s)" data-s="${p[0].replace(/"/g,"&quot;")}">🔊</button></div></div>`).join("");
- document.getElementById("lessonDetail").innerHTML=`<div class="panel"><div class="head" style="margin-top:0"><div><span class="badge">${l.level} • الدرس ${id}</span><h2>${l.title}</h2><p class="muted">${l.desc}</p></div></div><div class="exercise"><b>هدف الدرس:</b> ${l.goal}</div><h3>العبارات الأساسية</h3>${phrases}<div class="exercise"><h3>تطبيق سريع 🎯</h3><p>اقرأ العبارات بصوت مسموع، ثم اختر ثلاث عبارات واكتب بها جملًا من عندك.</p><textarea class="field" id="lessonNotes" placeholder="اكتب جملك هنا..."></textarea><div style="margin-top:10px"><button class="btn soft" onclick="openPage('speaking')">🎙️ جرّب تنطقها في تدريب النطق</button></div></div><button class="btn" onclick="completeLesson(${id})">${state.done.includes(id)?"الدرس مكتمل ✓":"أنهيت الدرس — احفظ تقدمي"}</button></div>`;
+ document.getElementById("lessonDetail").innerHTML=`<div class="panel"><div class="head" style="margin-top:0"><div><span class="badge">${l.level} • الدرس ${id}</span><h2>${l.title}</h2><p class="muted">${l.desc}</p></div></div><div class="exercise"><b>هدف الدرس:</b> ${l.goal}</div><h3>العبارات الأساسية</h3>${phrases}<div class="exercise"><h3>تطبيق سريع 🎯</h3><p>اقرأ العبارات بصوت مسموع، ثم اختر ثلاث عبارات واكتب بها جملًا من عندك.</p><textarea class="field" id="lessonNotes" placeholder="اكتب جملك هنا..."></textarea><div style="margin-top:10px"><button class="btn soft" onclick="openPage('speaking')">🎙️ جرّب تنطقها في تدريب النطق</button></div></div><button class="btn soft" onclick="lessonPdf(${id})" style="margin-left:8px">⬇ تحميل الدرس PDF</button><button class="btn" onclick="completeLesson(${id})">${state.done.includes(id)?"الدرس مكتمل ✓":"أنهيت الدرس — احفظ تقدمي"}</button></div>`;
  document.getElementById("lessonDetail").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function lessonPdf(id){
+ const l=lessons.find(x=>x.id===id); if(!l){toast("الدرس غير موجود");return}
+ const rows=l.phrases.map((p,i)=>`<tr><td class="n">${i+1}</td><td class="en" dir="ltr">${p[0]}</td><td class="ar">${p[1]}</td><td class="pr">${p[2]}</td></tr>`).join("");
+ const ex=l.phrases.map(p=>p[3]?`<li><span dir="ltr">${p[3]}</span></li>`:"").join("");
+ const html=`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${l.title} — English Master</title>
+<style>
+@page{size:A4;margin:16mm 14mm}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#1b2033;line-height:1.9;margin:0}
+h1{font-size:22px;margin:0 0 4px}
+.meta{color:#6b7280;font-size:12px;margin-bottom:14px}
+.goal{background:#f3f5ff;border-right:4px solid #5368f5;padding:10px 12px;border-radius:8px;font-size:13px;margin:0 0 16px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#10172a;color:#fff;font-size:12px;padding:8px;text-align:right}
+td{border-bottom:1px solid #e5e7eb;padding:9px 8px;vertical-align:top}
+td.en{font-weight:bold;color:#3a4bbd;font-size:13.5px}
+td.n{color:#9aa3b8;width:22px}
+td.pr{color:#6b7280;font-size:11.5px}
+h2{font-size:15px;margin:18px 0 8px}
+ul{padding-right:18px;font-size:12.5px;margin:0}
+footer{margin-top:22px;border-top:1px solid #e5e7eb;padding-top:8px;font-size:11px;color:#9aa3b8;display:flex;justify-content:space-between}
+</style></head><body>
+<h1>${l.title}</h1>
+<div class="meta">المستوى ${l.level} • الدرس ${id} • English Master Academy</div>
+<div class="goal"><b>هدف الدرس:</b> ${l.goal||l.desc||""}</div>
+<h2>العبارات الأساسية</h2>
+<table><thead><tr><th>#</th><th>English</th><th>المعنى بالعربي</th><th>النطق بالحروف العربية</th></tr></thead><tbody>${rows}</tbody></table>
+<h2>أمثلة من الدرس</h2><ul>${ex}</ul>
+<footer><span>English Master Academy — أكاديمية إتقان الإنجليزية</span><span dir="ltr">khaternaser5-sys.github.io/english-master</span></footer>
+</body></html>`;
+ window.__lastPdfHtml=html;
+ const w=window.open("","_blank");
+ if(!w){toast("المتصفح منع فتح النافذة. اسمح بالنوافذ المنبثقة وجرب تاني.");return}
+ w.document.open();w.document.write(html);w.document.close();
+ setTimeout(()=>{try{w.focus();w.print()}catch(e){}},700);
 }
 function completeLesson(id){
  if(!state.done.includes(id)){state.done.push(id);state.points+=20;save();toast("أحسنت! أضفنا 20 نقطة ⭐")}
