@@ -202,6 +202,12 @@ body{color:#fff;background-color:#140a2e;background-image:radial-gradient(700px 
 .tabs button.on{background:#fff;color:#1b0f3d;border-color:transparent}
 .lvl.A1{background:#22c55e2e;color:#8ef0b3}
 .lvl.A2{background:#8b5cf63a;color:#d5c6ff}
+.lvl.B1{background:#0ea5e92e;color:#a5e4ff}
+.lvl.B2{background:#f59e0b2e;color:#ffd79a}
+.lvl.C1{background:#f43f5e2e;color:#ffb3c0}
+.lvl.C2{background:#14b8a62e;color:#8ff0e6}
+.option.correct,.opt.correct{border-color:#22c55e;background:#22c55e2a;color:#c9ffdf}
+.option.wrong,.opt.wrong{border-color:#f43f5e;background:#f43f5e26;color:#ffd3db}
 .badge{background:#ffffff16;color:#d8cff5}
 .lvl{background:#ffffff16;color:#d8cff5}
 .option,.opt{background:#ffffff10;border:1.5px solid #ffffff20;color:#fff}
@@ -308,12 +314,12 @@ details summary{color:#fff}
   <div class="stat"><div class="stat-icon">📚</div><div><b id="statLessons">0</b><small>دروس مكتملة</small></div></div>
   <div class="stat"><div class="stat-icon">⭐</div><div><b id="statPoints">0</b><small>نقاطك التعليمية</small></div></div>
   <div class="stat"><div class="stat-icon">🧠</div><div><b id="statWords">0</b><small>كلمات تمت مراجعتها</small></div></div>
-  <div class="stat"><div class="stat-icon">🎯</div><div><b id="statPercent">0%</b><small>إنجاز المستوى الحالي</small></div></div>
+  <div class="stat"><div class="stat-icon">🎯</div><div><b id="statPercent">0%</b><small>إنجاز الدروس</small></div></div>
  </div>
  <div id="homeGoal"></div>
  <div id="homeReminder"></div>
  <div class="cols">
-  <div class="panel"><div class="head" style="margin-top:0"><h2>تابع تقدمك</h2><span>مستوى A1 • مبتدئ</span></div><div class="progressline"><span>إنجاز الدروس الأساسية</span><b id="homePct">0%</b></div><div class="bar"><i id="homeBar"></i></div><p class="muted" style="font-size:12px">ابدأ بالوحدات الأولى ثم راجع الكلمات والقواعد بانتظام.</p><button class="btn" onclick="openPage('lessons')">متابعة التعلم</button></div>
+  <div class="panel"><div class="head" style="margin-top:0"><h2>تابع تقدمك</h2><span id="homeLevel">من A1 إلى C2</span></div><div class="progressline"><span>إنجاز الدروس الأساسية</span><b id="homePct">0%</b></div><div class="bar"><i id="homeBar"></i></div><p class="muted" style="font-size:12px">ابدأ بالوحدات الأولى ثم راجع الكلمات والقواعد بانتظام.</p><button class="btn" onclick="openPage('lessons')">متابعة التعلم</button></div>
   <div class="panel"><div class="head" style="margin-top:0"><h2>مهمة اليوم</h2><span>خطة مقترحة • 25 دقيقة</span></div><p>📘 10 دقائق: درس جديد</p><p>🧠 5 دقائق: مراجعة كلمات</p><p>🎧 5 دقائق: استماع وتكرار</p><p>✍️ 5 دقائق: اختبار قصير</p><button class="btn soft" onclick="openPage('plan')">عرض الخطة</button></div>
  </div>
  <div class="install"><span style="font-size:20px">📱</span><div><b>ثبّت الأكاديمية على موبايلك</b><br><span class="mini">تشتغل من غير إنترنت بعد أول فتح، وتفتح من الشاشة الرئيسية زي أي تطبيق.</span></div><button class="btn" id="installBtn2">تثبيت</button></div>
@@ -330,10 +336,14 @@ details summary{color:#fff}
 </section>
 
 <section class="page" id="roadmap">
- <h1 class="page-title">خريطة الطريق التعليمية</h1><p class="sub">منهج منظم وفق مستويات CEFR. المتاح الآن محتوى كامل للمستويين A1 وA2، وباقي المستويات موضحة كخطة توسّع قادمة.</p>
+ <h1 class="page-title">خريطة الطريق التعليمية</h1><p class="sub">منهج منظم وفق مستويات CEFR: ٨٠ درسًا من A1 إلى C2، وبنك اختبارات بأكثر من ألف سؤال في الكلمات والترجمة والقواعد والمحادثة.</p>
  <div class="level-grid">
   <div class="level"><span class="tag">A1 • مبتدئ</span><h3>الأساسيات</h3><p>تكوين جمل بسيطة وفهم العبارات اليومية.</p><ul><li>الحروف والأصوات</li><li>التعارف والأسرة</li><li>الأرقام والوقت</li><li>Verb to be والضمائر</li><li>الحياة اليومية والطعام</li><li>الأماكن والتسوق</li></ul><div class="bar"><i style="width:100%"></i></div><small class="muted">20 درسًا متاحًا الآن</small></div>
   <div class="level"><span class="tag">A2 • مبتدئ أعلى</span><h3>التواصل اليومي</h3><p>التعامل مع المواقف المعتادة ووصف الحياة.</p><ul><li>الماضي البسيط والمستمر</li><li>المستقبل will / going to</li><li>المقارنة والتفضيل</li><li>المضارع التام</li><li>السفر والطبيب والعمل</li><li>الأفعال الناقصة</li></ul><div class="bar"><i style="width:100%"></i></div><small class="muted">12 درسًا متاحًا الآن</small></div>
+  <div class="level"><span class="tag">B1 • متوسط</span><h3>ما بعد المتوسط</h3><p>تحكي تجاربك وتتعامل مع مواقف أطول.</p><ul><li>المضارع التام والخبرات</li><li>used to والعادات القديمة</li><li>الشرط الأول</li><li>جمل الوصل</li><li>الكلام المنقول</li><li>المبني للمجهول</li></ul><div class="bar"><i style="width:100%"></i></div><small class="muted">12 درسًا متاحًا الآن</small></div>
+  <div class="level"><span class="tag">B2 • متوسط أعلى</span><h3>الحجة والتفصيل</h3><p>تدافع عن رأيك وتفهم النصوص الأطول.</p><ul><li>الماضي التام</li><li>الشرط الثاني والثالث</li><li>have something done</li><li>روابط التضاد</li><li>التعبيرات الثابتة</li><li>الإيميل الرسمي</li></ul><div class="bar"><i style="width:100%"></i></div><small class="muted">12 درسًا متاحًا الآن</small></div>
+  <div class="level"><span class="tag">C1 • متقدم</span><h3>الدقة والأسلوب</h3><p>لغة راقية في الكتابة والنقاش.</p><ul><li>القلب Inversion</li><li>الجمل المشقوقة</li><li>الصيغة الشرطية</li><li>الاسمية</li><li>التحفظ الأكاديمي</li><li>المقال والتقرير</li></ul><div class="bar"><i style="width:100%"></i></div><small class="muted">12 درسًا متاحًا الآن</small></div>
+  <div class="level"><span class="tag">C2 • إتقان</span><h3>ظلال المعنى</h3><p>تتحكم في النبرة والسخرية والبلاغة.</p><ul><li>الاستنتاج الدقيق</li><li>الحذف والاستبدال</li><li>التقديم Fronting</li><li>العبارات المركبة</li><li>الاستعارة والبلاغة</li><li>تغيير الأسلوب</li></ul><div class="bar"><i style="width:100%"></i></div><small class="muted">12 درسًا متاحًا الآن</small></div>
   <div class="level"><span class="tag">B1 • متوسط</span><h3>الاستقلال اللغوي</h3><p>التعبير عن التجارب والخطط والآراء.</p><ul><li>الأزمنة الأساسية</li><li>القصص والتجارب</li><li>محادثات أطول</li><li>كتابة فقرات</li></ul><span class="badge">خطة توسّع قادمة</span></div>
   <div class="level"><span class="tag">B2 • فوق المتوسط</span><h3>الطلاقة العملية</h3><p>مناقشة موضوعات متنوعة وفهم محتوى أطول.</p><ul><li>النقاش وإبداء الرأي</li><li>التعبيرات الاصطلاحية</li><li>كتابة رسائل وتقارير</li><li>استماع طبيعي</li></ul><span class="badge">خطة توسّع قادمة</span></div>
   <div class="level"><span class="tag">C1 • متقدم</span><h3>التمكن المتقدم</h3><p>استخدام مرن ودقيق للغة في سياقات معقدة.</p><ul><li>لغة أكاديمية ومهنية</li><li>تحليل النصوص</li><li>عروض ومناقشات</li><li>دقة الأسلوب</li></ul><span class="badge">خطة توسّع قادمة</span></div>
@@ -392,7 +402,7 @@ details summary{color:#fff}
 </section>
 
 <section class="page" id="tests">
- <h1 class="page-title">مركز الاختبارات</h1><p class="sub">اختبر الكلمات والقواعد والجمل. أجب عن كل الأسئلة ثم اعرض النتيجة والتصحيح.</p>
+ <h1 class="page-title">مركز الاختبارات</h1><p class="sub">أكثر من ألف سؤال في الكلمات والترجمة والقواعد والمحادثة، من A1 لـC2. تصحيح فوري وسبب لكل إجابة.</p>
  <div class="tabs" id="testTabs"></div>
  <div class="panel"><div class="head" style="margin-top:0"><h2 id="testTitle">اختبار أساسيات A1</h2><span id="testMeta">5 أسئلة • درجة من 5</span></div><div id="testBox"></div></div>
 </section>
@@ -404,7 +414,7 @@ details summary{color:#fff}
 
 <section class="page" id="progress">
  <h1 class="page-title">إنجازاتي وتقدمي</h1><p class="sub">تابع ما أنجزته من هذا المتصفح. تقدمك محفوظ محليًا على نفس الجهاز.</p>
- <div class="stats"><div class="stat"><div class="stat-icon">📚</div><div><b id="pLessons">0</b><small>دروس مكتملة</small></div></div><div class="stat"><div class="stat-icon">⭐</div><div><b id="pPoints">0</b><small>نقاط</small></div></div><div class="stat"><div class="stat-icon">🧠</div><div><b id="pWords">0</b><small>كلمات</small></div></div><div class="stat"><div class="stat-icon">🎯</div><div><b id="pPercent">0%</b><small>تقدم A1</small></div></div></div>
+ <div class="stats"><div class="stat"><div class="stat-icon">📚</div><div><b id="pLessons">0</b><small>دروس مكتملة</small></div></div><div class="stat"><div class="stat-icon">⭐</div><div><b id="pPoints">0</b><small>نقاط</small></div></div><div class="stat"><div class="stat-icon">🧠</div><div><b id="pWords">0</b><small>كلمات</small></div></div><div class="stat"><div class="stat-icon">🎯</div><div><b id="pPercent">0%</b><small>التقدم الكلي</small></div></div></div>
  <div class="panel"><h2>تقدمك في المستويات</h2><div id="levelProgress"></div></div>
  <div class="panel" style="margin-top:14px"><h2>الدروس التي أكملتها</h2><div id="completedList" class="muted">لا توجد دروس مكتملة حتى الآن.</div></div>
  <div class="panel" style="margin-top:14px"><h3>إدارة بياناتك</h3><p class="muted" style="font-size:12px">البيانات محفوظة في المتصفح الحالي فقط. حذف بيانات المتصفح أو استخدام جهاز آخر قد يؤدي إلى فقدانها.</p><button class="btn gray" onclick="resetProgress()">إعادة ضبط التقدم</button></div>
@@ -432,12 +442,14 @@ details summary{color:#fff}
 </section>
 
 <section class="page" id="about">
- <h1 class="page-title">عن English Master Academy</h1><div class="panel"><h2>تعلم منظم، خطوة بخطوة</h2><p>الأكاديمية تطبيق ويب تفاعلي يساعدك على تعلم اللغة الإنجليزية باللغة العربية، مع تدريبات عملية على المهارات الأساسية.</p><h3>ما الذي توفره هذه النسخة؟</h3><ul><li>32 درسًا جاهزًا: 20 درسًا للمستوى A1 و12 درسًا للمستوى A2، بعبارات وترجمة ونطق ومثال.</li><li>14 موضوع قواعد من الضمائر إلى المضارع التام والأفعال الناقصة.</li><li>قسم فيديوهات تعليمية من قنوات معروفة، مع تأكيد أن كل فيديو متاح للتشغيل.</li><li>نطق كل كلمة وجملة بصوت إنجليزي، وتدريب تحدث بالمايك مع نسبة تطابق.</li><li>قراءة واستماع وكتابة واختبارات للمستويين A1 وA2.</li><li>تطبيق قابل للتثبيت على الأندرويد ويعمل بدون إنترنت للمحتوى.</li></ul><h3>ما الذي يحتاج إلى تطوير لاحق؟</h3><ul><li>استكمال محتوى المستويات B1 إلى C2.</li><li>حسابات مستخدمين ومزامنة بين الأجهزة.</li><li>مدرس محادثة يعمل بالذكاء الاصطناعي وتصحيح متقدم للكتابة.</li><li>نشر التطبيق على Google Play (يحتاج حساب مطوّر ورسوم لمرة واحدة).</li></ul><h3>تثبيت التطبيق على الأندرويد</h3><p class="muted" style="font-size:12px">افتح الموقع في كروم على الموبايل، واضغط زر «ثبّت التطبيق» في أعلى الصفحة (أو قائمة كروم ⋮ ← «تثبيت التطبيق»). على الآيفون: زر المشاركة ← «إضافة إلى الشاشة الرئيسية».</p><p class="muted" style="font-size:12px">تدريب النطق بالمايك يحتاج إن الموقع يفتح على HTTPS أو localhost، وإلا كروم هيمنع المايك.</p></div>
+ <h1 class="page-title">عن English Master Academy</h1><div class="panel"><h2>تعلم منظم، خطوة بخطوة</h2><p>الأكاديمية تطبيق ويب تفاعلي يساعدك على تعلم اللغة الإنجليزية باللغة العربية، مع تدريبات عملية على المهارات الأساسية.</p><h3>ما الذي توفره هذه النسخة؟</h3><ul><li>80 درسًا من A1 إلى C2: 20 للمستوى A1، و12 للمستوى A2، و12 لكل مستوى من B1 وB2 وC1 وC2، بعبارات وترجمة ونطق ومثال.</li><li>30 موضوع قواعد من الضمائر إلى القلب والاسمية والصيغة الشرطية.</li><li>قسم فيديوهات تعليمية من قنوات معروفة، مع تأكيد أن كل فيديو متاح للتشغيل.</li><li>نطق كل كلمة وجملة بصوت إنجليزي، وتدريب تحدث بالمايك مع نسبة تطابق.</li><li>قراءة واستماع وكتابة لكل المستويات، ومركز اختبارات بأكثر من ألف سؤال (كلمات وترجمة وقواعد ومحادثة) بتصحيح فوري وسبب لكل إجابة.</li><li>تطبيق قابل للتثبيت على الأندرويد ويعمل بدون إنترنت للمحتوى.</li></ul><h3>ما الذي يحتاج إلى تطوير لاحق؟</h3><ul><li>حسابات مستخدمين ومزامنة بين الأجهزة.</li><li>مدرس محادثة يعمل بالذكاء الاصطناعي وتصحيح متقدم للكتابة.</li><li>نشر التطبيق على Google Play (يحتاج حساب مطوّر ورسوم لمرة واحدة).</li></ul><h3>تثبيت التطبيق على الأندرويد</h3><p class="muted" style="font-size:12px">افتح الموقع في كروم على الموبايل، واضغط زر «ثبّت التطبيق» في أعلى الصفحة (أو قائمة كروم ⋮ ← «تثبيت التطبيق»). على الآيفون: زر المشاركة ← «إضافة إلى الشاشة الرئيسية».</p><p class="muted" style="font-size:12px">تدريب النطق بالمايك يحتاج إن الموقع يفتح على HTTPS أو localhost، وإلا كروم هيمنع المايك.</p></div>
 </section>
 <div class="footer">English Master Academy © 2026 — Learn a little every day.</div>
 </div></main></div><div class="toast" id="toast"></div>
 <script src="app-data.js"></script>
 <script src="app.js"></script>
 <script src="path.js"></script>
+<script src="tests-data.js"></script>
+<script src="tests.js"></script>
 </body>
 </html>
