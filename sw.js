@@ -1,6 +1,6 @@
-const CACHE = "ema-v94";
+const CACHE = "ema-v95";
 const CDN_CACHE = "ema-cdn-v1";
-const SHELL = ["./", "./app-data.js?v=92", "./app.js?v=92", "./manifest.json", "./icon.svg", "./icon-maskable.svg"];
+const SHELL = ["./", "./app-data.js?v=93", "./app.js?v=93", "./manifest.json", "./icon.svg", "./icon-maskable.svg"];
 
 function store(key, res){
   if(!res || !res.ok || res.redirected) return res;
