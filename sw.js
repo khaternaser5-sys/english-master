@@ -1,4 +1,4 @@
-const CACHE = "ema-v7";
+const CACHE = "ema-v8";
 const CDN_CACHE = "ema-cdn-v1";
 const ASSETS = ["./", "./index.html", "./app-data.js", "./app.js", "./path.js", "./tests-data.js", "./tests.js", "./manifest.json", "./icon.svg", "./icon-maskable.svg"];
 
