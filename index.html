@@ -333,7 +333,14 @@ html,body{max-width:100%;overflow-x:hidden}
 
 <section class="page active" id="home">
  <div id="placeBanner"></div>
- <div class="hero"><div><h1>يلا نبدأ 👋</h1><p>اضغط ابدأ وهنمشي معاك خطوة خطوة، ١٥ دقيقة كل يوم.</p><div style="margin-top:17px"><button class="btn light" onclick="startHere()">ابدأ</button></div></div><div class="hero-art">🌍</div></div><div class="hero-art">🌍</div></div>
+ <div class="hero">
+  <div>
+   <h1>يلا نبدأ 👋</h1>
+   <p>اضغط ابدأ وهنمشي معاك خطوة خطوة، ١٥ دقيقة كل يوم.</p>
+   <div style="margin-top:17px"><button class="btn light" onclick="startHere()">ابدأ</button></div>
+  </div>
+  <div class="hero-art">🌍</div>
+ </div>
  <div class="quickgrid four" style="margin-top:17px">
   <button class="quick" onclick="openPage('lessons')"><span class="qicon">📘</span><b>كمّل درسك</b><small>آخر درس وقفت عنده</small></button>
   <button class="quick" onclick="openPage('review')"><span class="qicon">🔁</span><b>راجع كلماتك</b><small>الكلمات المستحقة النهارده</small></button>
@@ -599,15 +606,6 @@ html,body{max-width:100%;overflow-x:hidden}
 </section>
 <div class="footer">English Master Academy © 2026 — Learn a little every day.</div>
 </div></main></div><div class="toast" id="toast"></div>
-<script>
-if("serviceWorker" in navigator){
-  navigator.serviceWorker.addEventListener("message",function(e){
-    if(e.data && e.data.type==="ema-sw-updated"){
-      try{ if(!sessionStorage.getItem("emaSwReload")){ sessionStorage.setItem("emaSwReload","1"); location.reload(); } }catch(err){}
-    }
-  });
-}
-</script>
 <script src="app-data.js"></script>
 <script src="app.js"></script>
 <script src="path.js"></script>
