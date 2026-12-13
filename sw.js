@@ -1,11 +1,18 @@
-const CACHE = "ema-v80";
+const CACHE = "ema-v81";
 const CDN_CACHE = "ema-cdn-v1";
-const SHELL = ["./", "./index.html", "./app-data.js?v=79", "./app.js?v=79", "./manifest.json", "./icon.svg", "./icon-maskable.svg"];
+const SHELL = ["./", "./app-data.js?v=79", "./app.js?v=79", "./manifest.json", "./icon.svg", "./icon-maskable.svg"];
+
+function store(key, res){
+  if(!res || !res.ok || res.redirected) return res;
+  const copy = res.clone();
+  caches.open(CACHE).then((c) => c.put(key, copy)).catch(()=>{});
+  return res;
+}
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
     caches.open(CACHE).then((c) =>
-      Promise.all(SHELL.map((u) => fetch(u, {cache:"reload"}).then((r) => (r && r.ok) ? c.put(u, r) : null).catch(() => null)))
+      Promise.all(SHELL.map((u) => fetch(u, {cache:"reload"}).then((r) => (r && r.ok && !r.redirected) ? c.put(u, r) : null).catch(() => null)))
     ).then(() => self.skipWaiting()).catch(() => self.skipWaiting())
   );
 });
@@ -32,22 +39,27 @@ self.addEventListener("fetch", (e) => {
     return;
   }
   if (url.origin !== self.location.origin) return;
+
   if (req.mode === "navigate") {
-    e.respondWith(
-      fetch(req, {cache:"no-store"}).then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put("./index.html", copy)).catch(()=>{});
+    // الصفحة من الكاش فورًا (مفيش شبكة أصلًا)، والتحديث في الخلفية
+    e.respondWith((async function(){
+      const key = new URL("./", self.location.href).href;
+      let hit = null;
+      try{ hit = await caches.match(key); }catch(err){}
+      const net = fetch(req, {cache:"no-store"}).then((res) => {
+        if(res && res.ok && !res.redirected){ const copy = res.clone(); caches.open(CACHE).then((c)=>c.put(key, copy)).catch(()=>{}); }
         return res;
-      }).catch(() => caches.match("./index.html").then((hit) => hit || caches.match("./")))
-    );
+      }).catch(() => null);
+      if(hit) return hit;
+      const fresh = await net;
+      if(fresh) return fresh;
+      return new Response("<!doctype html><meta charset=utf-8><p style=\"font-family:sans-serif;padding:24px\">محتاج نت عشان تفتح</p>", {status:200, headers:{"Content-Type":"text/html; charset=utf-8"}});
+    })());
     return;
   }
+
   if (url.search.indexOf("v=") !== -1) {
-    e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
-      const copy = res.clone();
-      caches.open(CACHE).then((c) => c.put(req, copy)).catch(()=>{});
-      return res;
-    })));
+    e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => store(req, res))));
     return;
   }
   e.respondWith(
