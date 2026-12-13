@@ -1,3 +1,4 @@
+
 /* ============ تصحيح الكتابة مع تفسير الغلط ============ */
 const WR_RULES = [
   { rx: /\bi\b/g, msg: "اكتب I بحرف كبير دايمًا، حتى في وسط الجملة.", fix: function (m) { return "I"; } },
@@ -120,4 +121,131 @@ function saveStoryWords() {
     if (clean && dictLookup(clean) && !myWordList().some(function (x) { return x.en.toLowerCase() === clean.toLowerCase(); })) { saveWord(clean); n++; }
   });
   toast(n ? "اتحفظت " + n + " كلمة من القصة" : "كلمات القصة محفوظة عندك بالفعل");
-    }
+}
+
+/* ============ تدريب IELTS / TOEFL ============ */
+let examMode = "ielts", examReading = 0, examCue = 0;
+function renderExams(mode) {
+  if (mode) examMode = mode;
+  const box = document.getElementById("examBox");
+  const tabs = document.getElementById("examTabs");
+  if (!box || !tabs) return;
+  tabs.innerHTML = [["ielts", "IELTS"], ["toefl", "TOEFL"]].map(function (t) {
+    return '<button class="' + (examMode === t[0] ? "on" : "") + '" onclick="renderExams(\'' + t[0] + '\')">' + t[1] + "</button>";
+  }).join("");
+  box.innerHTML = examMode === "ielts" ? ieltsHTML() : toeflHTML();
+}
+function examReadingHTML(list, prefix) {
+  if (examReading >= list.length) examReading = 0;
+  const r = list[examReading];
+  return '<div class="panel"><div class="goalrow"><h2 style="margin:0">' + r.title + "</h2>" +
+    '<span class="mini">' + (examReading + 1) + " من " + list.length + "</span></div>" +
+    '<p dir="ltr" style="text-align:left;line-height:2;font-size:14px">' + r.text + "</p>" +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn soft" onclick="examNextReading(' + list.length + ')">نص تاني</button>' +
+    '<button class="btn soft" onclick="speakText(this.dataset.s)" data-s="' + r.text.replace(/"/g, "&quot;") + '">🔊 اسمع النص</button></div></div>' +
+    '<div class="panel" style="margin-top:14px"><h3>أسئلة الفهم</h3>' +
+    r.qs.map(function (q, qi) {
+      return '<div style="margin:14px 0"><b dir="auto" style="display:block;margin-bottom:8px">' + (qi + 1) + ". " + q[0] + "</b>" +
+        q[1].map(function (o, j) { return '<button class="option" id="' + prefix + qi + "_" + j + '" onclick="examAnswer(\'' + prefix + '\',' + qi + "," + j + ')">' + o + "</button>"; }).join("") +
+        '<div id="' + prefix + 'f' + qi + '"></div></div>';
+    }).join("") + "</div>";
+}
+function examNextReading(n) { examReading = (examReading + 1) % n; renderExams(); }
+function examAnswer(prefix, qi, j) {
+  const list = examMode === "ielts" ? exams.ielts.reading : exams.toefl.reading;
+  const q = list[examReading].qs[qi];
+  const ok = j === q[2];
+  document.querySelectorAll("[id^=" + prefix + qi + "_]").forEach(function (b, k) {
+    if (k === q[2]) b.classList.add("correct");
+    else if (k === j) b.classList.add("wrong");
+    b.onclick = null;
+  });
+  const f = document.getElementById(prefix + "f" + qi);
+  if (f) f.innerHTML = '<div class="feedback ' + (ok ? "success" : "warning") + '" style="margin-top:8px">' + (ok ? "صح ✓" : "الإجابة الصح: " + q[1][q[2]]) + "</div>";
+}
+let drillState = null;
+function examDrill() {
+  const pool = QUIZ_POOL.filter(function (q) { return q.lv === "C1" || q.lv === "C2"; });
+  drillState = { items: qPick(pool, 10), i: 0, right: 0 };
+  renderDrill();
+}
+function renderDrill() {
+  const box = document.getElementById("examDrill");
+  if (!box || !drillState) return;
+  const st = drillState;
+  if (st.i >= st.items.length) {
+    box.innerHTML = '<div style="text-align:center;padding:8px"><h2>' + st.right + "/" + st.items.length + '</h2><p class="muted">تدريب نمط الامتحان — C1/C2</p><button class="btn" onclick="examDrill()">جولة تانية</button></div>';
+    return;
+  }
+  const q = st.items[st.i];
+  box.innerHTML = '<div><div class="goalrow"><b>سؤال ' + (st.i + 1) + " من " + st.items.length + '</b><span class="xpchip">' + st.right + " صح</span></div>" +
+    '<div dir="auto" style="font-weight:bold;margin:10px 0">' + q.q + "</div>" +
+    q.o.map(function (o, j) { return '<button class="option" id="ed' + j + '" onclick="drillAnswer(' + j + ')">' + o + "</button>"; }).join("") +
+    '<div id="edFeed"></div></div>';
+}
+function drillAnswer(j) {
+  const st = drillState, q = st.items[st.i], ok = j === q.a;
+  if (ok) st.right++;
+  document.querySelectorAll("[id^=ed]").forEach(function (b, k) {
+    if (k === q.a) b.classList.add("correct");
+    else if (k === j) b.classList.add("wrong");
+    b.onclick = null;
+  });
+  document.getElementById("edFeed").innerHTML = '<div class="feedback ' + (ok ? "success" : "warning") + '">' + (ok ? "صح ✓" : "الإجابة: " + q.o[q.a]) +
+    ' <button class="btn soft" style="margin-right:8px;padding:4px 10px;font-size:11px" onclick="drillNext()">التالي</button></div>';
+}
+function drillNext() { drillState.i++; renderDrill(); }
+function ieltsHTML() {
+  const c = exams.ielts.cueCards[examCue] || exams.ielts.cueCards[0];
+  return '<div class="panel"><h2>Speaking Part 2 — بطاقة موقف</h2><p class="muted" style="font-size:12px">عندك دقيقة تحضّر، وبعدها اتكلم دقيقتين. سجّل نفسك أو اتكلم بصوت عالي، وبعدها اسمع النموذج.</p>' +
+    '<span class="badge">Cue card ' + (examCue + 1) + " من " + exams.ielts.cueCards.length + "</span>" +
+    '<h3 dir="ltr" style="text-align:left">' + c.topic + "</h3><ul>" + c.points.map(function (p) { return '<li dir="auto">' + p + "</li>"; }).join("") + "</ul>" +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="examNextCue()">بطاقة تانية</button>' +
+    '<button class="btn soft" onclick="toggleExamModel()">إظهار نموذج الإجابة</button></div>' +
+    '<div id="examModel" style="display:none;margin-top:12px"><p dir="ltr" style="text-align:left;line-height:1.9">' + c.model + "</p>" +
+    '<button class="btn soft" onclick="speakText(this.dataset.s)" data-s="' + c.model.replace(/"/g, "&quot;") + '">🔊 اسمع النموذج</button></div></div>' +
+    '<div class="panel" style="margin-top:14px"><h2>Writing Task 2</h2>' +
+    exams.ielts.writing.map(function (w, i) {
+      return '<div style="margin:14px 0"><b dir="auto">' + (i + 1) + ". " + w.prompt + "</b>" +
+        '<p class="mini">' + w.min + '+ كلمة</p><textarea class="field" id="ew' + i + '" placeholder="Write your answer here..." dir="ltr" style="min-height:110px"></textarea>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn soft" onclick="checkExamWriting(' + i + ')">صحح كتابتي</button>' +
+        '<button class="btn gray" onclick="toggleWritingModel(' + i + ')">النموذج</button></div>' +
+        '<div id="ewf' + i + '"></div><div id="em' + i + '" style="display:none"><p dir="ltr" style="text-align:left;line-height:1.9;font-size:13px">' + w.model + "</p></div></div>";
+    }).join("") + "</div>" +
+    '<div style="margin-top:14px">' + examReadingHTML(exams.ielts.reading, "ir") + "</div>" +
+    '<div class="panel" style="margin-top:14px"><h2>تدريب على نمط الأسئلة</h2><p class="muted" style="font-size:12px">١٠ أسئلة من مستوى C1/C2 بنفس التصحيح الفوري.</p><button class="btn" onclick="examDrill()">ابدأ ١٠ أسئلة</button><div id="examDrill" style="margin-top:12px"></div></div>';
+}
+function toeflHTML() {
+  return '<div class="panel"><h2>Speaking — Independent Task</h2><p class="muted" style="font-size:12px">١٥ ثانية تحضير و٤٥ ثانية كلام. جاوب برأي + سبب + مثال.</p>' +
+    exams.toefl.speaking.map(function (s, i) {
+      return '<div style="margin:14px 0"><b dir="auto">' + (i + 1) + ". " + s.prompt + "</b>" +
+        '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn soft" onclick="toggleTOEFLModel(' + i + ')">إظهار نموذج</button></div>' +
+        '<div id="tm' + i + '" style="display:none;margin-top:10px"><p dir="ltr" style="text-align:left;line-height:1.9;font-size:13px">' + s.model + "</p>" +
+        '<button class="btn soft" onclick="speakText(this.dataset.s)" data-s="' + s.model.replace(/"/g, "&quot;") + '">🔊 اسمع</button></div></div>';
+    }).join("") + "</div>" +
+    '<div style="margin-top:14px">' + examReadingHTML(exams.toefl.reading, "tr") + "</div>" +
+    '<div class="panel" style="margin-top:14px"><h2>Structure — Written Expression</h2><p class="muted" style="font-size:12px">١٠ أسئلة قواعد بمستوى متقدم، زي جزء Structure في التوفل.</p><button class="btn" onclick="examDrill()">ابدأ ١٠ أسئلة</button><div id="examDrill" style="margin-top:12px"></div></div>';
+}
+function examNextCue() { examCue = (examCue + 1) % exams.ielts.cueCards.length; renderExams(); }
+function toggleExamModel() {
+  const el = document.getElementById("examModel");
+  if (el) el.style.display = el.style.display === "none" ? "block" : "none";
+}
+function toggleWritingModel(i) {
+  const el = document.getElementById("em" + i);
+  if (el) el.style.display = el.style.display === "none" ? "block" : "none";
+}
+function toggleTOEFLModel(i) {
+  const el = document.getElementById("tm" + i);
+  if (el) el.style.display = el.style.display === "none" ? "block" : "none";
+}
+function checkExamWriting(i) {
+  const t = (document.getElementById("ew" + i).value || "").trim();
+  const out = document.getElementById("ewf" + i);
+  if (!t) { out.innerHTML = '<div class="feedback warning" style="margin-top:8px">اكتب إجابتك الأول.</div>'; return; }
+  const res = checkWriting(t), words = t.split(/\s+/).filter(Boolean).length;
+  out.innerHTML = '<div class="feedback ' + (res.issues.length ? "warning" : "success") + '" style="margin-top:8px"><b>' + words + " كلمة</b>" +
+    (words < exams.ielts.writing[i].min ? " — المطلوب " + exams.ielts.writing[i].min + " كلمة على الأقل" : "") +
+    (res.issues.length ? "<ul>" + res.issues.map(function (x) { return "<li>" + x.msg + "</li>"; }).join("") + "</ul>" : "<br>مفيش أخطاء من النوع اللي بنقيسه.") +
+    "</div>";
+}
