@@ -17,6 +17,7 @@ function openPage(id){
  if(id==="progress")renderProgress();
  if(id==="tests")renderTests(testLevel);
  if(id==="videos")renderVideos(videoCat);
+ if(id==="podcasts")renderPodcasts();
  if(id==="reading")renderReading(readingIndex);
  if(id==="writing")renderWriting(writingIndex);
  if(id==="listening")renderListening();
@@ -269,7 +270,7 @@ function startRec(i){
 /* ============ الفيديوهات ============ */
 function renderVideos(cat){
  videoCat=cat||"الكل";
- const cats=["الكل","قواعد","محادثة","مفردات","نطق"];
+ const cats=["الكل"].concat([...new Set(videos.map(v=>v.cat))]);
  document.getElementById("videoTabs").innerHTML=cats.map(c=>`<button class="${videoCat===c?"on":""}" onclick="renderVideos('${c}')">${c}</button>`).join("");
  const list=videos.map((v,i)=>({v:v,i:i})).filter(o=>videoCat==="الكل"||o.v.cat===videoCat);
  document.getElementById("videoGrid").innerHTML=list.map(o=>`<div class="video-card"><div class="frame" id="vframe-${o.i}"><img src="https://i.ytimg.com/vi/${o.v.id}/hqdefault.jpg" alt="${o.v.title}" loading="lazy" onerror="this.style.visibility='hidden'"><button class="play" onclick="playVideo(${o.i})" aria-label="تشغيل"><i>▶</i></button></div><div class="video-body"><h3 dir="ltr" style="text-align:left">${o.v.title}</h3><p dir="ltr" style="text-align:left">${o.v.ch}</p><div class="video-meta"><span class="lvl ${o.v.level}">${o.v.level}</span><span>${o.v.cat}</span><span>${o.v.note}</span></div></div></div>`).join("");
@@ -279,6 +280,17 @@ function playVideo(i){
  const f=document.getElementById("vframe-"+i);
  if(!f)return;
  f.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${v.id}?autoplay=1&rel=0" title="${v.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+}
+
+/* ============ البودكاست ============ */
+function renderPodcasts(){
+ const g=document.getElementById("podcastGrid"); if(!g)return;
+ g.innerHTML=podcasts.map((p,i)=>`<div class="pod-card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h3 dir="ltr" style="text-align:left">${p.name}</h3><div class="pmeta"><span class="lvl ${p.level}">${p.level}</span><span>${p.ch}</span><span>${p.len}</span><span>${p.cad}</span></div></div></div><p>${p.note}</p><div class="pod-actions">${(p.eps||[]).map((e,j)=>`<button class="btn soft" onclick="playPodcast(${i},${j})">▶ ${e.t}</button>`).join("")}<a class="btn" href="${p.site}" target="_blank" rel="noopener">الموقع الرسمي ↗</a></div><div class="pod-frame" id="podf-${i}"></div></div>`).join("");
+}
+function playPodcast(i,j){
+ const p=podcasts[i],e=(p.eps||[])[j],f=document.getElementById("podf-"+i);
+ if(!e||!f)return;
+ f.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${e.id}?autoplay=1&rel=0" title="${e.t}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
 }
 
 /* ============ الاختبارات ============ */
