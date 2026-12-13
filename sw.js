@@ -1,17 +1,27 @@
-const CACHE = "ema-v17";
+const CACHE = "ema-v18";
 const CDN_CACHE = "ema-cdn-v1";
 const ASSETS = ["./", "./index.html", "./app-data.js", "./app.js", "./path.js", "./tests-data.js", "./tests.js", "./study.js", "./auth.js", "./manifest.json", "./icon.svg", "./icon-maskable.svg"];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).catch(()=>{}).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== CDN_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
+      .then(() => self.clients.matchAll({type:"window"}).then((cs)=>cs.forEach((c)=>c.postMessage({type:"ema-sw-updated",cache:CACHE}))))
+      .catch(()=>{})
   );
 });
+
+function netFirst(req, key){
+  return fetch(req, {cache:"no-store"}).then((res)=>{
+    if(res && res.ok){ const copy=res.clone(); caches.open(CACHE).then((c)=>c.put(key||req, copy)).catch(()=>{}); }
+    return res;
+  }).catch(()=>caches.match(key||req).then((r)=>r||caches.match("./index.html")));
+}
 
 self.addEventListener("fetch", (e) => {
   const req = e.request;
@@ -20,30 +30,19 @@ self.addEventListener("fetch", (e) => {
   if (/(^|\.)gstatic\.com$/.test(url.hostname)) {
     e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
       const copy = res.clone();
-      caches.open(CDN_CACHE).then((c) => c.put(req, copy));
+      caches.open(CDN_CACHE).then((c) => c.put(req, copy)).catch(()=>{});
       return res;
     }).catch(() => hit)));
     return;
   }
   if (url.origin !== self.location.origin) return;
-  if (req.mode === "navigate") {
-    e.respondWith(
-      fetch(req).then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put("./index.html", copy));
-        return res;
-      }).catch(() => caches.match("./index.html").then((r) => r || caches.match("./")))
-    );
-    return;
-  }
+  if (req.mode === "navigate") { e.respondWith(netFirst(req, "./index.html")); return; }
+  if (/\.(js|css|json|webmanifest)$/.test(url.pathname) || url.pathname.endsWith("/")) { e.respondWith(netFirst(req)); return; }
   e.respondWith(
-    caches.match(req).then((hit) => {
-      const net = fetch(req).then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(req, copy));
-        return res;
-      }).catch(() => hit);
-      return hit || net;
-    })
+    caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+      const copy = res.clone();
+      caches.open(CACHE).then((c) => c.put(req, copy)).catch(()=>{});
+      return res;
+    }).catch(() => hit))
   );
 });
