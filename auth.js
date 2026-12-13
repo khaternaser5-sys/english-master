@@ -217,7 +217,7 @@ function signOut() {
   toast("تم تسجيل الخروج. تقدمك على الجهاز زي ما هو.");
 }
 function cloudPayload() {
-  return { points: state.points || 0, done: state.done || [], words: state.words || [], myWords: state.myWords || [], srs: state.srs || {}, placed: state.placed || "", streak: state.streak || 0, bestStreak: state.bestStreak || 0, sessions: state.sessions || 0, xpToday: state.xpToday || 0, xpDay: state.xpDay || "", goalDays: state.goalDays || 0, daily: state.daily || [] };
+  return { points: state.points || 0, done: state.done || [], words: state.words || [], myWords: state.myWords || [], srs: state.srs || {}, placed: state.placed || "", voice: state.voice || "orion", streak: state.streak || 0, bestStreak: state.bestStreak || 0, sessions: state.sessions || 0, xpToday: state.xpToday || 0, xpDay: state.xpDay || "", goalDays: state.goalDays || 0, daily: state.daily || [] };
 }
 async function cloudPush(manual) {
   const c = sbClient(); if (!c || !sbUser) return;
@@ -242,6 +242,7 @@ async function cloudPull(manual) {
     state.myWords = p.myWords || state.myWords;
     state.srs = p.srs || state.srs;
     state.placed = p.placed || state.placed;
+    if (p.voice) state.voice = p.voice;
     state.streak = p.streak || state.streak;
     state.bestStreak = p.bestStreak || state.bestStreak;
     state.sessions = p.sessions || state.sessions;
