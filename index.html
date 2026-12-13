@@ -78,6 +78,9 @@
 @media(max-width:650px){.badges{grid-template-columns:1fr}}
 @media(max-width:650px){.content{padding:17px 13px 35px}.topbar{padding:0 13px}.hero{padding:21px;display:block}.hero h1{font-size:21px}.hero-art{display:none}.level-grid,.lesson-grid{grid-template-columns:1fr}.quickgrid{grid-template-columns:repeat(2,1fr)}.stat{padding:11px}.stats{gap:8px}.page-title{font-size:22px}}
 
+/* زر الصوت البطيء — حالة مضغوطة واضحة */
+#dictSlowBtn{transition:transform .14s var(--ease),opacity .2s}
+#dictSlowBtn[aria-pressed="true"]{background:#5368f5;color:#fff;border-color:#5368f5;transform:scale(.97)}
 /* ===== inline SVG icons ===== */
 .ico svg,.hubico svg,.qicon svg,.stat-icon svg,.ic{width:max(15px,1em);height:max(15px,1em);fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;display:inline-block;vertical-align:-.14em;flex:none}
 .stat-icon svg,.qicon svg,.hubico svg{width:1.08em;height:1.08em;display:block;margin:auto}
@@ -603,7 +606,7 @@ body.fs-chat #chat .chatlog{max-height:none}
   <div class="goalrow"><span>الجملة <b id="dictIdx">1</b></span><b id="dictStats">0 / 0</b></div>
   <div style="display:flex;gap:10px;align-items:center;margin:14px 0">
    <button class="btn" onclick="dictPlay()">▶ اسمع الجملة</button>
-   <button class="btn soft" onclick="dictSlow()"><svg class="ic"><use href="#i-clock"/></svg> بطيء</button>
+   <button class="btn soft" id="dictSlowBtn" aria-pressed="false" onclick="dictSlow()"><svg class="ic"><use href="#i-clock"/></svg> بطيء</button>
    <button class="btn gray" onclick="dictReveal()">شوف الجملة</button>
   </div>
   <input class="field" id="dictInput" dir="ltr" placeholder="اكتب الجملة هنا..." onkeydown="if(event.key==='Enter')dictCheck()">
@@ -627,7 +630,7 @@ body.fs-chat #chat .chatlog{max-height:none}
  <div class="chatshell">
   <div class="chead"><div class="chead-l"><span class="cdot"></span><b>Adam</b><span class="mini">مدرّسك الذكي</span></div><div class="chead-r"><button class="iconbtn" id="chatFsBtn" onclick="chatFullscreen()" title="ملء الشاشة"><svg class="ic"><use href="#i-expand"/></svg></button><span class="mini" id="speechState" style="margin-left:6px">الصوت؟</span><button class="iconbtn" id="chatSpeakBtn" onclick="testVoice()" title="جرّب الصوت"><svg class="ic"><use href="#i-speaker"/></svg></button><button class="iconbtn" id="chatCallBtn" onclick="chatToggleCall()" title="وضع المكالمة"><svg class="ic"><use href="#i-headphones"/></svg></button><button class="iconbtn" onclick="toggleChatOpts()" title="إعدادات الصوت"><svg class="ic"><use href="#i-gear"/></svg></button></div></div>
   <div class="scenes" id="chatScenes"><button class="chip on" data-scene="auto" onclick="chatScene('auto')">أي موقف</button><button class="chip" data-scene="hotel" onclick="chatScene('hotel')">فندق</button><button class="chip" data-scene="interview" onclick="chatScene('interview')">مقابلة عمل</button><button class="chip" data-scene="restaurant" onclick="chatScene('restaurant')">مطعم</button><button class="chip" data-scene="meeting" onclick="chatScene('meeting')">اجتماع شغل</button><button class="chip" data-scene="intro" onclick="chatScene('intro')">تعريف بنفسك</button><button class="chip" data-scene="shopping" onclick="chatScene('shopping')">تسوق</button><button class="chip" data-scene="doctor" onclick="chatScene('doctor')">عند الدكتور</button><button class="chip" data-scene="airport" onclick="chatScene('airport')">المطار</button></div>
-  <div class="chatopts" id="chatOpts"><label>الصوت<select id="voiceSel" onchange="setVoice(this.value)"></select></label><label>السرعة<select id="rateSel" onchange="setRate(this.value)"><option value="0.75">بطيء</option><option value="0.92">عادي</option><option value="1.05">سريع</option></select></label><button class="chip" onclick="testVoice()">جرّب الصوت</button></div>
+  <div class="chatopts" id="chatOpts"><label>الصوت<select id="voiceSel" onchange="setVoice(this.value)"></select></label><label>السرعة<select id="rateSel" onchange="setRate(this.value)"><option value="0.8">بطيء</option><option value="1">عادي</option><option value="1.15">سريع</option></select></label><button class="chip" onclick="testVoice()">جرّب الصوت</button></div>
   <div class="chatlog" id="chatLog"></div>
   <div class="composer">
    <textarea id="chatInput" rows="1" placeholder="اكتب أو اتكلم..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();chatSend()}"></textarea>
@@ -889,12 +892,12 @@ body.fs-chat #chat .chatlog{max-height:none}
 </section>
 <div class="footer">English Master Academy © 2026 — Learn a little every day. · <a href="#support" onclick="openPage('support');return false" style="color:#a9a2c8;text-decoration:underline">الدعم الفني</a></div>
 </div></main></div><div class="toast" id="toast"></div>
-<script src="app-data.js?v=80"></script>
-<script src="app.js?v=80"></script>
+<script src="app-data.js?v=81"></script>
+<script src="app.js?v=81"></script>
 <script>
 /* الحاجات اللي مش محتاجة أول شاشة بتتحمّل بعد load، وبعدها بنجهّز المحتوى اللي جاي في السكات */
 (function(){
-  var chain=["path.js?v=80","tests-data.js?v=80","tests.js?v=80","study.js?v=80","https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","auth.js?v=80"];
+  var chain=["path.js?v=81","tests-data.js?v=81","tests.js?v=81","study.js?v=81","https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","auth.js?v=81"];
   function next(){
     var src=chain.shift(); if(!src) return;
     var el=document.createElement("script"); el.src=src;
@@ -910,7 +913,7 @@ body.fs-chat #chat .chatlog{max-height:none}
         if(c.saveData) return;
         if(/2g/.test(c.effectiveType||"")) return;
         if(!document.querySelector('link[href*="app-data-2.js"]')){
-          var l=document.createElement("link"); l.rel="prefetch"; l.href="app-data-2.js?v=80"; l.as="script";
+          var l=document.createElement("link"); l.rel="prefetch"; l.href="app-data-2.js?v=81"; l.as="script";
           document.head.appendChild(l);
         }
       }catch(e){}
@@ -938,4 +941,4 @@ body.fs-chat #chat .chatlog{max-height:none}
 })();
 </script>
 </body>
-                                     </html>
+</html>
