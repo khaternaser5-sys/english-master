@@ -7,7 +7,8 @@ function save(skipCloud){localStorage.setItem("emaState",JSON.stringify(state));
 function toast(m){let t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2300)}
 
 /* ============ التنقل ============ */
-function openPage(id){
+let navCur="home";
+function openPage(id,fromPop){
  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
  const p=document.getElementById(id); if(p)p.classList.add("active");
  const NAVPARENT={chat:"train","level-a1":"learn","level-a2":"learn","level-b1":"learn","level-b2":"learn","level-c1":"learn","level-c2":"learn",path:"learn",roadmap:"learn",lessons:"learn",grammar:"learn",vocab:"learn",plan:"learn",videos:"learn",podcasts:"learn",placement:"train",tests:"train",exams:"train",listening:"train",speaking:"train",reading:"train",writing:"train",stories:"train",review:"train",progress:"me",mydict:"me",awards:"me",account:"me"};
@@ -31,6 +32,8 @@ function openPage(id){
  if(id==="writing")renderWriting(writingIndex);
  if(id==="listening")renderListening();
  if(id==="speaking"){renderSpeaking();renderPron();}
+ if(id!==navCur){ if(!fromPop){try{history.pushState({pg:id},"")}catch(e){}} navCur=id; }
+ updateBackBar();
  window.scrollTo(0,0);
 }
 function startHere(){
@@ -187,7 +190,9 @@ let chatMsgs=[], chatBusy=false, chatRec=null;
 function chatDay(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function chatCount(){try{const o=JSON.parse(localStorage.getItem("emaChat")||"{}");return o.day===chatDay()?(o.n||0):0}catch(e){return 0}}
 function chatBump(){try{localStorage.setItem("emaChat",JSON.stringify({day:chatDay(),n:chatCount()+1}))}catch(e){}}
-function chatBubble(cls,text){const d=document.createElement("div");d.className="bub "+cls;d.textContent=text;return d}
+function chatBubble(cls,text,asHtml){const d=document.createElement("div");d.className="bub "+cls;if(asHtml)d.innerHTML=text;else d.textContent=text;return d}
+function chatEsc(s){return String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+function chatBidi(s){return chatEsc(s).replace(/[A-Za-z][A-Za-z0-9'’,\.\?\!;:\-]*(?:[ \t]+[A-Za-z0-9][A-Za-z0-9'’,\.\?\!;:\-]*)*/g,m=>'<bdi dir="ltr">'+m+"</bdi>")}
 function renderChat(){
  const log=document.getElementById("chatLog"); if(!log)return;
  log.innerHTML="";
@@ -213,10 +218,26 @@ function chatMic(){
  chatRec.onend=()=>{chatRec=null;if(btn)btn.textContent="🎙️"};
  try{chatRec.start()}catch(e){toast("مش قادر أشغل المايك")}
 }
+function chatFixHtml(f){
+ const re=/[A-Za-z][A-Za-z0-9'’\-]*(?:[ ,]+[A-Za-z0-9][A-Za-z0-9'’\-]*)*\.?/g;
+ let out='',inline='',last=0,m;
+ const flush=function(){if(inline.trim()){out+='<span class="fxar">'+inline+'</span>';inline=''}};
+ while((m=re.exec(f))){
+   const ar=f.slice(last,m.index);
+   if(ar)inline+=chatEsc(ar);
+   const words=m[0].trim().split(/\s+/).length;
+   if(words>=3){flush();out+='<div class="fxen">'+chatEsc(m[0].trim())+'</div>'}
+   else inline+='<bdi dir="ltr">'+chatEsc(m[0])+'</bdi>';
+   last=m.index+m[0].length;
+ }
+ inline+=chatEsc(f.slice(last));
+ flush();
+ return '<div class="fx"><span class="fixlbl">تصحيح:</span> '+out+'</div>';
+}
 function chatFixText(fix){
  const f=String(fix||"").trim();
  if(/^(سليم|سليمة|صح|صحيحة|تمام|مفيش غلط)/.test(f))return "تصحيح: الجملة سليمة ✅";
- return "تصحيح:\n"+f;
+ return chatFixHtml(f);
 }
 async function chatCall(history){
  const r=await fetch(CHAT_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:history.slice(-8)})});
@@ -256,7 +277,7 @@ async function chatSend(){
  chatMsgs.push({role:"user",content:text});
  chatMsgs.push({role:"assistant",content:parsed.reply});
  log.appendChild(chatBubble("ai",parsed.reply));
- log.appendChild(chatBubble("fix",chatFixText(parsed.fix)));
+ log.appendChild(chatBubble("fix",chatFixText(parsed.fix),/^(سليم|سليمة|صح|صحيحة|تمام|مفيش غلط)/.test(String(parsed.fix||"").trim())?false:true));
  log.scrollTop=log.scrollHeight;
  try{speakText(parsed.reply,0.92)}catch(e){}
  chatBusy=false; if(sendBtn)sendBtn.disabled=false;
@@ -538,6 +559,16 @@ if("serviceWorker" in navigator){
  window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
 }
 
+/* ============ زر الرجوع ============ */
+function updateBackBar(){const bar=document.getElementById("backBar");if(bar)bar.classList.toggle("on",navCur!=="home")}
+function goBack(){try{history.back()}catch(e){}}
+try{history.replaceState({pg:navCur},"")}catch(e){}
+window.addEventListener("popstate",function(e){
+ const pg=(e&&e.state&&e.state.pg)||"home";
+ openPage(pg,true);
+});
+updateBackBar();
+
 /* ============ بدء التشغيل ============ */
 renderLessons();renderStats();renderWord();renderGrammar();renderListening();renderReading(0);renderWriting(0);renderSpeaking();renderPron();renderVideos("الكل");renderTests("A1");renderPlan();
 if(micBlockedByHttp()&&SR){/* note only */}
@@ -623,4 +654,4 @@ function renderDailyPlan() {
   document.getElementById("planBar").style.width = p + "%";
   const tb = document.getElementById("planTotal");
   if (tb) tb.textContent = total + " دقيقة على قد مستواك";
-   }
+}
