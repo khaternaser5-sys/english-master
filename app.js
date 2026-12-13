@@ -22,6 +22,7 @@ function openPage(id){
  if(id==="review")renderReview();
  if(id==="mydict")renderMyDict();
  if(id==="stories")renderStories();
+ if(id==="exams")renderExams();
  if(id==="reading")renderReading(readingIndex);
  if(id==="writing")renderWriting(writingIndex);
  if(id==="listening")renderListening();
