@@ -41,8 +41,9 @@ function gateFormHtml(inGate) {
     '<button class="' + (authMode === "signup" ? "on" : "") + '" onclick="setAuthMode(\'signup\')">حساب جديد</button></div>' +
     '<label class="mini">الإيميل</label><input class="field" id="authEmail" type="email" dir="ltr" placeholder="you@example.com" autocomplete="email">' +
     '<label class="mini" style="display:block;margin-top:10px">كلمة السر</label>' +
-    '<div style="position:relative"><input class="field" id="authPass" type="password" dir="ltr" placeholder="••••••••" autocomplete="current-password" style="padding-left:70px">' +
+    '<div style="position:relative"><input class="field" id="authPass" type="password" dir="ltr" placeholder="••••••••" autocomplete="current-password" style="padding-left:70px" oninput="passHint(this.value)">' +
     '<button class="btn gray" style="position:absolute;left:6px;top:50%;transform:translateY(-50%);padding:6px 10px;font-size:11px" onclick="togglePass()" id="passBtn">إظهار</button></div>' +
+    '<div id="passHint" class="mini" style="margin-top:6px;min-height:16px"></div>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn" onclick="' + (authMode === "login" ? "doLogin" : "doSignup") + '()">' + (authMode === "login" ? "دخول" : "إنشاء حساب") + "</button>" +
     '<button class="btn soft" onclick="showForgot()">نسيت كلمة السر؟</button></div><div id="authMsg"></div>' +
     '<p class="muted" style="font-size:11px;margin-top:12px">التطبيق مجاني ومفيش إعلانات ولا تتبع ولا بيع بيانات. تقدمك بيتحفظ على حسابك.</p>' +
@@ -65,6 +66,18 @@ function hideGate() {
   const b = document.getElementById("gateBox"); if (b) b.innerHTML = "";
 }
 function guestMode() { try { localStorage.setItem("emaGuest", "1"); } catch (e) {} hideGate(); toast("اتفضل، تقدر تعمل حساب في أي وقت من صفحة الحساب."); }
+function passHint(v){
+  const el = document.getElementById("passHint");
+  if (!el) return;
+  const s = String(v || "");
+  if (!s) { el.textContent = ""; return; }
+  const strong = s.length >= 10 && /[0-9]/.test(s) && /[A-Za-z]/.test(s);
+  const ok = s.length >= 8 && (/[0-9]/.test(s) || /[A-Za-z]/.test(s));
+  if (s.length < 8) { el.style.color = "#ff9fb0"; el.textContent = "٨ حروف على الأقل."; return; }
+  if (strong) { el.style.color = "#7df0b4"; el.textContent = "كلمة سر قوية ✓"; return; }
+  if (ok) { el.style.color = "#ffd58a"; el.textContent = "مقبولة، ويُفضّل ١٠ حروف مع رقم."; return; }
+  el.style.color = "#ffd58a"; el.textContent = "زوّد رقم أو حرف إنجليزي.";
+}
 function setAuthMode(m) { authMode = m; renderAccount(); renderGate(); }
 function togglePass() {
   const p = document.getElementById("authPass"), b = document.getElementById("passBtn");
@@ -76,7 +89,8 @@ async function doSignup() {
   const c = sbClient(); if (!c) return;
   const email = (document.getElementById("authEmail").value || "").trim();
   const pass = (document.getElementById("authPass").value || "");
-  if (!email || pass.length < 6) { authMsg("اكتب إيميل صحيح وكلمة سر ٦ حروف على الأقل"); return; }
+  if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { authMsg("اكتب إيميل صحيح."); return; }
+  if (pass.length < 8) { authMsg("كلمة السر لازم ٨ حروف على الأقل."); return; }
   const r = await c.auth.signUp({ email: email, password: pass });
   if (r.error) { authMsg(r.error.message); return; }
   if (r.data.user && !r.data.session) { authMsg("بعتنالك رسالة تأكيد على الإيميل. افتحها واضغط التأكيد وبعدها سجّل الدخول.", true); return; }
