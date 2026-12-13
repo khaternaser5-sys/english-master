@@ -300,7 +300,8 @@ details summary{color:#fff}
  <button data-page="path"><span class="ico">🗺️</span>خريطة المسار</button>
  <button data-page="plan"><span class="ico">📅</span>خطتي اليومية</button>
  <button data-page="awards"><span class="ico">🏅</span>الإنجازات</button>
- <button data-page="progress"><span class="ico">📊</span>تقدمي</button></nav>
+ <button data-page="progress"><span class="ico">📊</span>تقدمي</button>
+ <button data-page="account"><span class="ico">👤</span>حسابي</button></nav>
  <div class="nav-label">المنهج</div><nav class="nav">
  <button data-page="roadmap"><span class="ico">🧭</span>المسار والمستويات</button>
  <button data-page="lessons"><span class="ico">🎓</span>مكتبة الدروس</button>
@@ -434,6 +435,12 @@ details summary{color:#fff}
  <div class="panel" style="margin-top:14px"><h3>تحدي الدقيقة الواحدة</h3><p>تحدث لمدة دقيقة عن نفسك مستخدمًا: الاسم، البلد، العمل أو الدراسة، والهوايات.</p><button class="btn soft" onclick="speakText('Hello. My name is Adam. I am from Egypt. I am learning English. Nice to meet you.')">🔊 اسمع نموذجًا</button></div>
 </section>
 
+<section class="page" id="account">
+ <h1 class="page-title">حسابي</h1><p class="sub">سجّل حسابك عشان تقدمك يتحفظ على السيرفر وتلاقيه من أي جهاز. لو مش عايز حساب، كل حاجة شغالة محليًا زي ما هي.</p>
+ <div id="accountBox"></div>
+ <div class="panel" style="margin-top:14px"><h3>الخصوصية بصراحة</h3><p class="muted" style="font-size:12px;line-height:2">لو سجّلت حساب: إيميلك وكلمة السر بيتحفظوا عند Supabase (مزوّد الحسابات)، وتقدمك (نقاط، دروس مكتملة، كلمات، مراجعة) بيتحفظ على حسابك عشان يظهر على أي جهاز. مفيش إعلانات، مفيش تتبع، مفيش بيع بيانات، ومفيش أي حاجة بتتبعت لجهة تالتة. لو مسجلتش: كل حاجة بتفضل على جهازك بس.</p></div>
+</section>
+
 <section class="page" id="mydict">
  <h1 class="page-title">قاموسي</h1><p class="sub">أي كلمة تضغط عليها في أي درس تتحفظ هنا بمعناها ونطقها. كل حاجة محفوظة عندك على الجهاز.</p>
  <div id="myDictBox"></div>
@@ -506,5 +513,7 @@ details summary{color:#fff}
 <script src="tests-data.js"></script>
 <script src="tests.js"></script>
 <script src="study.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="auth.js"></script>
 </body>
 </html>
