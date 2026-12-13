@@ -216,7 +216,7 @@ function chatMic(){
 function chatFixText(fix){
  const f=String(fix||"").trim();
  if(/^(سليم|سليمة|صح|صحيحة|تمام|مفيش غلط)/.test(f))return "تصحيح: الجملة سليمة ✅";
- return "تصحيح: "+f;
+ return "تصحيح:\n"+f;
 }
 async function chatCall(history){
  const r=await fetch(CHAT_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:history.slice(-8)})});
@@ -623,4 +623,4 @@ function renderDailyPlan() {
   document.getElementById("planBar").style.width = p + "%";
   const tb = document.getElementById("planTotal");
   if (tb) tb.textContent = total + " دقيقة على قد مستواك";
-}
+   }
