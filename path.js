@@ -10,7 +10,15 @@ const units = [
   { id: "A1-4", level: "A1", title: "مهارات أساسية", range: [16, 20] },
   { id: "A2-1", level: "A2", title: "الماضي والحكاية", range: [21, 24] },
   { id: "A2-2", level: "A2", title: "خطط وتجارب", range: [25, 28] },
-  { id: "A2-3", level: "A2", title: "مواقف واقعية", range: [29, 32] }
+  { id: "A2-3", level: "A2", title: "مواقف واقعية", range: [29, 32] },
+  { id: "B1-1", level: "B1", title: "خبرات وحكايات", range: [33, 38] },
+  { id: "B1-2", level: "B1", title: "كلام أعمق", range: [39, 44] },
+  { id: "B2-1", level: "B2", title: "افتراضات ونتائج", range: [45, 50] },
+  { id: "B2-2", level: "B2", title: "حجة ونقاش", range: [51, 56] },
+  { id: "C1-1", level: "C1", title: "دقة وأسلوب", range: [57, 62] },
+  { id: "C1-2", level: "C1", title: "كتابة أكاديمية", range: [63, 68] },
+  { id: "C2-1", level: "C2", title: "ظلال المعنى", range: [69, 74] },
+  { id: "C2-2", level: "C2", title: "بلاغة وحكم", range: [75, 80] }
 ];
 
 /* ---------- حالة ---------- */
@@ -354,6 +362,7 @@ function quitSession() {
 }
 
 /* ---------- الإنجازات ---------- */
+function lvDone(lv){var a=lessons.filter(function(l){return l.level===lv;});return a.length>0&&a.every(function(l){return state.done.includes(l.id);});}
 function badges() {
   const a1 = lessons.filter(function (l) { return l.level === "A1"; });
   const a2 = lessons.filter(function (l) { return l.level === "A2"; });
@@ -371,6 +380,10 @@ function badges() {
     { icon: "brain", title: "٥٠ كلمة", desc: "راجعت ٥٠ كلمة", on: state.words.length >= 50 },
     { icon: "medal", title: "خلصت A1", desc: "٢٠ درس A1", on: a1done >= a1.length },
     { icon: "medal", title: "خلصت A2", desc: "١٢ درس A2", on: a2done >= a2.length },
+    { icon: "medal", title: "خلصت B1", desc: "١٢ درس B1", on: lvDone("B1") },
+    { icon: "medal", title: "خلصت B2", desc: "١٢ درس B2", on: lvDone("B2") },
+    { icon: "medal", title: "خلصت C1", desc: "١٢ درس C1", on: lvDone("C1") },
+    { icon: "medal", title: "خلصت C2", desc: "١٢ درس C2", on: lvDone("C2") },
     { icon: "calendar", title: "٥ أيام هدف", desc: "وصلت هدف اليوم ٥ مرات", on: (state.goalDays || 0) >= 5 }
   ];
 }
