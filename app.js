@@ -3,7 +3,9 @@ let state=JSON.parse(localStorage.getItem("emaState")||'null')||{done:[],points:
 if(!state.pron)state.pron={};if(!state.tests)state.tests={};
 let currentLesson=1,wordIndex=0,flipped=false,answers={},submitted=false;
 let lessonLevel="A1",videoCat="الكل",readingIndex=0,writingIndex=0,testLevel="A1";
-function save(skipCloud){if(isGuestUser()){renderStats();return}localStorage.setItem("emaState",JSON.stringify(state));renderStats();if(!skipCloud&&typeof cloudPush==="function"&&typeof sbUser!=="undefined"&&sbUser){try{cloudPush(false)}catch(e){}}}
+var __lastPts = (state.points||0);
+function logActivity(){ try { var d=new Date(); var k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); state.log=state.log||{}; var diff=(state.points||0)-__lastPts; if(diff>0) state.log[k]=(state.log[k]||0)+diff; __lastPts=state.points||0; } catch(e){} }
+function save(skipCloud){logActivity();if(isGuestUser()){renderStats();return}localStorage.setItem("emaState",JSON.stringify(state));renderStats();if(!skipCloud&&typeof cloudPush==="function"&&typeof sbUser!=="undefined"&&sbUser){try{cloudPush(false)}catch(e){}}}
 function isGuestUser(){try{return localStorage.getItem("emaGuest")==="1"}catch(e){return false}}
 function isAdminUser(){try{return !!(typeof sbUser!=="undefined"&&sbUser&&String(sbUser.email||"").toLowerCase()==="khaternaser5@gmail.com")}catch(e){return false}}
 function guestBlocked(id){
@@ -21,13 +23,15 @@ function openPage(id,fromPop){
  if(id==="admin"&&!isAdminUser()){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));const nf=document.getElementById("notfound");if(nf)nf.classList.add("active");document.getElementById("crumb").textContent="";updateBackBar();window.scrollTo(0,0);return}
  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
  const p=document.getElementById(id); if(p)p.classList.add("active");
- const NAVPARENT={news:"train",work:"learn",glossary:"learn",phrasebook:"learn",chat:"train","level-a1":"learn","level-a2":"learn","level-b1":"learn","level-b2":"learn","level-c1":"learn","level-c2":"learn",path:"learn",roadmap:"learn",lessons:"learn",grammar:"learn",vocab:"learn",plan:"learn",videos:"learn",podcasts:"learn",placement:"train",tests:"train",exams:"train",listening:"train",speaking:"train",reading:"train",writing:"train",stories:"train",review:"train",support:"about",games:"train",progress:"me",mydict:"me",awards:"me",account:"me"};
- const TITLES={news:"أخبار ومقالات",work:"الإنجليزية للشغل",glossary:"المصطلحات",phrasebook:"عبارات السفر",chat:"المحادثة مع مدرّس ذكي","level-a1":"A1 — خطة المستوى","level-a2":"A2 — خطة المستوى","level-b1":"B1 — خطة المستوى","level-b2":"B2 — خطة المستوى","level-c1":"C1 — خطة المستوى","level-c2":"C2 — خطة المستوى",home:"الرئيسية",learn:"اتعلّم",train:"اتدرّب",me:"أنا",about:"عن الأكاديمية",support:"الدعم الفني",admin:"لوحة الإدارة",games:"ألعاب كلمات",path:"خطة التعلم",roadmap:"المستويات A1–C2",lessons:"مكتبة الدروس",grammar:"القواعد",vocab:"المفردات",plan:"خطتي اليومية",videos:"فيديوهات الشرح",podcasts:"بودكاست",placement:"تحديد المستوى",tests:"مركز الاختبارات",exams:"IELTS وTOEFL",listening:"الاستماع",speaking:"التحدث والنطق",reading:"القراءة",writing:"الكتابة",stories:"قصص متدرجة",review:"مراجعة الكلمات",progress:"تقدمي",mydict:"قاموسي",awards:"الإنجازات",account:"الحساب"};
+ const NAVPARENT={stats:"me",news:"train",work:"learn",glossary:"learn",phrasebook:"learn",chat:"train","level-a1":"learn","level-a2":"learn","level-b1":"learn","level-b2":"learn","level-c1":"learn","level-c2":"learn",path:"learn",roadmap:"learn",lessons:"learn",grammar:"learn",vocab:"learn",plan:"learn",videos:"learn",podcasts:"learn",placement:"train",tests:"train",exams:"train",listening:"train",speaking:"train",reading:"train",writing:"train",stories:"train",review:"train",support:"about",games:"train",progress:"me",mydict:"me",awards:"me",account:"me"};
+ const TITLES={stats:"إحصائياتي",news:"أخبار ومقالات",work:"الإنجليزية للشغل",glossary:"المصطلحات",phrasebook:"عبارات السفر",chat:"المحادثة مع مدرّس ذكي","level-a1":"A1 — خطة المستوى","level-a2":"A2 — خطة المستوى","level-b1":"B1 — خطة المستوى","level-b2":"B2 — خطة المستوى","level-c1":"C1 — خطة المستوى","level-c2":"C2 — خطة المستوى",home:"الرئيسية",learn:"اتعلّم",train:"اتدرّب",me:"أنا",about:"عن الأكاديمية",support:"الدعم الفني",admin:"لوحة الإدارة",games:"ألعاب كلمات",path:"خطة التعلم",roadmap:"المستويات A1–C2",lessons:"مكتبة الدروس",grammar:"القواعد",vocab:"المفردات",plan:"خطتي اليومية",videos:"فيديوهات الشرح",podcasts:"بودكاست",placement:"تحديد المستوى",tests:"مركز الاختبارات",exams:"IELTS وTOEFL",listening:"الاستماع",speaking:"التحدث والنطق",reading:"القراءة",writing:"الكتابة",stories:"قصص متدرجة",review:"مراجعة الكلمات",progress:"تقدمي",mydict:"قاموسي",awards:"الإنجازات",account:"الحساب"};
  const navKey=NAVPARENT[id]||id;
  document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===navKey));
  document.getElementById("crumb").textContent=TITLES[id]||"";
  document.getElementById("sidebar").classList.remove("open");
  if(id==="progress")renderProgress();
+ if(id==="stats")renderWeek();
+ if(id==="session"){var sb=document.getElementById("sessBody");if(sb&&!sb.children.length){sb.innerHTML='<div class="panel" style="margin-top:14px"><h2>مفيش جلسة شغالة</h2><p class="muted">الجلسة بتفتح من «خطتي اليومية» أو من أي تمرين. اضغط تحت تبدأ واحدة.</p><button class="btn" style="margin-top:10px" onclick="openPage(&quot;plan&quot;)">افتح خطتي اليومية</button></div>'}}
  if(id==="tests")renderTests(testLevel);
  if(id==="videos")renderVideos(videoCat);
  if(id==="podcasts")renderPodcasts();
@@ -644,6 +648,26 @@ function renderStats(){
  const pb=document.getElementById("placeBanner");
  if(pb)pb.innerHTML=state.placed?"":'<div class="banner"><span style="font-size:19px">🎯</span><div><b>ابدأ من مستواك</b><br>امتحان ١٨ سؤال بيقولك تبدأ من A1 ولا C1.</div><button class="btn soft" style="margin-right:auto" onclick="openPage(\'placement\')">حدد مستواك</button></div>';
 }
+function renderWeek(){
+ var box=document.getElementById("weekBox"); if(!box) return;
+ var log=state.log||{}; var names=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+ var rows=[]; var max=1;
+ for(var i=6;i>=0;i--){ var d=new Date(); d.setDate(d.getDate()-i);
+   var k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+   var v=log[k]||0; if(v>max)max=v; rows.push({n:names[d.getDay()],v:v}); }
+ var total=rows.reduce(function(s,r){return s+r.v},0);
+ var bars=rows.map(function(r){
+   var h=Math.round((r.v/max)*100);
+   return '<div style="flex:1;text-align:center"><div style="height:110px;display:flex;align-items:flex-end;justify-content:center"><div style="width:70%;height:'+Math.max(4,h)+'%;background:linear-gradient(180deg,#7c8cff,#3b4bb3);border-radius:8px 8px 4px 4px;transition:height .5s"></div></div><div class="mini" style="margin-top:6px">'+r.n+'</div><div class="mini" style="font-weight:800">'+r.v+'</div></div>';
+ }).join("");
+ var best=0; for(var k2 in log){ if(log[k2]>best) best=log[k2]; }
+ box.innerHTML='<div class="panel"><div class="head" style="margin-top:0"><h2>آخر ٧ أيام</h2><span class="mini">'+total+' نقطة</span></div><div style="display:flex;gap:6px;align-items:flex-end;margin-top:10px">'+bars+'</div><p class="muted mini" style="margin-top:12px">أحسن يوم ليك: '+best+' نقطة. الاستمرار أهم من الكمية.</p></div>'
+ +'<div class="stats" style="margin-top:12px"><div class="stat"><div class="stat-icon">🔥</div><div><b>'+(state.streak||0)+'</b><small>أيام متتابعة</small></div></div>'
+ +'<div class="stat"><div class="stat-icon">📚</div><div><b>'+(state.done||[]).length+'</b><small>دروس مكتملة</small></div></div>'
+ +'<div class="stat"><div class="stat-icon">🧠</div><div><b>'+(state.myWords||[]).length+'</b><small>كلمات في قاموسك</small></div></div>'
+ +'<div class="stat"><div class="stat-icon">⭐</div><div><b>'+(state.points||0)+'</b><small>إجمالي النقاط</small></div></div></div>';
+}
+
 function renderProgress(){
  renderStats();
  let box=document.getElementById("completedList");
@@ -1152,4 +1176,4 @@ function gMemTap(btn){
    setTimeout(function(){ [a,b].forEach(function(x){ x.classList.remove("on"); x.textContent="؟"; }); memState.open=[]; },700);
   }
  }
-   }
+}
