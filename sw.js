@@ -1,9 +1,9 @@
-const CACHE = "ema-v77";
+const CACHE = "ema-v78";
 const CDN_CACHE = "ema-cdn-v1";
-const ASSETS = ["./", "./index.html", "./app-data.js", "./app-data-2.js", "./app.js", "./path.js", "./tests-data.js", "./tests.js", "./study.js", "./auth.js", "./manifest.json", "./icon.svg", "./icon-maskable.svg"];
+const SHELL = ["./", "./index.html", "./app-data.js?v=78", "./app.js?v=78", "./manifest.json", "./icon.svg", "./icon-maskable.svg"];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).catch(()=>{}).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(()=>{}).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {
@@ -16,18 +16,24 @@ self.addEventListener("activate", (e) => {
   );
 });
 
-function netFirst(req, key){
-  return fetch(req, {cache:"no-store"}).then((res)=>{
-    if(res && res.ok){ const copy=res.clone(); caches.open(CACHE).then((c)=>c.put(key||req, copy)).catch(()=>{}); }
-    return res;
-  }).catch(()=>caches.match(key||req).then((r)=>r||caches.match("./index.html")));
+function put(key, res){
+  if(res && res.ok){ const copy=res.clone(); caches.open(CACHE).then((c)=>c.put(key, copy)).catch(()=>{}); }
+  return res;
+}
+
+// stale-while-revalidate: الفتحة الجديدة من الكاش فورًا، والتحديث في الخلفية
+function swr(req, key){
+  return caches.match(key||req).then((hit)=>{
+    const net = fetch(req, {cache:"no-store"}).then((res)=>put(key||req, res)).catch(()=>hit);
+    return hit || net;
+  });
 }
 
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (/(^|\.)gstatic\.com$/.test(url.hostname)) {
+  if (/(^|\.)gstatic\.com$/.test(url.hostname) || /(^|\.)jsdelivr\.net$/.test(url.hostname)) {
     e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
       const copy = res.clone();
       caches.open(CDN_CACHE).then((c) => c.put(req, copy)).catch(()=>{});
@@ -36,8 +42,10 @@ self.addEventListener("fetch", (e) => {
     return;
   }
   if (url.origin !== self.location.origin) return;
-  if (req.mode === "navigate") { e.respondWith(netFirst(req, "./index.html")); return; }
-  if (/\.(js|css|json|webmanifest)$/.test(url.pathname) || url.pathname.endsWith("/")) { e.respondWith(netFirst(req)); return; }
+  if (req.mode === "navigate") { e.respondWith(swr(req, "./index.html")); return; }
+  // ملفات بإصدار (?v=) ثابتة — كاش أولًا
+  if (url.search.indexOf("v=") !== -1) { e.respondWith(swr(req)); return; }
+  if (/\.(js|css|json|webmanifest)$/.test(url.pathname) || url.pathname.endsWith("/")) { e.respondWith(swr(req)); return; }
   e.respondWith(
     caches.match(req).then((hit) => hit || fetch(req).then((res) => {
       const copy = res.clone();
