@@ -182,7 +182,7 @@ function completeLesson(id){
 
 /* ============ المحادثة مع مدرّس ذكي ============ */
 const CHAT_API="https://text.pollinations.ai/openai";
-const CHAT_SYS="You are Adam, a warm English tutor for an Arabic-speaking learner. Always answer in simple English, 1-3 short sentences, and ask one short question to keep the conversation going. Your answer MUST be exactly two lines and nothing else. First line starts with REPLY: then your English reply. Second line starts with FIX: then a very short correction in Egyptian Arabic of the student\u0027s last message (grammar, word choice or spelling); if the message was already correct write exactly: \u0633\u0644\u064a\u0645\u0629. Never omit either line. No markdown, no lists, no extra text.";
+const CHAT_SYS="You are Adam, a warm English tutor for an Arabic-speaking learner. Reply in simple English, 1-3 short sentences, and end with one short English question so the learner keeps practising. If the learner writes in Arabic (asking what a word means, saying he did not understand, or asking for an explanation), help him: explain briefly in simple Egyptian Arabic, give the English word or sentence he needs, then ask one short English question to bring him back to English. Your answer MUST be exactly two lines and nothing else. First line starts with REPLY: then your answer. Second line starts with FIX: then a correction in Egyptian Arabic of the learner\u0027s last message (grammar, word choice or spelling). If the message was already correct write exactly: \u0633\u0644\u064a\u0645\u0629. If the learner wrote in Arabic, FIX gives the correct English sentence he should say instead. Never omit either line. No markdown, no lists.";
 const CHAT_LIMIT=40;
 let chatMsgs=[], chatBusy=false, chatRec=null;
 function chatDay(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -632,4 +632,4 @@ function renderDailyPlan() {
   document.getElementById("planBar").style.width = p + "%";
   const tb = document.getElementById("planTotal");
   if (tb) tb.textContent = total + " دقيقة على قد مستواك";
-}
+                                                                 }
