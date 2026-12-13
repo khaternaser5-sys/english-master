@@ -11,8 +11,8 @@ let navCur="home";
 function openPage(id,fromPop){
  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
  const p=document.getElementById(id); if(p)p.classList.add("active");
- const NAVPARENT={chat:"train","level-a1":"learn","level-a2":"learn","level-b1":"learn","level-b2":"learn","level-c1":"learn","level-c2":"learn",path:"learn",roadmap:"learn",lessons:"learn",grammar:"learn",vocab:"learn",plan:"learn",videos:"learn",podcasts:"learn",placement:"train",tests:"train",exams:"train",listening:"train",speaking:"train",reading:"train",writing:"train",stories:"train",review:"train",progress:"me",mydict:"me",awards:"me",account:"me"};
- const TITLES={chat:"المحادثة مع مدرّس ذكي","level-a1":"A1 — خطة المستوى","level-a2":"A2 — خطة المستوى","level-b1":"B1 — خطة المستوى","level-b2":"B2 — خطة المستوى","level-c1":"C1 — خطة المستوى","level-c2":"C2 — خطة المستوى",home:"الرئيسية",learn:"اتعلّم",train:"اتدرّب",me:"أنا",about:"عن الأكاديمية",path:"خطة التعلم",roadmap:"المستويات A1–C2",lessons:"مكتبة الدروس",grammar:"القواعد",vocab:"المفردات",plan:"خطتي اليومية",videos:"فيديوهات الشرح",podcasts:"بودكاست",placement:"تحديد المستوى",tests:"مركز الاختبارات",exams:"IELTS وTOEFL",listening:"الاستماع",speaking:"التحدث والنطق",reading:"القراءة",writing:"الكتابة",stories:"قصص متدرجة",review:"مراجعة الكلمات",progress:"تقدمي",mydict:"قاموسي",awards:"الإنجازات",account:"الحساب"};
+ const NAVPARENT={chat:"train","level-a1":"learn","level-a2":"learn","level-b1":"learn","level-b2":"learn","level-c1":"learn","level-c2":"learn",path:"learn",roadmap:"learn",lessons:"learn",grammar:"learn",vocab:"learn",plan:"learn",videos:"learn",podcasts:"learn",placement:"train",tests:"train",exams:"train",listening:"train",speaking:"train",reading:"train",writing:"train",stories:"train",review:"train",support:"about",progress:"me",mydict:"me",awards:"me",account:"me"};
+ const TITLES={chat:"المحادثة مع مدرّس ذكي","level-a1":"A1 — خطة المستوى","level-a2":"A2 — خطة المستوى","level-b1":"B1 — خطة المستوى","level-b2":"B2 — خطة المستوى","level-c1":"C1 — خطة المستوى","level-c2":"C2 — خطة المستوى",home:"الرئيسية",learn:"اتعلّم",train:"اتدرّب",me:"أنا",about:"عن الأكاديمية",support:"الدعم الفني",path:"خطة التعلم",roadmap:"المستويات A1–C2",lessons:"مكتبة الدروس",grammar:"القواعد",vocab:"المفردات",plan:"خطتي اليومية",videos:"فيديوهات الشرح",podcasts:"بودكاست",placement:"تحديد المستوى",tests:"مركز الاختبارات",exams:"IELTS وTOEFL",listening:"الاستماع",speaking:"التحدث والنطق",reading:"القراءة",writing:"الكتابة",stories:"قصص متدرجة",review:"مراجعة الكلمات",progress:"تقدمي",mydict:"قاموسي",awards:"الإنجازات",account:"الحساب"};
  const navKey=NAVPARENT[id]||id;
  document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===navKey));
  document.getElementById("crumb").textContent=TITLES[id]||"";
@@ -804,4 +804,4 @@ function renderDailyPlan() {
   document.getElementById("planBar").style.width = p + "%";
   const tb = document.getElementById("planTotal");
   if (tb) tb.textContent = total + " دقيقة على قد مستواك";
-     }
+ }
