@@ -206,6 +206,8 @@ body{color:#fff;background-color:#140a2e;background-image:radial-gradient(700px 
 .lvl.B2{background:#f59e0b2e;color:#ffd79a}
 .lvl.C1{background:#f43f5e2e;color:#ffb3c0}
 .lvl.C2{background:#14b8a62e;color:#8ff0e6}
+.w{cursor:pointer;border-bottom:1px dotted #8b5cf6;padding-bottom:1px}
+.w:active{background:#8b5cf63a}
 .pod-grid{display:grid;gap:13px}
 .pod-card{background:#ffffff0d;border:1px solid #ffffff1e;border-radius:16px;padding:14px;backdrop-filter:blur(8px)}
 .pod-card h3{margin:0 0 6px;font-size:15px;color:#fff}
@@ -304,7 +306,8 @@ details summary{color:#fff}
  <button data-page="lessons"><span class="ico">🎓</span>مكتبة الدروس</button>
  <button data-page="grammar"><span class="ico">📘</span>القواعد Grammar</button>
  <button data-page="vocab"><span class="ico">🧠</span>المفردات Vocabulary</button>
- <button data-page="review"><span class="ico">🔁</span>مراجعة الكلمات</button></nav>
+ <button data-page="review"><span class="ico">🔁</span>مراجعة الكلمات</button>
+ <button data-page="mydict"><span class="ico">📔</span>قاموسي</button></nav>
  <div class="nav-label">المهارات</div><nav class="nav">
  <button data-page="listening"><span class="ico">🎧</span>الاستماع Listening</button>
  <button data-page="reading"><span class="ico">📖</span>القراءة Reading</button>
@@ -423,6 +426,11 @@ details summary{color:#fff}
  <div class="panel" style="margin-top:14px"><h3>تحدي الدقيقة الواحدة</h3><p>تحدث لمدة دقيقة عن نفسك مستخدمًا: الاسم، البلد، العمل أو الدراسة، والهوايات.</p><button class="btn soft" onclick="speakText('Hello. My name is Adam. I am from Egypt. I am learning English. Nice to meet you.')">🔊 اسمع نموذجًا</button></div>
 </section>
 
+<section class="page" id="mydict">
+ <h1 class="page-title">قاموسي</h1><p class="sub">أي كلمة تضغط عليها في أي درس تتحفظ هنا بمعناها ونطقها. كل حاجة محفوظة عندك على الجهاز.</p>
+ <div id="myDictBox"></div>
+</section>
+
 <section class="page" id="placement">
  <h1 class="page-title">امتحان تحديد المستوى</h1><p class="sub">١٨ سؤال من A1 لـC2، ٣ لكل مستوى. النتيجة بتقولك تبدأ من أنهي مستوى بالظبط.</p>
  <div id="placementBox"></div>
@@ -440,8 +448,8 @@ details summary{color:#fff}
 </section>
 
 <section class="page" id="plan">
- <h1 class="page-title">خطتي اليومية</h1><p class="sub">خطة مقترحة لمدة 25–30 دقيقة. علّم على كل مهمة بعد تنفيذها.</p>
- <div class="panel"><h2>روتين يومي متوازن</h2><div id="dailyTasks"></div><div class="progressline"><span>إنجاز خطة اليوم</span><b id="planPct">0%</b></div><div class="bar"><i id="planBar"></i></div><button class="btn gray" style="margin-top:14px" onclick="resetDaily()">إعادة ضبط مهام اليوم</button></div>
+ <h1 class="page-title">خطتي اليومية</h1><p class="sub">خطة ١٥ دقيقة بتتبني على قد مستواك والكلمات المستحقة عليك. علّم على كل مهمة بعد ما تخلصها.</p>
+ <div class="panel"><div class="goalrow" style="margin-bottom:6px"><h2 style="margin:0">روتين النهارده</h2><span class="mini" id="planTotal">١٥ دقيقة</span></div><div id="planTasks"></div><div class="progressline"><span>إنجاز خطة اليوم</span><b id="planPct">0%</b></div><div class="bar"><i id="planBar"></i></div><button class="btn gray" style="margin-top:14px" onclick="resetDaily()">إعادة ضبط مهام اليوم</button></div>
 </section>
 
 <section class="page" id="progress">
