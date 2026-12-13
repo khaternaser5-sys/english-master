@@ -507,6 +507,53 @@ body.fs-chat #chat .chatlog{max-height:none}
 .lesson-detail .badge{margin-bottom:var(--s1)}
 @media (max-width:400px){.panel{padding:14px}.hubrow{padding:11px 12px}}
 </style>
+<style id="chatui-css">
+.chead{flex-wrap:nowrap!important;gap:8px!important}
+.chead-l.stateBtn{flex:1;min-width:0;overflow:hidden;display:flex;align-items:center;gap:8px;background:transparent;border:0;color:inherit;font:inherit;padding:7px 10px;border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.chead-l.stateBtn:active{background:#ffffff1a}
+.chead-l.stateBtn .mini{font-size:11px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.chead-r{flex:none;display:flex;gap:6px;align-items:center}
+.chead-l.stateBtn b{flex:none}
+.cdot{width:10px;height:10px;flex:none;border-radius:50%;background:#8b86a8;transition:.2s}
+.cdot.ok{background:#25d366;box-shadow:0 0 0 4px #25d36633,0 0 10px #25d366}
+.cdot.wait{background:#f5b942;box-shadow:0 0 0 4px #f5b94233;animation:cdotp 1.1s ease-in-out infinite}
+.cdot.off{background:#8b86a8;box-shadow:none}
+@keyframes cdotp{0%,100%{opacity:1}50%{opacity:.35}}
+.chatopts{max-height:0;overflow:hidden;transition:max-height .25s ease}
+.chatopts.open{max-height:520px;overflow:auto}
+.optHead{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;font-weight:700;color:#b9b4cc;margin:2px 0 8px}
+.switch{width:46px;height:26px;border-radius:20px;border:1px solid #ffffff26;background:#3a3550;position:relative;cursor:pointer;padding:0;flex:none}
+.switch i{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on{background:#25d366;border-color:#25d366}
+.switch.on i{right:auto;left:2px}
+.voicePick{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:12px;border:1px solid #ffffff1f;background:#ffffff08;margin-bottom:8px}
+.voicePick.on{border-color:#7c8cff;background:#5b6cff22}
+.voicePick .vmeta{flex:1;min-width:0;text-align:right}
+.voicePick .vmeta b{display:block;font-size:13px}
+.voicePick .vmeta span{font-size:11px;color:#a9a4bd;line-height:1.4;display:block}
+.voicePick .btn,.voicePick .iconbtn{flex:none;padding:6px 10px;font-size:11px}
+.segRow{display:flex;gap:8px}
+.segRow .chip{flex:1;text-align:center}
+.segRow .chip.on{background:#5b6cff;color:#fff;border-color:#5b6cff}
+.optFoot{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+#callOverlay{position:fixed;inset:0;z-index:200;display:none;flex-direction:column;justify-content:space-between;padding:26px 20px calc(26px + env(safe-area-inset-bottom));background:radial-gradient(120% 70% at 50% 0%,#2b2a63,#0b0a1e 72%);color:#fff}
+#callOverlay.open{display:flex}
+.callTop{display:flex;justify-content:space-between;align-items:center;font-size:13px;opacity:.8}
+.callMid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.callAvatar{width:130px;height:130px;border-radius:50%;background:linear-gradient(135deg,#5b6cff,#8a5bff);display:flex;align-items:center;justify-content:center;color:#fff}
+.callAvatar .ic{width:46px;height:46px}
+.callAvatar.listen{animation:callRing 1.6s ease-out infinite}
+.callAvatar.busy{animation:callPulse 1.1s ease-in-out infinite}
+@keyframes callRing{0%{box-shadow:0 0 0 0 #5b6cff88}100%{box-shadow:0 0 0 26px #5b6cff00}}
+@keyframes callPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.callState{font-size:19px;font-weight:800}
+.callHint{font-size:12px;color:#b9b4cc;text-align:center;max-width:280px;line-height:1.6}
+.callBtns{display:flex;gap:14px;justify-content:center;align-items:stretch}
+.callBtn{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;border-radius:18px;padding:14px 18px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;color:#fff;background:#ffffff1a;min-width:104px}
+.callBtn .ic{width:22px;height:22px}
+.callBtn.end{background:#e5484d}
+.callBtn.muted{background:#f5b942;color:#2a1f00}
+</style>
 </head>
 <body>
 <svg id="icSprite" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><symbol id="i-code" viewBox="0 0 24 24"><path d="M8.6 7.6 3.4 12l5.2 4.4"/><path d="M15.4 7.6 20.6 12l-5.2 4.4"/><path d="M13.4 4.6l-2.8 14.8"/></symbol>
@@ -674,9 +721,11 @@ body.fs-chat #chat .chatlog{max-height:none}
 <section class="page" id="chat">
  <div class="chatshell">
   <div class="chead">
-    <div class="chead-l"><span class="cdot"></span><b>Adam</b><span class="mini" id="speechState">متصل</span></div>
+    <button class="chead-l stateBtn" id="chatStateBtn" onclick="chatStateTap()" aria-live="polite" data-state="idle" title="دوس تشغّل أو توقف">
+      <span class="cdot off" id="chatDot"></span><b>Adam</b><span class="mini" id="speechState">واقف — دوس هنا</span>
+    </button>
     <div class="chead-r">
-      <button class="iconbtn stopbtn" id="chatStopBtn" onclick="chatStop()" title="إيقاف فوري" aria-label="إيقاف فوري"><svg class="ic"><use href="#i-stop"/></svg></button>
+      <button class="iconbtn callbtn" id="chatCallStartBtn" onclick="callOpen()" title="مكالمة صوت" aria-label="مكالمة صوت"><svg class="ic"><use href="#i-mic"/></svg></button>
       <button class="iconbtn" onclick="toggleChatOpts()" title="إعدادات الصوت"><svg class="ic"><use href="#i-gear"/></svg></button>
     </div>
     <div class="sceneRow">
@@ -684,7 +733,23 @@ body.fs-chat #chat .chatlog{max-height:none}
       <div class="sceneMenu" id="chatScenes" role="menu"><button class="sceneItem on" data-scene="auto" onclick="chatScene('auto')">أي موقف</button><button class="sceneItem" data-scene="hotel" onclick="chatScene('hotel')">فندق</button><button class="sceneItem" data-scene="interview" onclick="chatScene('interview')">مقابلة عمل</button><button class="sceneItem" data-scene="restaurant" onclick="chatScene('restaurant')">مطعم</button><button class="sceneItem" data-scene="meeting" onclick="chatScene('meeting')">اجتماع شغل</button><button class="sceneItem" data-scene="intro" onclick="chatScene('intro')">تعريف بنفسك</button><button class="sceneItem" data-scene="shopping" onclick="chatScene('shopping')">تسوق</button><button class="sceneItem" data-scene="doctor" onclick="chatScene('doctor')">عند الدكتور</button><button class="sceneItem" data-scene="airport" onclick="chatScene('airport')">المطار</button></div>
     </div>
   </div>
-  <div class="chatopts" id="chatOpts"><label>الصوت<select id="voiceSel" onchange="setVoice(this.value)"></select></label><label>السرعة<select id="rateSel" onchange="setRate(this.value)"><option value="0.8">بطيء</option><option value="1">عادي</option><option value="1.15">سريع</option></select></label><button class="chip" onclick="testVoice()">جرّب الصوت</button><button class="chip" id="chatCallBtn" onclick="chatToggleCall()">إنهاء الجلسة</button><button class="iconbtn" id="chatFsBtn" onclick="chatFullscreen()" title="ملء الشاشة"><svg class="ic"><use href="#i-expand"/></svg></button><button class="iconbtn" id="chatSpeakBtn" onclick="testVoice()" title="جرّب الصوت"><svg class="ic"><use href="#i-speaker"/></svg></button></div>
+  <div class="chatopts" id="chatOpts">
+    <div class="optHead"><span>صوت المدرّس</span>
+      <button class="switch on" id="ttsSwitch" role="switch" aria-checked="true" aria-label="تشغيل أو إيقاف صوت المدرّس" onclick="toggleTutorVoice()"><i></i></button>
+    </div>
+    <div id="voiceRows"></div>
+    <div class="optHead" style="margin-top:12px"><span>السرعة</span><span class="mini" id="rateLbl">عادي</span></div>
+    <div class="segRow" id="rateRow">
+      <button class="chip" data-r="0.8" onclick="setRate(0.8)">بطيء</button>
+      <button class="chip on" data-r="1" onclick="setRate(1)">عادي</button>
+      <button class="chip" data-r="1.15" onclick="setRate(1.15)">سريع</button>
+    </div>
+    <div class="optFoot">
+      <button class="chip" onclick="testVoice()">جرّب الصوت</button>
+      <button class="chip" id="chatCallBtn" onclick="chatToggleCall()">إنهاء الجلسة</button>
+      <button class="iconbtn" id="chatFsBtn" onclick="chatFullscreen()" title="ملء الشاشة"><svg class="ic"><use href="#i-expand"/></svg></button>
+    </div>
+  </div>
   <div class="chatlog" id="chatLog"></div>
   <div class="composer">
    <textarea id="chatInput" rows="1" placeholder="اكتب أو اتكلم..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();chatSend()}"></textarea>
@@ -945,13 +1010,25 @@ body.fs-chat #chat .chatlog{max-height:none}
  <div class="panel"><button class="btn" onclick="openPage('home')">الرجوع للرئيسية</button></div>
 </section>
 <div class="footer">English Master Academy © 2026 — Learn a little every day. · <a href="#support" onclick="openPage('support');return false" style="color:#a9a2c8;text-decoration:underline">الدعم الفني</a></div>
-</div></main></div><div class="toast" id="toast"></div>
-<script src="app-data.js?v=85"></script>
-<script src="app.js?v=85"></script>
+</div><div id="callOverlay" role="dialog" aria-modal="true" aria-label="مكالمة مع المدرّس">
+ <div class="callTop"><b>Adam</b><span id="callClock">0:00</span></div>
+ <div class="callMid">
+   <div class="callAvatar" id="callAvatar"><svg class="ic"><use href="#i-mic"/></svg></div>
+   <div class="callState" id="callState">بيتصل...</div>
+   <div class="callHint" id="callHint">اتكلم عادي، هسمعك وأرد عليك لوحدي. مش محتاج تدوس حاجة.</div>
+ </div>
+ <div class="callBtns">
+   <button class="callBtn mute" id="callMuteBtn" onclick="callToggleMute()"><svg class="ic"><use href="#i-speaker"/></svg><span id="callMuteLbl">الصوت شغال</span></button>
+   <button class="callBtn end" onclick="callEnd()"><svg class="ic"><use href="#i-stop"/></svg><span>إنهاء</span></button>
+ </div>
+</div>
+</main></div><div class="toast" id="toast"></div>
+<script src="app-data.js?v=86"></script>
+<script src="app.js?v=86"></script>
 <script>
 /* الحاجات اللي مش محتاجة أول شاشة بتتحمّل بعد load، وبعدها بنجهّز المحتوى اللي جاي في السكات */
 (function(){
-  var chain=["path.js?v=85","tests-data.js?v=85","tests.js?v=85","study.js?v=85","https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","auth.js?v=85"];
+  var chain=["path.js?v=86","tests-data.js?v=86","tests.js?v=86","study.js?v=86","https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","auth.js?v=86"];
   function next(){
     var src=chain.shift(); if(!src) return;
     var el=document.createElement("script"); el.src=src;
@@ -967,7 +1044,7 @@ body.fs-chat #chat .chatlog{max-height:none}
         if(c.saveData) return;
         if(/2g/.test(c.effectiveType||"")) return;
         if(!document.querySelector('link[href*="app-data-2.js"]')){
-          var l=document.createElement("link"); l.rel="prefetch"; l.href="app-data-2.js?v=85"; l.as="script";
+          var l=document.createElement("link"); l.rel="prefetch"; l.href="app-data-2.js?v=86"; l.as="script";
           document.head.appendChild(l);
         }
       }catch(e){}
@@ -995,4 +1072,4 @@ body.fs-chat #chat .chatlog{max-height:none}
 })();
 </script>
 </body>
-                                                                                                                                                                                                                                                                        </html>
+</html>
