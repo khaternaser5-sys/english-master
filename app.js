@@ -45,16 +45,67 @@ function pickVoice(){
  const pref=v.find(x=>/google|samantha|zira|aria|natural/i.test(x.name));
  return pref||v[0];
 }
-function speakText(t){
- if(!("speechSynthesis" in window)){toast("الصوت مش مدعوم في المتصفح ده");return}
- try{
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(t);
-  const v=pickVoice(); if(v)u.voice=v;
-  u.lang=(v&&v.lang)||"en-US"; u.rate=.9; u.pitch=1;
-  speechSynthesis.speak(u);
- }catch(e){toast("مش قادر أشغّل الصوت")}
+let speechQ = [], speechIdx = 0, speechWatch = null, speechToken = 0;
+function speechChunks(text) {
+  const t = String(text || "").replace(/\s+/g, " ").trim();
+  if (!t) return [];
+  const parts = t.match(/[^.!?]+[.!?]*\s*/g) || [t];
+  const out = [];
+  let buf = "";
+  parts.forEach(function (p) {
+    if (buf && (buf + p).length > 140) { out.push(buf.trim()); buf = p; }
+    else buf += p;
+  });
+  if (buf.trim()) out.push(buf.trim());
+  const res = [];
+  out.forEach(function (c) {
+    if (c.length <= 170) { res.push(c); return; }
+    c.split(/,\s*/).forEach(function (s) {
+      s = s.trim();
+      if (!s) return;
+      if (s.length > 170) { for (let i = 0; i < s.length; i += 150) res.push(s.slice(i, i + 150).trim()); }
+      else res.push(s);
+    });
+  });
+  return res.filter(Boolean);
 }
+function stopSpeech() {
+  speechToken++;
+  speechQ = []; speechIdx = 0;
+  if (speechWatch) { clearInterval(speechWatch); speechWatch = null; }
+  try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (e) {}
+}
+function startSpeechWatch() {
+  if (speechWatch) clearInterval(speechWatch);
+  speechWatch = setInterval(function () {
+    try {
+      if (!speechSynthesis.speaking && !speechSynthesis.pending) { clearInterval(speechWatch); speechWatch = null; return; }
+      if (speechSynthesis.paused) speechSynthesis.resume();
+    } catch (e) {}
+  }, 4000);
+}
+function speakNext() {
+  const token = speechToken;
+  if (speechIdx >= speechQ.length) { if (speechWatch) { clearInterval(speechWatch); speechWatch = null; } return; }
+  const text = speechQ[speechIdx++];
+  const u = new SpeechSynthesisUtterance(text);
+  const v = pickVoice(); if (v) u.voice = v;
+  u.lang = (v && v.lang) || "en-US"; u.rate = 0.9; u.pitch = 1; u.volume = 1;
+  u.onend = function () { if (token === speechToken) setTimeout(speakNext, 60); };
+  u.onerror = function () { if (token === speechToken) setTimeout(speakNext, 60); };
+  try { speechSynthesis.speak(u); } catch (e) {}
+  startSpeechWatch();
+}
+function speakText(t) {
+  if (!("speechSynthesis" in window)) { toast("الصوت مش مدعوم في المتصفح ده"); return; }
+  if (!voicesLoaded.length) loadVoices();
+  const chunks = speechChunks(t);
+  if (!chunks.length) return;
+  stopSpeech();
+  speechQ = chunks; speechIdx = 0;
+  setTimeout(speakNext, 80);
+}
+function speakQueueInfo() { return { chunks: speechQ.length, idx: speechIdx }; }
 
 /* ============ الدروس ============ */
 function card(l){
