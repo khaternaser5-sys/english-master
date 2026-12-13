@@ -889,25 +889,45 @@ body.fs-chat #chat .chatlog{max-height:none}
 </section>
 <div class="footer">English Master Academy © 2026 — Learn a little every day. · <a href="#support" onclick="openPage('support');return false" style="color:#a9a2c8;text-decoration:underline">الدعم الفني</a></div>
 </div></main></div><div class="toast" id="toast"></div>
-<script src="app-data.js"></script>
-<script src="app.js"></script>
-<script src="path.js"></script>
-<script src="tests-data.js"></script>
-<script src="tests.js"></script>
-<script src="study.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="auth.js"></script>
+<script src="app-data.js?v=78"></script>
+<script src="app.js?v=78"></script>
+<script>
+/* الحاجات اللي مش محتاجة أول شاشة بتتحمّل بعد load، وبعدها بنجهّز المحتوى اللي جاي في السكات */
+(function(){
+  var chain=["path.js?v=78","tests-data.js?v=78","tests.js?v=78","study.js?v=78","https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","auth.js?v=78"];
+  function next(){
+    var src=chain.shift(); if(!src) return;
+    var el=document.createElement("script"); el.src=src;
+    if(src.indexOf("http")===0) el.crossOrigin="anonymous";
+    el.onload=next; el.onerror=next;
+    document.body.appendChild(el);
+  }
+  function start(){
+    next();
+    setTimeout(function(){
+      try{
+        var l=document.createElement("link"); l.rel="prefetch"; l.href="app-data-2.js?v=78"; l.as="script";
+        document.head.appendChild(l);
+      }catch(e){}
+    }, 900);
+  }
+  if(document.readyState==="complete") start(); else window.addEventListener("load", start);
+})();
+</script>
 <script>
 (function(){
   function ungate(){ try{ document.body.classList.remove("gated"); var g=document.getElementById("authGate"); if(g) g.style.display="none"; }catch(e){} }
-  setTimeout(function(){
+  function check(){
     try{
+      if(window.__emaAuthLoaded) return;
       var box=document.getElementById("gateBox");
       var g=document.getElementById("authGate");
       var hidden=document.body.classList.contains("gated") || (g && getComputedStyle(g).display!=="none" && g.style.display!=="none");
       if(hidden && (!box || !String(box.innerHTML||"").trim())) ungate();
     }catch(e){ ungate(); }
-  }, 2500);
+  }
+  setTimeout(check, 4000);
+  setTimeout(check, 9000);
   window.__emaUngate = ungate;
 })();
 </script>
