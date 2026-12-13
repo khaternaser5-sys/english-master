@@ -11,7 +11,7 @@ function save(skipCloud){logActivity();if(isGuestUser()){renderStats();return}lo
 function isGuestUser(){try{return localStorage.getItem("emaGuest")==="1"}catch(e){return false}}
 function isAdminUser(){try{return !!(typeof sbUser!=="undefined"&&sbUser&&String(sbUser.email||"").toLowerCase()==="khaternaser5@gmail.com")}catch(e){return false}}
 function guestBlocked(id){
-  const blocked={chat:"المحادثة مع المدرّس الذكي",tests:"مركز الاختبارات",exams:"IELTS وTOEFL",writing:"تصحيح الكتابة",placement:"تحديد المستوى"};
+  const blocked={chat:"المحادثة مع المدرّس الذكي",tests:"مركز الاختبارات",exams:"IELTS وTOEFL",writing:"تصحيح الكتابة"};
   if(!isGuestUser()||!blocked[id])return false;
   toast(blocked[id]+" للحسابات. اعمل حساب مجاني من صفحة الحساب وافتح كل حاجة.");
   return true;
@@ -311,7 +311,6 @@ async function playUrl(url, onEnd, rate){
         const buf=await new Promise(function(res,rej){ try{ c.decodeAudioData(arr,res,rej) }catch(e){ rej(e) } });
         if(ttsSrc){ try{ ttsSrc.onended=null; ttsSrc.stop(0) }catch(e){} }
         const src=c.createBufferSource(); src.buffer=buf; src.connect(c.destination);
-        try{ src.playbackRate.value = (Number(rate)>0 ? Number(rate) : 1) }catch(e){}
         src.onended=function(){ if(ttsSrc===src) ttsSrc=null; try{ onEnd&&onEnd() }catch(e){} };
         ttsSrc=src; src.start(0); window.__emaAudioOn=true;
         window.__emaAudioMode="webaudio"; window.__emaAudioState=c.state; window.__emaAudioDur=Math.round(buf.duration*10)/10;
@@ -323,7 +322,6 @@ async function playUrl(url, onEnd, rate){
   const a=audioEl();
   a.onended=function(){ try{ onEnd&&onEnd() }catch(e){} };
   a.onerror=function(){ ttsFailUi(ttsLastText) };
-  try{ a.playbackRate = (Number(rate)>0 ? Number(rate) : 1) }catch(e){}
   a.src=url;
   try{ a.load() }catch(e){}
   try{ await a.play(); window.__emaAudioOn=true; window.__emaAudioMode="element"; window.__emaAudioState=ac()?ac().state:"none"; return "element" }
@@ -394,7 +392,7 @@ function renderLessons(){
  const tabs=document.getElementById("lessonTabs");
  const LVN=[["A1","الأساسيات"],["A2","التواصل اليومي"],["B1","ما بعد المتوسط"],["B2","متوسط أعلى"],["C1","متقدم"],["C2","إتقان"]];
  tabs.innerHTML=LVN.map(([k,t])=>{const c=lessons.filter(l=>l.level===k).length;return `<button class="${lessonLevel===k?"on":""}" onclick="setLessonLevel('${k}')">${k} • ${t} (${c})</button>`}).join("");
- if(isGuestUser()&&lessonLevel!=="A1"){lessonLevel="A1"}
+ 
  document.getElementById("lessonGrid").innerHTML=lessons.filter(l=>l.level===lessonLevel).map(card).join("");
  document.getElementById("lessonDetail").innerHTML="";
 }
@@ -468,7 +466,21 @@ let chatMsgs=[], chatBusy=false, chatRec=null, chatSceneSel="auto", chatWatchdog
 function chatDay(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function chatCount(){try{const o=JSON.parse(localStorage.getItem("emaChat")||"{}");return o.day===chatDay()?(o.n||0):0}catch(e){return 0}}
 function chatBump(){try{localStorage.setItem("emaChat",JSON.stringify({day:chatDay(),n:chatCount()+1}))}catch(e){}}
-function chatBubble(cls,text,asHtml){const d=document.createElement("div");d.className="bub "+cls;if(asHtml)d.innerHTML=text;else d.textContent=text;return d}
+function chatBubble(cls,text,asHtml){
+ const d=document.createElement("div");d.className="bub "+cls;
+ if(asHtml)d.innerHTML=text;else d.textContent=text;
+ if(cls==="fix" && /القاعدة|صحّح|التصحيح/.test(String(text))){
+   try{
+     const inner=document.createElement("div"); inner.className="fixInner";
+     while(d.firstChild) inner.appendChild(d.firstChild);
+     const t=document.createElement("button"); t.className="fixToggle"; t.type="button";
+     t.innerHTML='<span>التصحيح والقاعدة</span><span class="fixArrow">▸</span>';
+     t.onclick=function(){ d.classList.toggle("open") };
+     d.appendChild(t); d.appendChild(inner);
+   }catch(e){}
+ }
+ return d;
+}
 function chatEsc(s){return String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
 function chatBidi(s){return chatEsc(s).replace(/[A-Za-z][A-Za-z0-9'’,\.\?\!;:\-]*(?:[ \t]+[A-Za-z0-9][A-Za-z0-9'’,\.\?\!;:\-]*)*/g,m=>'<bdi dir="ltr">'+m+"</bdi>")}
 function renderChat(){
@@ -612,15 +624,25 @@ function chatFixText(fix){
  if(/^(سليم|سليمة|صح|صحيحة|تمام|مفيش غلط)/.test(f))return "تصحيح: الجملة سليمة ✓";
  return chatFixHtml(f);
 }
-function toggleChatOpts(){const b=document.getElementById("chatOpts");if(b)b.classList.toggle("on")}
-function chatScene(sc){
- chatSceneSel=sc;
- document.querySelectorAll("#chatScenes .chip").forEach(function(b){b.classList.toggle("on",b.dataset.scene===sc)});
- chatMsgs=[];try{stopSpeech()}catch(e){}
- renderChat();
- const names={auto:"أي موقف",hotel:"فندق",interview:"مقابلة عمل",restaurant:"مطعم",meeting:"اجتماع شغل",intro:"تعريف بنفسك",shopping:"تسوق",doctor:"عند الدكتور",airport:"المطار"};
- toast("الموقف: "+(names[sc]||sc)+". ابدأ الكلام.");
+function toggleChatOpts(){const b=document.getElementById("chatOpts");if(b)b.classList.toggle("open")}
+function toggleScenes(){
+  const m=document.getElementById("chatScenes"); if(!m) return;
+  const b=document.getElementById("sceneBtn");
+  const open=m.classList.toggle("open");
+  if(b) b.setAttribute("aria-expanded", open?"true":"false");
 }
+function chatScene(k){
+  chatSceneSel=k;
+  try{
+    document.querySelectorAll("#chatScenes .sceneItem").forEach(function(x){ x.classList.toggle("on", x.dataset.scene===k) });
+    const b=document.getElementById("chatScenes"); if(b) b.classList.remove("open");
+    const btn=document.getElementById("sceneBtn"); if(btn) btn.setAttribute("aria-expanded","false");
+    const nm=document.querySelector('#chatScenes .sceneItem[data-scene="'+k+'"]');
+    const lbl=document.getElementById("sceneName"); if(lbl&&nm) lbl.textContent=nm.textContent.trim();
+  }catch(e){}
+  try{ toast("الموقف: "+((document.querySelector('#chatScenes .sceneItem[data-scene="'+k+'"]')||{}).textContent||"").trim()) }catch(e){}
+}
+
 async function chatCall(history){
  try{ chatAbortCtl=new AbortController() }catch(e){ chatAbortCtl=null }
  const r=await fetch(CHAT_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:history.slice(-16),scene:chatSceneSel}),signal:(chatAbortCtl?chatAbortCtl.signal:undefined)});
@@ -1436,4 +1458,4 @@ function gMemTap(btn){
    setTimeout(function(){ [a,b].forEach(function(x){ x.classList.remove("on"); x.textContent="؟"; }); memState.open=[]; },700);
   }
  }
-                                                      }
+     }
