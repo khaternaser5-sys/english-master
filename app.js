@@ -182,7 +182,7 @@ function completeLesson(id){
 
 /* ============ المحادثة مع مدرّس ذكي ============ */
 const CHAT_API="https://text.pollinations.ai/openai";
-const CHAT_SYS="You are Adam, a warm English tutor for an Arabic-speaking learner. Reply in simple English, 1-3 short sentences, and end with one short English question so the learner keeps practising. If the learner writes in Arabic (asking what a word means, saying he did not understand, or asking for an explanation), help him: explain briefly in simple Egyptian Arabic, give the English word or sentence he needs, then ask one short English question to bring him back to English. Your answer MUST be exactly two lines and nothing else. First line starts with REPLY: then your answer. Second line starts with FIX: then a correction in Egyptian Arabic of the learner\u0027s last message (grammar, word choice or spelling). If the message was already correct write exactly: \u0633\u0644\u064a\u0645\u0629. If the learner wrote in Arabic, FIX gives the correct English sentence he should say instead. Never omit either line. No markdown, no lists.";
+const CHAT_SYS="You are Adam, a warm English tutor for an Arabic-speaking learner. Reply in simple English, 1-3 short sentences, and end with one short English question so the learner keeps practising. If the learner writes in Arabic (asking what a word means, saying he did not understand, or asking for an explanation), help him: explain briefly in simple Egyptian Arabic, give the English word or sentence he needs, then ask one short English question to bring him back to English. Your answer MUST be exactly two lines and nothing else. First line starts with REPLY: then your answer. Second line starts with FIX: then a short correction in Egyptian Arabic of the learner message (grammar, word choice or spelling). If the message was already correct write exactly: \u0633\u0644\u064a\u0645\u0629. If the learner wrote in Arabic, FIX gives the correct English sentence he should say. Never omit either line. No markdown, no lists.";
 const CHAT_LIMIT=40;
 let chatMsgs=[], chatBusy=false, chatRec=null;
 function chatDay(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -223,16 +223,24 @@ function chatParse(out){
  if(!fix||!head)return null;
  return {reply:head,fix:fix};
 }
-async function chatAsk(history,retry){
- const sys=CHAT_SYS+(retry?" Your previous answer was rejected because it was missing the REPLY: line or the FIX: line. You MUST output both lines exactly.":"");
- const msgs=[{role:"system",content:sys}].concat(history.slice(-8));
- const r=await fetch(CHAT_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({model:"openai",messages:msgs,private:true,temperature:0.6})});
- if(!r.ok)throw new Error("http "+r.status);
+async function chatCall(sys,msgs){
+ const r=await fetch(CHAT_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({model:"openai",messages:[{role:"system",content:sys}].concat(msgs),private:true,temperature:0.5})});
+ if(!r.ok){const e=new Error("http "+r.status);e.status=r.status;throw e}
  const data=await r.json();
  const out=(data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content)||"";
- const p=chatParse(out);
- if(!p)throw new Error("nofix");
- return p;
+ const t=String(out).replace(/\r/g,"").trim();
+ if(!t)throw new Error("empty");
+ return t;
+}
+async function chatReply(history){
+ const t=await chatCall(CHAT_SYS,history.slice(-8));
+ return t.replace(/^REPLY\s*:\s*/i,"").replace(/\n\s*FIX\s*:[\s\S]*$/i,"").trim();
+}
+async function chatCorrect(userText){
+ const t=await chatCall(FIX_SYS,[{role:"user",content:userText}]);
+ const clean=t.replace(/^FIX\s*:\s*/i,"").replace(/^تصحيح\s*:\s*/,"").trim();
+ if(!clean)throw new Error("nofix");
+ return clean;
 }
 function chatFixText(fix){
  const f=String(fix||"").trim();
@@ -250,13 +258,18 @@ async function chatSend(){
  const history=chatMsgs.concat([{role:"user",content:text}]);
  const wait=document.createElement("div");wait.className="chatwait";wait.textContent="بيفكر...";log.appendChild(wait);
  log.appendChild(chatBubble("me",text)); log.scrollTop=log.scrollHeight;
- let parsed=null;
- for(let i=0;i<3&&!parsed;i++){
-   try{ parsed=await chatAsk(history,i>0) }catch(e){ await new Promise(r=>setTimeout(r,1200+i*1300)) }
+ let parsed=null, lastErr="";
+ for(let i=0;i<2&&!parsed;i++){
+   try{
+     const raw=await chatCall(CHAT_SYS,history);
+     const p=chatParse(raw);
+     if(p)parsed=p; else lastErr="nofix";
+   }catch(e){ lastErr=(e&&(e.status||e.message))||"err"; if(e&&e.status===402){lastErr="402";break} await new Promise(r=>setTimeout(r,3000)) }
  }
+ try{window.__chatErr=lastErr}catch(e){}
  if(wait.parentNode)wait.remove();
  if(!parsed){
-   log.appendChild(chatBubble("fix","مقدرتش أرد برد كامل دلوقتي، فمش هسيبك من غير تصحيح. جرّب تبعت تاني بعد لحظة."));
+   log.appendChild(chatBubble("fix",(window.__chatErr==="402")?"الخدمة المجانية بتسمح برسالة كل ٤٥ ثانية. استنى شوية وجرب تاني، ومش هسيبك من غير تصحيح.":"مقدرتش أرد برد كامل دلوقتي، فمش هسيبك من غير تصحيح. جرّب تبعت تاني بعد لحظة."));
    log.scrollTop=log.scrollHeight;
    chatBusy=false; if(sendBtn)sendBtn.disabled=false;
    return;
@@ -632,4 +645,4 @@ function renderDailyPlan() {
   document.getElementById("planBar").style.width = p + "%";
   const tb = document.getElementById("planTotal");
   if (tb) tb.textContent = total + " دقيقة على قد مستواك";
-                                                                 }
+}
