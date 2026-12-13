@@ -409,20 +409,18 @@ body.gated .authgate{display:flex;position:fixed;inset:0;z-index:80;background:r
 #gameArea .gmsg{text-align:center;font-size:13px;margin-top:12px;color:#cfc7ea}
 
 /* ===== motion & fullscreen ===== */
-@keyframes riseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@keyframes popIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
-.page.active>*{animation:riseIn .34s var(--ease) both}
-.page.active>*:nth-child(2){animation-delay:.03s}
-.page.active>*:nth-child(3){animation-delay:.06s}
-.page.active>*:nth-child(4){animation-delay:.09s}
-.panel,.hubrow,.quick,.stat,.lesson-card{transition:transform .18s var(--ease),box-shadow .18s var(--ease),border-color .18s var(--ease)}
-.hubrow:active,.quick:active,.stat:active{transform:scale(.975)}
-.btn,.chip,.iconbtn{transition:transform .12s var(--ease),background .2s,color .2s,border-color .2s,box-shadow .2s}
-.btn:active,.chip:active,.iconbtn:active{transform:scale(.94)}
-.bar i{transition:width .6s var(--ease)}
-.chatlog .msg{animation:popIn .22s var(--ease) both}
-#sidebar{transition:transform .28s var(--ease)}
-#backBar{transition:opacity .2s,transform .2s}
+@keyframes riseIn{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.page.active>*{animation:riseIn .2s cubic-bezier(.22,.61,.36,1) both}
+.page.active>*:nth-child(2){animation-delay:.04s}
+.page.active>*:nth-child(3){animation-delay:.08s}
+.panel,.hubrow,.quick,.stat,.lesson-card{transition:transform .16s cubic-bezier(.22,.61,.36,1)}
+.hubrow:active,.quick:active,.stat:active{transform:scale(.985)}
+.btn,.chip,.iconbtn{transition:transform .12s cubic-bezier(.22,.61,.36,1),background-color .16s,color .16s}
+.btn:active,.chip:active,.iconbtn:active{transform:scale(.96)}
+.chatlog .msg{animation:popIn .18s cubic-bezier(.22,.61,.36,1) both}
+#sidebar{transition:transform .24s cubic-bezier(.22,.61,.36,1)}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 body.fs-chat #chat{position:fixed;inset:0;z-index:60;overflow:auto;padding:10px;background:var(--bg);margin:0}
 body.fs-chat .topbar,body.fs-chat .backbar,body.fs-chat aside,body.fs-chat #backBar,body.fs-chat #sidebar{display:none!important}body.fs-chat #chat{display:flex;flex-direction:column;height:100vh;height:100dvh;border-radius:0;width:100%;max-width:none;padding:6px 10px;box-sizing:border-box;overflow-x:hidden}body.fs-chat #chat .chatshell{width:100%;max-width:100%;margin:0;box-sizing:border-box;flex:1;display:flex;flex-direction:column;min-height:0}body.fs-chat #chat .chatlog{flex:1;max-height:none;min-height:0;overflow-y:auto}body.fs-chat #chat .composer{margin-top:auto}body.fs-chat .main{padding:0}
 body.fs-chat #chat .chatlog{max-height:none}
@@ -551,6 +549,7 @@ body.fs-chat #chat .chatlog{max-height:none}
  <div class="hub">
   <button class="hubrow" onclick="openPage('progress')"><span class="hubico">📊</span><span class="hubtxt"><b>تقدمي</b><small>كام درس وكلمة وكل اللي خلصته</small></span><span class="hubarrow">‹</span></button>
   <button class="hubrow" onclick="openPage('stats')"><span class="hubico">📈</span><span class="hubtxt"><b>إحصائياتي</b><small>آخر ٧ أيام ويومك الأحسن واستمرارك</small></span><span class="hubarrow">‹</span></button>
+  <button class="hubrow" onclick="openPage('settings')"><span class="hubico">⚙️</span><span class="hubtxt"><b>الإعدادات</b><small>صوت المدرّس وخيارات الحساب</small></span><span class="hubarrow">‹</span></button>
   <button class="hubrow" onclick="openPage('mydict')"><span class="hubico">📔</span><span class="hubtxt"><b>قاموسي</b><small>كل كلمة حفظتها من أي صفحة</small></span><span class="hubarrow">‹</span></button>
   <button class="hubrow" onclick="openPage('awards')"><span class="hubico">🏅</span><span class="hubtxt"><b>الإنجازات</b><small>شارات بتفتح من تقدمك الحقيقي</small></span><span class="hubarrow">‹</span></button>
   <button class="hubrow" onclick="openPage('account')"><span class="hubico">👤</span><span class="hubtxt"><b>الحساب</b><small>سجّل دخولك عشان تقدمك يتزامن</small></span><span class="hubarrow">‹</span></button>
@@ -817,6 +816,11 @@ body.fs-chat #chat .chatlog{max-height:none}
 <section class="page" id="stats">
  <h1 class="page-title">إحصائياتي</h1><p class="sub">شغلك في آخر أسبوع: النقاط كل يوم، وأيام الاستمرار، وكل حاجة بنيتها.</p>
  <div id="weekBox"></div>
+</section>
+
+<section class="page" id="settings">
+ <h1 class="page-title">الإعدادات</h1><p class="sub">اختار صوت المدرّس واسمع كل صوت قبل ما تختار، وكل اختيار بيتحفظ على حسابك.</p>
+ <div id="settingsBox"></div>
 </section>
 
 <section class="page" id="about">
