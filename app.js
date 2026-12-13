@@ -3,7 +3,7 @@ let state=JSON.parse(localStorage.getItem("emaState")||'null')||{done:[],points:
 if(!state.pron)state.pron={};if(!state.tests)state.tests={};
 let currentLesson=1,wordIndex=0,flipped=false,answers={},submitted=false;
 let lessonLevel="A1",videoCat="الكل",readingIndex=0,writingIndex=0,testLevel="A1";
-function save(){localStorage.setItem("emaState",JSON.stringify(state));renderStats()}
+function save(){localStorage.setItem("emaState",JSON.stringify(state));renderStats();if(window.__syncPush)window.__syncPush(state)}
 function toast(m){let t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2300)}
 
 /* ============ التنقل ============ */
@@ -56,8 +56,8 @@ function card(l){
 function renderLessons(){
  document.getElementById("homeLessons").innerHTML=lessons.slice(0,3).map(card).join("");
  const tabs=document.getElementById("lessonTabs");
- const a1=lessons.filter(l=>l.level==="A1").length,a2=lessons.filter(l=>l.level==="A2").length;
- tabs.innerHTML=[["A1","A1 • الأساسيات ("+a1+")"],["A2","A2 • التواصل اليومي ("+a2+")"]].map(([k,t])=>`<button class="${lessonLevel===k?"on":""}" onclick="setLessonLevel('${k}')">${t}</button>`).join("");
+ const LVN=[["A1","الأساسيات"],["A2","التواصل اليومي"],["B1","ما بعد المتوسط"],["B2","متوسط أعلى"],["C1","متقدم"],["C2","إتقان"]];
+ tabs.innerHTML=LVN.map(([k,t])=>{const c=lessons.filter(l=>l.level===k).length;return `<button class="${lessonLevel===k?"on":""}" onclick="setLessonLevel('${k}')">${k} • ${t} (${c})</button>`}).join("");
  document.getElementById("lessonGrid").innerHTML=lessons.filter(l=>l.level===lessonLevel).map(card).join("");
  document.getElementById("lessonDetail").innerHTML="";
 }
@@ -78,20 +78,20 @@ function completeLesson(id){
 /* ============ الإحصائيات ============ */
 function renderStats(){
  const total=lessons.length,done=state.done.length,pct=total?Math.round(done/total*100):0;
- const a1=lessons.filter(l=>l.level==="A1"),a2=lessons.filter(l=>l.level==="A2");
- const a1d=a1.filter(l=>state.done.includes(l.id)).length,a2d=a2.filter(l=>state.done.includes(l.id)).length;
- const a1pct=Math.round(a1d/a1.length*100),a2pct=Math.round(a2d/a2.length*100);
+ const LVL=["A1","A2","B1","B2","C1","C2"];
+ const lvStats=LVL.map(k=>{const arr=lessons.filter(l=>l.level===k),d=arr.filter(l=>state.done.includes(l.id)).length;return {k:k,n:arr.length,d:d,p:arr.length?Math.round(d/arr.length*100):0}});
  ["statLessons","pLessons"].forEach(x=>{const e=document.getElementById(x);if(e)e.textContent=done});
  ["statPoints","pPoints"].forEach(x=>{const e=document.getElementById(x);if(e)e.textContent=state.points});
  ["statWords","pWords"].forEach(x=>{const e=document.getElementById(x);if(e)e.textContent=state.words.length});
- const sp=document.getElementById("statPercent");if(sp)sp.textContent=a1pct+"%";
+ const sp=document.getElementById("statPercent");if(sp)sp.textContent=pct+"%";
  const hp=document.getElementById("homePct");if(hp)hp.textContent=pct+"%";
  const hb=document.getElementById("homeBar");if(hb)hb.style.width=pct+"%";
- const pp=document.getElementById("pPercent");if(pp)pp.textContent=a1pct+"%";
+ const pp=document.getElementById("pPercent");if(pp)pp.textContent=pct+"%";
  const st=document.getElementById("streak");if(st)st.textContent=state.done.length?1:0;
  const sw=document.getElementById("savedWords");if(sw)sw.textContent=state.words.length;
  const lp=document.getElementById("levelProgress");
- if(lp)lp.innerHTML=`<div class="progressline"><span>A1 • الأساسيات (${a1d}/${a1.length})</span><b>${a1pct}%</b></div><div class="bar"><i style="width:${a1pct}%"></i></div><div class="progressline" style="margin-top:14px"><span>A2 • التواصل اليومي (${a2d}/${a2.length})</span><b>${a2pct}%</b></div><div class="bar"><i style="width:${a2pct}%"></i></div>`;
+ if(lp)lp.innerHTML=lvStats.map((s,i)=>`<div class="progressline" style="${i?"margin-top:14px":""}"><span>${s.k} (${s.d}/${s.n})</span><b>${s.p}%</b></div><div class="bar"><i style="width:${s.p}%"></i></div>`).join("");
+ const hl=document.getElementById("homeLevel");if(hl)hl.textContent=done+" من "+total+" درس مكتمل";
 }
 function renderProgress(){
  renderStats();
