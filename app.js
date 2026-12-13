@@ -3,16 +3,26 @@ let state=JSON.parse(localStorage.getItem("emaState")||'null')||{done:[],points:
 if(!state.pron)state.pron={};if(!state.tests)state.tests={};
 let currentLesson=1,wordIndex=0,flipped=false,answers={},submitted=false;
 let lessonLevel="A1",videoCat="الكل",readingIndex=0,writingIndex=0,testLevel="A1";
-function save(skipCloud){localStorage.setItem("emaState",JSON.stringify(state));renderStats();if(!skipCloud&&typeof cloudPush==="function"&&typeof sbUser!=="undefined"&&sbUser){try{cloudPush(false)}catch(e){}}}
+function save(skipCloud){if(isGuestUser()){renderStats();return}localStorage.setItem("emaState",JSON.stringify(state));renderStats();if(!skipCloud&&typeof cloudPush==="function"&&typeof sbUser!=="undefined"&&sbUser){try{cloudPush(false)}catch(e){}}}
+function isGuestUser(){try{return localStorage.getItem("emaGuest")==="1"}catch(e){return false}}
+function isAdminUser(){try{return !!(typeof sbUser!=="undefined"&&sbUser&&String(sbUser.email||"").toLowerCase()==="khaternaser5@gmail.com")}catch(e){return false}}
+function guestBlocked(id){
+  const blocked={chat:"المحادثة مع المدرّس الذكي",tests:"مركز الاختبارات",exams:"IELTS وTOEFL",writing:"تصحيح الكتابة",placement:"تحديد المستوى"};
+  if(!isGuestUser()||!blocked[id])return false;
+  toast(blocked[id]+" للحسابات. اعمل حساب مجاني من صفحة الحساب وافتح كل حاجة.");
+  return true;
+}
 function toast(m){let t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2300)}
 
 /* ============ التنقل ============ */
 let navCur="home";
 function openPage(id,fromPop){
+ if(guestBlocked(id))return;
+ if(id==="admin"&&!isAdminUser()){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));const nf=document.getElementById("notfound");if(nf)nf.classList.add("active");document.getElementById("crumb").textContent="";updateBackBar();window.scrollTo(0,0);return}
  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
  const p=document.getElementById(id); if(p)p.classList.add("active");
  const NAVPARENT={chat:"train","level-a1":"learn","level-a2":"learn","level-b1":"learn","level-b2":"learn","level-c1":"learn","level-c2":"learn",path:"learn",roadmap:"learn",lessons:"learn",grammar:"learn",vocab:"learn",plan:"learn",videos:"learn",podcasts:"learn",placement:"train",tests:"train",exams:"train",listening:"train",speaking:"train",reading:"train",writing:"train",stories:"train",review:"train",support:"about",progress:"me",mydict:"me",awards:"me",account:"me"};
- const TITLES={chat:"المحادثة مع مدرّس ذكي","level-a1":"A1 — خطة المستوى","level-a2":"A2 — خطة المستوى","level-b1":"B1 — خطة المستوى","level-b2":"B2 — خطة المستوى","level-c1":"C1 — خطة المستوى","level-c2":"C2 — خطة المستوى",home:"الرئيسية",learn:"اتعلّم",train:"اتدرّب",me:"أنا",about:"عن الأكاديمية",support:"الدعم الفني",path:"خطة التعلم",roadmap:"المستويات A1–C2",lessons:"مكتبة الدروس",grammar:"القواعد",vocab:"المفردات",plan:"خطتي اليومية",videos:"فيديوهات الشرح",podcasts:"بودكاست",placement:"تحديد المستوى",tests:"مركز الاختبارات",exams:"IELTS وTOEFL",listening:"الاستماع",speaking:"التحدث والنطق",reading:"القراءة",writing:"الكتابة",stories:"قصص متدرجة",review:"مراجعة الكلمات",progress:"تقدمي",mydict:"قاموسي",awards:"الإنجازات",account:"الحساب"};
+ const TITLES={chat:"المحادثة مع مدرّس ذكي","level-a1":"A1 — خطة المستوى","level-a2":"A2 — خطة المستوى","level-b1":"B1 — خطة المستوى","level-b2":"B2 — خطة المستوى","level-c1":"C1 — خطة المستوى","level-c2":"C2 — خطة المستوى",home:"الرئيسية",learn:"اتعلّم",train:"اتدرّب",me:"أنا",about:"عن الأكاديمية",support:"الدعم الفني",admin:"لوحة الإدارة",path:"خطة التعلم",roadmap:"المستويات A1–C2",lessons:"مكتبة الدروس",grammar:"القواعد",vocab:"المفردات",plan:"خطتي اليومية",videos:"فيديوهات الشرح",podcasts:"بودكاست",placement:"تحديد المستوى",tests:"مركز الاختبارات",exams:"IELTS وTOEFL",listening:"الاستماع",speaking:"التحدث والنطق",reading:"القراءة",writing:"الكتابة",stories:"قصص متدرجة",review:"مراجعة الكلمات",progress:"تقدمي",mydict:"قاموسي",awards:"الإنجازات",account:"الحساب"};
  const navKey=NAVPARENT[id]||id;
  document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===navKey));
  document.getElementById("crumb").textContent=TITLES[id]||"";
@@ -28,6 +38,7 @@ function openPage(id,fromPop){
  if(id==="exams")renderExams();
  if(id==="account")renderAccount();
  if(id==="chat"){renderChat();fillVoiceSel()}
+ if(id==="admin")renderAdmin();
  if(id==="dictation"){if(!dictList.length)dictBuild();dictShow()}
  if(id==="reading")renderReading(readingIndex);
  if(id==="writing")renderWriting(writingIndex);
@@ -165,6 +176,7 @@ function renderLessons(){
  const tabs=document.getElementById("lessonTabs");
  const LVN=[["A1","الأساسيات"],["A2","التواصل اليومي"],["B1","ما بعد المتوسط"],["B2","متوسط أعلى"],["C1","متقدم"],["C2","إتقان"]];
  tabs.innerHTML=LVN.map(([k,t])=>{const c=lessons.filter(l=>l.level===k).length;return `<button class="${lessonLevel===k?"on":""}" onclick="setLessonLevel('${k}')">${k} • ${t} (${c})</button>`}).join("");
+ if(isGuestUser()&&lessonLevel!=="A1"){lessonLevel="A1"}
  document.getElementById("lessonGrid").innerHTML=lessons.filter(l=>l.level===lessonLevel).map(card).join("");
  document.getElementById("lessonDetail").innerHTML="";
 }
@@ -431,6 +443,24 @@ function dictNext(){
  dictPos=(dictPos+1)%dictList.length;
  dictShow();
  setTimeout(dictPlay,300);
+}
+
+/* ============ لوحة الإدارة ============ */
+async function renderAdmin(){
+ const box=document.getElementById("adminList"); if(!box)return;
+ if(!isAdminUser()){box.innerHTML='<div class="panel"><p class="muted">الصفحة غير موجودة.</p></div>';return}
+ box.innerHTML='<div class="panel"><p class="muted">بجيب البيانات…</p></div>';
+ const c=(typeof sbClient==="function")?sbClient():null;
+ if(!c){box.innerHTML='<div class="panel"><p class="muted">محتاج نت.</p></div>';return}
+ const r=await c.from("admin_users").select("email,level,lessons_done,words_learned,points,streak,last_sign_in_at,created_at").order("last_sign_in_at",{ascending:false}).limit(200);
+ if(r.error){box.innerHTML='<div class="panel"><p class="muted">مش قادر أجيب القايمة: '+esc(r.error.message)+'</p></div>';return}
+ const rows=r.data||[];
+ const fmt=function(d){if(!d)return "—";try{return new Date(d).toLocaleString("ar-EG")}catch(e){return d}};
+ box.innerHTML='<div class="panel"><div class="goalrow"><span>عدد المستخدمين</span><b>'+rows.length+'</b></div>'+
+  '<div style="overflow:auto;margin-top:10px"><table class="table"><tr><th>الإيميل</th><th>المستوى</th><th>دروس</th><th>كلمات</th><th>نقاط</th><th>آخر دخول</th></tr>'+
+  rows.map(function(u){return '<tr><td dir="ltr" style="text-align:left">'+esc(u.email||"")+'</td><td>'+esc(u.level||"—")+'</td><td>'+(u.lessons_done||0)+'</td><td>'+(u.words_learned||0)+'</td><td>'+(u.points||0)+'</td><td style="font-size:11px">'+fmt(u.last_sign_in_at)+'</td></tr>'}).join("")+
+  '</table></div><p class="mini" style="margin-top:10px">قراءة فقط. مفيش تعديل ولا حذف ولا وصول لكلمات السر.</p></div>';
+ const nav=document.getElementById("navAdmin"); if(nav)nav.style.display="flex";
 }
 
 /* ============ الإحصائيات ============ */
@@ -804,4 +834,4 @@ function renderDailyPlan() {
   document.getElementById("planBar").style.width = p + "%";
   const tb = document.getElementById("planTotal");
   if (tb) tb.textContent = total + " دقيقة على قد مستواك";
- }
+  }
