@@ -319,6 +319,16 @@ html,body{max-width:100%;overflow-x:hidden}
 .chatlog{padding:14px 14px 4px;max-height:58vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
 .bub{max-width:88%;padding:11px 13px;border-radius:15px;font-size:13.5px;line-height:1.8;white-space:pre-wrap;unicode-bidi:plaintext;text-align:start}
 .bub.ai,.bub.me{direction:ltr}
+.backbar{display:none;padding:11px 30px 0;background:#150c2e;position:sticky;top:70px;z-index:4}
+.backbar.on{display:block}
+.backbtn{display:inline-flex;align-items:center;gap:9px;min-height:46px;min-width:118px;padding:0 20px;border-radius:15px;border:1px solid #ffffff26;background:linear-gradient(135deg,#5368f5,#8b5cf6);color:#fff;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px #5368f540}
+.backbtn:active{transform:scale(.97)}
+.backbtn .bico{font-size:19px;line-height:1}
+.bub.fix bdi{unicode-bidi:isolate;direction:ltr}
+.bub.fix .fx{direction:rtl;text-align:right}
+.bub.fix .fxen{direction:ltr;unicode-bidi:isolate;text-align:right;margin:5px 0;color:#eaf6ff;font-weight:600}
+.bub.fix .fixlbl{color:#7de3d0;font-weight:700}
+@media(max-width:650px){.backbar{padding:10px 13px 0}}
 .bub.me{align-self:flex-start;background:#ffffff16;color:#fff;border-bottom-right-radius:5px}
 .bub.ai{align-self:flex-end;background:linear-gradient(135deg,#5368f5,#8b5cf6);color:#fff;border-bottom-left-radius:5px}
 .bub.fix{align-self:flex-end;background:#ffffff10;border:1px dashed #25bfc266;color:#bfeee6;font-size:12px}
@@ -342,6 +352,7 @@ html,body{max-width:100%;overflow-x:hidden}
 </aside>
 <main class="main">
 <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn">☰</button><div class="breadcrumb">English Master <span style="color:#c3c9d7">/</span> <b id="crumb">الرئيسية</b></div></div><div class="top-actions"><button class="btn soft" id="installBtn" style="display:none;font-size:12px;padding:7px 12px">⬇ ثبّت التطبيق</button><div class="pill">🔥 <b id="streak">0</b> يوم نشاط</div><div class="avatar">E</div></div></header>
+<div class="backbar" id="backBar"><button class="backbtn" onclick="goBack()" aria-label="رجوع للصفحة السابقة"><span class="bico">→</span> رجوع</button></div>
 <div class="content">
 
 <section class="page active" id="home">
