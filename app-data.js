@@ -70,8 +70,35 @@ const videos=[
 {id:"jz8Fy5qQXu8",title:"Comparatives and superlatives",ch:"EasyTeaching",level:"A2",cat:"قواعد",note:"المقارنة والتفضيل — 5:26"},
 {id:"IWAS5aszaGo",title:"Will vs going to",ch:"EasyTeaching",level:"A2",cat:"قواعد",note:"الفرق بين will وgoing to — 4:24"},
 {id:"Cj9DKRWp-ek",title:"At the doctor's",ch:"EverydayEnglish",level:"A2",cat:"محادثة",note:"حوار عند الطبيب — 7:01"},
-{id:"juPlEnOKl48",title:"At the airport",ch:"Sunshine English",level:"A2",cat:"محادثة",note:"حوار في المطار — 5:57"}
+{id:"juPlEnOKl48",title:"At the airport",ch:"Sunshine English",level:"A2",cat:"محادثة",note:"حوار في المطار — 5:57"},
+{"id":"jwmKjgwlMk8","title":"Present perfect and past simple - 6 Minute Grammar","ch":"BBC Learning English","level":"B1","cat":"قواعد","note":"المضارع التام مقابل الماضي — 6:01"},
+{"id":"o-GWYDA4IQY","title":"Present perfect with 'ever' and 'never'","ch":"BBC Learning English","level":"B1","cat":"قواعد","note":"ever وnever في التجارب — 6:08"},
+{"id":"CmqOXaSUpFo","title":"How to Use the Passive Voice in English","ch":"Oxford Online English","level":"B1","cat":"قواعد","note":"المبني للمجهول بالتفصيل — 14:05"},
+{"id":"dW6QENQJk6w","title":"25 daily phrases to practice your connected speech","ch":"Accent's Way English with Hadar","level":"B1","cat":"نطق","note":"الوصل بين الكلمات في الكلام السريع — 9:12"},
+{"id":"vXp0ETWXbWo","title":"THE CONDITIONALS - 0,1,2 & 3 Conditionals & QUIZ","ch":"English with Lucy","level":"B2","cat":"قواعد","note":"كل أنواع الشرط مع اختبار — 10:57"},
+{"id":"N7uvEllP5Jg","title":"PASSIVE VOICE - English Grammar step-by-step","ch":"Arnel's Everyday English","level":"B2","cat":"قواعد","note":"المجهول خطوة بخطوة — 12:30"},
+{"id":"y0h3bgc7jZc","title":"The 7 Grammar Mistakes that Advanced Learners Make","ch":"English with Lucy","level":"B2","cat":"قواعد","note":"أخطاء شائعة عند المتقدمين — 12:28"},
+{"id":"Kk-iqR26pM4","title":"Learn English With A Short Story | For B1/B2 Students","ch":"Leonardo Dreyer","level":"B2","cat":"استماع","note":"قصة قصيرة بالصوت — 3:23"},
+{"id":"AzNxZGC-Hg0","title":"BBC English Masterclass: Inversion 1","ch":"BBC Learning English","level":"C1","cat":"قواعد","note":"القلب Inversion — 3:42"},
+{"id":"4K0npnSYjJE","title":"English Grammar - Inversion: \"Had I known...\"","ch":"Adam's English Lessons · engVid","level":"C1","cat":"قواعد","note":"Had I known وShould you need — 7:38"},
+{"id":"ivrER84mTOc","title":"INVERSION - Advanced English Grammar","ch":"Arnel's Everyday English","level":"C1","cat":"قواعد","note":"القلب المتقدم بالتفصيل — 21:35"},
+{"id":"zcWIcECLKmo","title":"IELTS Speaking Test with Feedback – Band 8.5","ch":"IELTS Advantage","level":"C1","cat":"IELTS","note":"مقابلة آيلتس حقيقية بتقييم — 10:58"},
+{"id":"UuNgt9Zjh4Y","title":"The Small Errors Between Band 8.5 and Band 9 Speaking","ch":"IELTS Advantage","level":"C2","cat":"IELTS","note":"الفروق الدقيقة بين 8.5 و9 — 26:45"},
+{"id":"TDPDtrLxT-c","title":"TOEFL Listening Practice Test With Answers","ch":"TST Prep TOEFL","level":"C2","cat":"TOEFL","note":"تدريب استماع توفل بالإجابات — 37:35"},
+{"id":"Ljjiw9mC_Cg","title":"Learn ALL 16 TENSES Easily in under 30 Minutes","ch":"English with Lucy","level":"B2","cat":"قواعد","note":"كل الأزمنة في نص ساعة — 28:31"}
 ];
+
+/* ============ البودكاست ============ */
+const podcasts=[
+{"name":"6 Minute English","ch":"BBC Learning English","level":"B1","len":"٦ دقائق","cad":"أسبوعي","site":"https://www.bbc.co.uk/learningenglish/english/features/6-minute-english","note":"حلقة قصيرة فيها سؤال ومفردات وإجابة، والنص الكامل متاح على موقع بي بي سي. أحسن بداية لو عايز استماع منتظم.","eps":[{"id":"Y681hXWwhQY","t":"The benefits of doing nothing"},{"id":"nx2BboYL2Y0","t":"Dreaming of being a chef"}]},
+{"name":"The English We Speak","ch":"BBC Learning English","level":"B1","len":"٣ دقائق","cad":"أسبوعي","site":"https://www.bbc.co.uk/learningenglish/english/features/the-english-we-speak","note":"تعبير بريطاني واحد كل حلقة، بيتشرح بمثال من الحياة اليومية. مناسب لتوسيع التعبيرات العامية.","eps":[{"id":"7G09ElS_2-A","t":"That'll teach you!"}]},
+{"name":"Let's Learn English","ch":"VOA Learning English","level":"A2","len":"٤ دقائق","cad":"أسبوعي","site":"https://learningenglish.voanews.com/podcasts","note":"إنجليزي أمريكي بطيء وواضح جدًا، بجمل قصيرة. مناسب لو لسه بتبدأ وتحب تسمع من غير ما تتوه.","eps":[{"id":"WR9_nsLyaEY","t":"Lesson 1: Welcome!"},{"id":"1-U7o9xjWQc","t":"Lesson 2: Hello, I'm Anna!"}]},
+{"name":"ESLPod","ch":"Dr. Jeff McQuillan","level":"B1","len":"١٥-٢٠ دقيقة","cad":"متجدد","site":"https://www.eslpod.com/","note":"حوار بطيء ثم شرح للمفردات بالإنجليزي البسيط. قوي جدًا للاستماع الطويل والتركيز على المعنى.","eps":[]},
+{"name":"Luke's English Podcast","ch":"Luke Thompson","level":"B2","len":"٤٥-٩٠ دقيقة","cad":"أسبوعي","site":"https://teacherluke.co.uk/","note":"بودكاست بريطاني طويل وكلام طبيعي بسرعة حقيقية، مع نصوص وملاحظات على الموقع. للمستوى المتقدم اللي عايز يتعوّد على الكلام الطبيعي.","eps":[]},
+{"name":"All Ears English","ch":"Lindsay & Michelle","level":"B2","len":"١٥-٢٠ دقيقة","cad":"يومي","site":"https://www.allearsenglish.com/","note":"محادثات أمريكية عن مواقف يومية وتعبيرات، بنبرة سريعة وطبيعية. مفيد للاستعداد للكلام في بيئة عمل.","eps":[]},
+{"name":"TED Talks Daily","ch":"TED","level":"C1","len":"١٠-٢٠ دقيقة","cad":"يومي","site":"https://www.ted.com/podcasts/ted-talks-daily","note":"محاضرات قصيرة في مواضيع مختلفة بلغة أكاديمية واضحة، مع النص على موقع TED. تدريب ممتاز لاستماع C1 وC2.","eps":[]}
+];
+
 
 /* ============ الاستماع ============ */
 const listening=[
