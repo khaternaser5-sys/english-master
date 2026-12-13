@@ -516,7 +516,7 @@ function gPool(){
  const src=(typeof words!=="undefined"?words:[]).filter(function(w){return w&&w[0]&&w[1]});
  return src.length?src:[["Hello","مرحبا"]];
 }
-function gameNew(){ if(gameMode==="scramble")gScramble(); else gMatch(); }
+function gameNew(){ if(gameMode==="scramble")gScramble(); else if(gameMode==="match")gMatch(); else if(gameMode==="listen")gListen(); else if(gameMode==="speed")gSpeed(); else if(gameMode==="spell")gSpell(); else if(gameMode==="memory")gMemory(); else gScramble(); }
 function gPickWord(){
  const pool=gPool().filter(function(w){const ww=String(w[0]).replace(/[^A-Za-z]/g,"");return ww.length>=4&&ww.length<=10});
  const p=pool.length?pool:gPool();
@@ -1044,3 +1044,100 @@ function renderPhrasebook(){const box=document.getElementById("phraseBox");if(!b
  <p class="muted mini" style="text-align:center;margin-top:14px">نزّلها معاك أوفلاين: افتح الصفحة مرة واحدة على النت وهتشتغل بعدها من غير إنترنت.</p>`;
 }
 function pbCat(i){pbCur=i;renderPhrasebook()}
+
+/* ============ ألعاب إضافية ============ */
+function gBest(mode, val){ try{ state.gameBest=state.gameBest||{}; if(!state.gameBest[mode]||val>state.gameBest[mode]){state.gameBest[mode]=val; save();} return state.gameBest[mode]; }catch(e){return val} }
+function gScore(n){ gameScoreVal=(gameScoreVal||0)+n; const sc=document.getElementById("gameScore"); if(sc)sc.textContent=String(gameScoreVal); }
+function gShuffle(a){ return a.slice().sort(function(){return Math.random()-0.5}) }
+function gOpts(correct, key){ const pool=gPool().filter(function(w){return w[1]!==correct}); const pick=gShuffle(pool).slice(0,3).map(function(w){return w[1]});
+ const all=gShuffle([correct].concat(pick)); return {all:all, ans:all.indexOf(correct)} }
+
+function gListen(){
+ const w=gPickWord(); const o=gOpts(w[1]||"", "ar");
+ const area=document.getElementById("gameArea");
+ area.innerHTML='<div class="ghint">اسمع الكلمة واختار معناها الصح.</div>'+
+  '<div style="text-align:center;margin:10px 0"><button class="btn" onclick="speakText('+JSON.stringify(String(w[0]))+')">🔊 اسمع</button></div>'+
+  '<div class="grow" style="flex-direction:column">'+o.all.map(function(t,i){return '<button class="btn soft" style="width:100%;margin:4px 0" onclick="gListenAns(this,'+(i===o.ans)+','+JSON.stringify(String(w[0]))+')">'+esc(t)+'</button>'}).join("")+'</div>'+
+  '<div class="gmsg" id="gMsg">دوس «اسمع» الأول.</div>'+
+  '<div style="text-align:center;margin-top:12px"><button class="btn soft" onclick="gListen()">كلمة تانية</button></div>';
+ setTimeout(function(){ try{speakText(String(w[0]))}catch(e){} },300);
+}
+function gListenAns(btn, ok, word){
+ document.querySelectorAll("#gameArea .btn").forEach(function(b){b.disabled=true});
+ if(ok){ btn.style.borderColor="#22c55e"; gScore(1); document.getElementById("gMsg").textContent="صح ✓ — كلمة "+word; setTimeout(gListen,700); }
+ else { btn.style.borderColor="#ef4444"; document.getElementById("gMsg").textContent="مش صح، حاول تسمعها تاني."; setTimeout(function(){document.querySelectorAll("#gameArea .btn").forEach(function(b){b.disabled=false})},600); }
+}
+
+let speedTimer=null, speedLeft=60;
+function gSpeed(){
+ const area=document.getElementById("gameArea");
+ clearInterval(speedTimer); speedLeft=60; gameScoreVal=0; const sc=document.getElementById("gameScore"); if(sc)sc.textContent="0";
+ area.innerHTML='<div class="ghint">٦٠ ثانية — اختار الترجمة الصح أسرع ما تقدر.</div>'+
+  '<div class="goalrow"><span>الوقت</span><b id="spTime">60</b></div>'+
+  '<div id="spBox"></div>';
+ const step=function(){
+  const w=gPickWord(); const o=gOpts(w[1]||"", "ar");
+  const box=document.getElementById("spBox"); if(!box)return;
+  box.innerHTML='<div style="text-align:center;font-size:22px;font-weight:800;margin:8px 0 12px" dir="ltr">'+esc(String(w[0]))+'</div>'+
+   o.all.map(function(t,i){return '<button class="btn soft" style="width:100%;margin:4px 0" onclick="gSpeedAns(this,'+(i===o.ans)+')">'+esc(t)+'</button>'}).join("");
+ };
+ step();
+ speedTimer=setInterval(function(){ speedLeft--; const t=document.getElementById("spTime"); if(t)t.textContent=String(speedLeft);
+  if(speedLeft<=0){ clearInterval(speedTimer); const best=gBest("speed",gameScoreVal);
+   area.innerHTML='<div class="ghint">خلص الوقت!</div><div style="text-align:center;font-size:34px;font-weight:900;margin:10px 0">'+gameScoreVal+'</div><p class="muted" style="text-align:center">أفضل نتيجة ليك: '+best+'</p><div style="text-align:center"><button class="btn" onclick="gSpeed()">جرّب تاني</button></div>'; }
+ },1000);
+ window.__spStep=step;
+}
+function gSpeedAns(btn, ok){
+ if(ok){ btn.style.borderColor="#22c55e"; gScore(1); } else { btn.style.borderColor="#ef4444"; }
+ if(typeof window.__spStep==="function") setTimeout(window.__spStep, ok?180:420);
+}
+
+function gSpell(){
+ const pool=gPool().filter(function(w){const s=String(w[0]).replace(/[^A-Za-z]/g,"");return s.length>=4&&s.length<=12});
+ const w=(pool.length?pool:gPool())[Math.floor(Math.random()*(pool.length||1))];
+ const clean=String(w[0]).replace(/[^A-Za-z]/g,"");
+ const area=document.getElementById("gameArea");
+ area.innerHTML='<div class="ghint">اكتب الكلمة الإنجليزية اللي معناها: <b>'+esc(w[1]||"")+'</b></div>'+
+  '<input class="field" id="spellIn" dir="ltr" autocomplete="off" autocapitalize="off" placeholder="'+clean.length+' حروف" style="text-align:center;letter-spacing:2px;font-size:18px">'+
+  '<div style="display:flex;gap:8px;justify-content:center;margin-top:12px"><button class="btn" onclick="gSpellCheck('+JSON.stringify(clean)+')">تحقق</button><button class="btn soft" onclick="speakText('+JSON.stringify(clean)+')">🔊 اسمعها</button></div>'+
+  '<div class="gmsg" id="gMsg">'+clean.length+' حروف</div>'+
+  '<div style="text-align:center;margin-top:12px"><button class="btn soft" onclick="gSpell()">كلمة تانية</button></div>';
+ const inp=document.getElementById("spellIn"); if(inp){ inp.focus(); inp.addEventListener("keydown",function(e){ if(e.key==="Enter") gSpellCheck(clean); }); }
+}
+function gSpellCheck(clean){
+ const inp=document.getElementById("spellIn"), msg=document.getElementById("gMsg"); if(!inp||!msg)return;
+ const v=String(inp.value||"").trim().toLowerCase();
+ if(!v) return;
+ if(v===clean.toLowerCase()){ msg.innerHTML='<span style="color:#22c55e">صح ✓</span>'; gScore(2); inp.disabled=true; setTimeout(gSpell,800); }
+ else { msg.innerHTML='مش صح — جرّب تاني. الحرف الأول: <b dir="ltr">'+clean[0]+'</b>'; }
+}
+
+let memState={open:[],done:[],moves:0};
+function gMemory(){
+ const pool=gShuffle(gPool()).slice(0,4);
+ const cards=[];
+ pool.forEach(function(w,i){ cards.push({k:i,t:"en",txt:String(w[0])}); cards.push({k:i,t:"ar",txt:String(w[1]||"")}); });
+ memState={open:[],done:[],moves:0};
+ const area=document.getElementById("gameArea");
+ area.innerHTML='<div class="ghint">اقلب كرتين ووصّل الكلمة بمعناها. أقل عدد محاولات أحسن.</div>'+
+  '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px" id="memGrid">'+
+  gShuffle(cards).map(function(c,i){return '<button class="btn soft" data-i="'+i+'" data-k="'+c.k+'" data-t="'+c.t+'" data-txt="'+esc(c.txt)+'" onclick="gMemTap(this)" style="height:74px;padding:6px;font-size:11px;overflow:hidden">؟</button>'}).join("")+
+  '</div><div class="gmsg" id="gMsg">المحاولات: 0</div>';
+}
+function gMemTap(btn){
+ if(btn.dataset.done==="1"||memState.open.length>=2||btn.classList.contains("on"))return;
+ btn.classList.add("on"); btn.textContent=btn.dataset.txt;
+ memState.open.push(btn);
+ if(memState.open.length===2){
+  memState.moves++; const msg=document.getElementById("gMsg"); if(msg)msg.textContent="المحاولات: "+memState.moves;
+  const [a,b]=memState.open;
+  if(a.dataset.k===b.dataset.k && a.dataset.t!==b.dataset.t){
+   a.dataset.done="1"; b.dataset.done="1"; a.style.borderColor="#22c55e"; b.style.borderColor="#22c55e";
+   gScore(1); memState.open=[];
+   if(document.querySelectorAll('#memGrid [data-done="1"]').length===8){ const best=gBest("memory",memState.moves); const m=document.getElementById("gMsg"); if(m)m.innerHTML='خلصت في '+memState.moves+' محاولة. أحسن نتيجة: '+best+' <br><button class="btn" style="margin-top:8px" onclick="gMemory()">الجديد</button>'; }
+  } else {
+   setTimeout(function(){ [a,b].forEach(function(x){ x.classList.remove("on"); x.textContent="؟"; }); memState.open=[]; },700);
+  }
+ }
+      }
