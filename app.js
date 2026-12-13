@@ -50,6 +50,7 @@ function openPage(id,fromPop){
  if(id==="listening")renderListening();
  if(id==="speaking"){renderSpeaking();renderPron();}
  if(id!==navCur){ if(!fromPop){try{history.pushState({pg:id},"")}catch(e){}} navCur=id; }
+ try{localStorage.setItem("emaLastPage",id)}catch(e){}
  updateBackBar();
  window.scrollTo(0,0);
 }
@@ -59,6 +60,16 @@ function startHere(){
 }
 document.getElementById("menuBtn").addEventListener("click",()=>document.getElementById("sidebar").classList.toggle("open"));
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>openPage(b.dataset.page)));
+
+
+/* ===== ملء الشاشة للمحادثة ===== */
+function chatFullscreen(){
+  const on=document.body.classList.toggle("fs-chat");
+  const b=document.getElementById("chatFsBtn"); if(b) b.textContent=on?"\u2922":"\u26f6";
+  try{ if(on){ if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function(){}); } else { if(document.fullscreenElement&&document.exitFullscreen) document.exitFullscreen().catch(function(){}); } }catch(e){}
+  setTimeout(function(){ const l=document.getElementById("chatLog"); if(l) l.scrollTop=l.scrollHeight; },120);
+}
+document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&document.body.classList.contains("fs-chat")) chatFullscreen(); });
 
 /* ============ الصوت ============ */
 let voicesLoaded=[];
@@ -887,6 +898,7 @@ document.getElementById("installBtn").addEventListener("click",doInstall);
 document.getElementById("installBtn2").addEventListener("click",doInstall);
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
+window.addEventListener("load",function(){ setTimeout(function(){ try{ var last=localStorage.getItem("emaLastPage"); if(!last||last==="home") return; if(document.body.classList.contains("gated")) return; if(!document.getElementById(last)) return; if(last==="admin"&&typeof isAdminUser==="function"&&!isAdminUser()) return; openPage(last,true); }catch(e){} }, 1200); });
 }
 
 /* ============ زر الرجوع ============ */
@@ -1140,4 +1152,4 @@ function gMemTap(btn){
    setTimeout(function(){ [a,b].forEach(function(x){ x.classList.remove("on"); x.textContent="؟"; }); memState.open=[]; },700);
   }
  }
-      }
+   }
