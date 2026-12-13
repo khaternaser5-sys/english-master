@@ -9,8 +9,17 @@ function sbClient() {
   sb = window.supabase.createClient(SB_URL, SB_KEY);
   return sb;
 }
+function authBox() {
+  try { if (document.body.classList.contains("gated")) { const g = document.getElementById("gateBox"); if (g) return g; } } catch (e) {}
+  return document.getElementById("accountBox") || document.getElementById("gateBox");
+}
+function backToAuth() {
+  let gated = false; try { gated = document.body.classList.contains("gated"); } catch (e) {}
+  if (gated) renderGate(); else renderAccount();
+}
 function authMsg(t, ok) {
-  const el = document.getElementById("authMsg");
+  const all = [].slice.call(document.querySelectorAll("#authMsg"));
+  const el = all.filter(function (e) { return e.offsetParent !== null; })[0] || all[0];
   if (el) el.innerHTML = '<div class="feedback ' + (ok ? "success" : "warning") + '" style="margin-top:10px">' + t + "</div>";
 }
 function renderAccount() {
@@ -146,12 +155,12 @@ async function afterAuth(session) {
   if (sbUser) await cloudPull(false);
 }
 function showForgot() {
-  const box = document.getElementById("accountBox");
+  const box = authBox();
   if (!box) return;
   box.innerHTML = '<div class="panel"><h2>نسيت كلمة السر</h2>' +
     '<p class="muted" style="font-size:12px">اكتب إيميلك، هنبعتلك كود ٦ أرقام. تدخله وتكتب كلمة سر جديدة.</p>' +
     '<input class="field" id="fgEmail" type="email" dir="ltr" placeholder="you@example.com">' +
-    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" onclick="sendReset()">ابعت الكود</button><button class="btn gray" onclick="renderAccount()">رجوع</button></div><div id="authMsg"></div></div>';
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" onclick="sendReset()">ابعت الكود</button><button class="btn gray" onclick="backToAuth()">رجوع</button></div><div id="authMsg"></div></div>';
 }
 async function sendReset() {
   const c = sbClient(); if (!c) return;
@@ -160,10 +169,10 @@ async function sendReset() {
   const r = await c.auth.signInWithOtp({ email: email, options: { shouldCreateUser: false } });
   if (r.error) { authMsg(r.error.message); return; }
   resetEmail = email;
-  const box = document.getElementById("accountBox");
+  const box = authBox();
   box.innerHTML = '<div class="panel"><h2>ادخل الكود</h2><p class="muted" style="font-size:12px">بعتنالك كود ٦ أرقام على ' + esc(email) + "</p>" +
     '<input class="field" id="fgCode" dir="ltr" inputmode="numeric" maxlength="6" placeholder="123456" style="letter-spacing:6px;text-align:center;font-size:20px">' +
-    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" onclick="verifyReset()">تأكيد الكود</button><button class="btn gray" onclick="renderAccount()">رجوع</button></div><div id="authMsg"></div></div>';
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn" onclick="verifyReset()">تأكيد الكود</button><button class="btn gray" onclick="backToAuth()">رجوع</button></div><div id="authMsg"></div></div>';
 }
 async function verifyReset() {
   const c = sbClient(); if (!c) return;
@@ -171,7 +180,7 @@ async function verifyReset() {
   const r = await c.auth.verifyOtp({ email: resetEmail, token: token, type: "email" });
   if (r.error) { authMsg("الكود مش صح أو انتهت مدته. جرّب تبعته تاني."); return; }
   sbUser = r.data.session ? r.data.session.user : null;
-  const box = document.getElementById("accountBox");
+  const box = authBox();
   box.innerHTML = '<div class="panel"><h2>كلمة سر جديدة</h2><p class="muted" style="font-size:12px">الكود صح ✓ اكتب كلمة السر الجديدة.</p>' +
     '<div style="position:relative"><input class="field" id="newPass" type="password" dir="ltr" placeholder="كلمة السر الجديدة" style="padding-left:70px">' +
     '<button class="btn gray" style="position:absolute;left:6px;top:50%;transform:translateY(-50%);padding:6px 10px;font-size:11px" onclick="(function(){var p=document.getElementById(\'newPass\');p.type=p.type===\'password\'?\'text\':\'password\';})()">إظهار</button></div>' +
