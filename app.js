@@ -27,7 +27,7 @@ function openPage(id,fromPop){
  if(id==="stories")renderStories();
  if(id==="exams")renderExams();
  if(id==="account")renderAccount();
- if(id==="chat")renderChat();
+ if(id==="chat"){renderChat();fillVoiceSel()}
  if(id==="reading")renderReading(readingIndex);
  if(id==="writing")renderWriting(writingIndex);
  if(id==="listening")renderListening();
@@ -47,10 +47,24 @@ document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",(
 let voicesLoaded=[];
 function loadVoices(){try{voicesLoaded=window.speechSynthesis?speechSynthesis.getVoices():[]}catch(e){voicesLoaded=[]}}
 if("speechSynthesis" in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+let voicePref="auto", ratePref=0.92;
+try{voicePref=localStorage.getItem("emaVoice")||"auto"}catch(e){}
+try{var _r=parseFloat(localStorage.getItem("emaRate"));if(_r>0.5&&_r<1.6)ratePref=_r}catch(e){}
+function setVoice(n){voicePref=n;try{localStorage.setItem("emaVoice",n)}catch(e){};toast("تم اختيار الصوت")}
+function setRate(r){ratePref=parseFloat(r)||0.92;try{localStorage.setItem("emaRate",String(ratePref))}catch(e){};toast("سرعة القراءة اتظبطت")}
+function testVoice(){speakText("Hi! I am Adam, your English teacher. Let us practise together.")}
+function fillVoiceSel(){
+ const sel=document.getElementById("voiceSel"); if(!sel)return;
+ const list=voicesLoaded.filter(function(v){return /^en/i.test(v.lang)});
+ sel.innerHTML='<option value="auto">تلقائي (أفضل صوت متاح)</option>'+list.map(function(v){return '<option value="'+v.name.replace(/"/g,"&quot;")+'">'+v.name+' ('+v.lang+')</option>'}).join("");
+ sel.value=voicePref;
+ const rs=document.getElementById("rateSel"); if(rs)rs.value=String(ratePref);
+}
 function pickVoice(){
  let v=voicesLoaded.filter(x=>/en[-_]US/i.test(x.lang));
  if(!v.length)v=voicesLoaded.filter(x=>/^en/i.test(x.lang));
  if(!v.length)return null;
+ if(voicePref&&voicePref!=="auto"){const chosen=voicesLoaded.find(function(x){return x.name===voicePref});if(chosen)return chosen}
  const pref=v.find(x=>/google|samantha|zira|aria|natural/i.test(x.name));
  return pref||v[0];
 }
@@ -99,7 +113,7 @@ function speakNext() {
   const text = speechQ[speechIdx++];
   const u = new SpeechSynthesisUtterance(text);
   const v = pickVoice(); if (v) u.voice = v;
-  u.lang = (v && v.lang) || "en-US"; u.rate = 0.9; u.pitch = 1; u.volume = 1;
+  u.lang = (v && v.lang) || "en-US"; u.rate = ratePref; u.pitch = 1; u.volume = 1;
   u.onend = function () { if (token === speechToken) setTimeout(speakNext, 60); };
   u.onerror = function () { if (token === speechToken) setTimeout(speakNext, 60); };
   try { speechSynthesis.speak(u); } catch (e) {}
