@@ -217,6 +217,11 @@ async function neuralSpeak(text){
   const a=new Audio(url);
   a.onended=function(){ if(typeof chatCallMode!=="undefined"&&chatCallMode) setTimeout(function(){try{startChatListen()}catch(e){}},450) };
   ttsEl=a;
+  a.onended=function(){
+    if(typeof hfMode!=="undefined"&&hfMode){ hfState("بسمعك... اتكلم"); setTimeout(function(){ try{startChatListen()}catch(e){} },350) }
+    else if(typeof chatCallMode!=="undefined"&&chatCallMode){ setTimeout(function(){try{startChatListen()}catch(e){}},450) }
+  };
+  if(typeof hfMode!=="undefined"&&hfMode) hfState("بيتكلم...");
   await a.play();
   speechStatus(true);
 }
@@ -339,26 +344,56 @@ function chatToggleCall(){
  if(chatCallMode){toast("وضع المكالمة شغال. اتكلم وهو هيسمعك ويرد بصوته.");startChatListen()}
  else{try{chatRec&&chatRec.stop()}catch(e){};chatRec=null;try{stopSpeech()}catch(e){}}
 }
+let hfMode=false, hfTimer=null, hfDenied=false;
+function hfState(txt){ const el=document.getElementById("speechState"); if(el) el.textContent=txt; }
+function hfStopAll(){
+  hfMode=false; if(hfTimer){clearTimeout(hfTimer);hfTimer=null}
+  if(chatRec){try{chatRec.onend=null;chatRec.stop()}catch(e){};chatRec=null}
+  try{stopNeural()}catch(e){}; try{stopSpeech()}catch(e){}
+  const b=document.getElementById("chatMicBtn"); if(b){b.textContent="🎙️";b.classList.remove("rec")}
+  hfState("متوقف");
+}
 function startChatListen(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){toast("المتصفح ده مش بيدعم المايك.");return}
- if(chatRec)return;
- if(window.speechSynthesis&&speechSynthesis.speaking)return;
- chatRec=new SR();chatRec.lang="en-US";chatRec.interimResults=true;chatRec.continuous=false;
- const btn=document.getElementById("chatMicBtn"); if(btn)btn.textContent="⏺";
- chatRec.onresult=(e)=>{let t="";for(const r of e.results)t+=r[0].transcript;const inp=document.getElementById("chatInput");if(inp)inp.value=t};
- chatRec.onerror=()=>{};
+ if(!SR){ toast("المتصفح ده مش بيدعم الكلام المباشر. اكتب في الخانة وهرد عليك بالصوت."); hfState("الكتابة متاحة"); hfMode=false; return }
+ if(chatRec) return;
+ if(!hfMode && window.speechSynthesis && speechSynthesis.speaking) return;
+ chatRec=new SR(); chatRec.lang="en-US"; chatRec.interimResults=true; chatRec.continuous=(hfMode===true);
+ const btn=document.getElementById("chatMicBtn"); if(btn){btn.textContent="⏺";btn.classList.add("rec")}
+ hfState("بسمعك... اتكلم");
+ let finalText="";
+ chatRec.onresult=(e)=>{
+   let t="";
+   for(let i=0;i<e.results.length;i++){ t+=e.results[i][0].transcript }
+   const inp=document.getElementById("chatInput"); if(inp) inp.value=t;
+   if(hfTimer){clearTimeout(hfTimer);hfTimer=null}
+   if(hfMode){ hfTimer=setTimeout(function(){ try{chatRec&&chatRec.stop()}catch(e){} }, 1300) }
+ };
+ chatRec.onerror=(ev)=>{
+   const err=(ev&&ev.error)||"";
+   if(err==="not-allowed"||err==="service-not-allowed"){
+     hfDenied=true; hfMode=false;
+     toast("المايك مرفوض. اسمح للموقع بالمايك من إعدادات المتصفح، أو اكتب رسالتك هنا.");
+     hfState("المايك مرفوض — اكتب بدل ما تتكلم");
+     const b=document.getElementById("chatMicBtn"); if(b){b.textContent="🎙️";b.classList.remove("rec")}
+   } else if(err==="no-speech"){
+     if(hfMode) hfState("مش سامع حاجة... اتكلم تاني");
+   }
+ };
  chatRec.onend=()=>{
-   chatRec=null;if(btn)btn.textContent="🎙️";
+   chatRec=null;
+   const b=document.getElementById("chatMicBtn"); if(b){b.textContent="🎙️";b.classList.remove("rec")}
    const inp=document.getElementById("chatInput");
    const txt=inp?String(inp.value||"").trim():"";
-   if(chatCallMode&&txt){chatSend()}
+   if(hfMode && txt){ chatSend(); return }
+   if(!hfMode) hfState("متوقف");
  };
- try{chatRec.start()}catch(e){}
+ try{chatRec.start()}catch(e){ hfState("مش قادر أفتح المايك"); hfMode=false }
 }
 function chatMic(){
  primeSpeech();
- if(chatRec){try{chatRec.stop()}catch(e){};chatRec=null;const b=document.getElementById("chatMicBtn");if(b)b.textContent="🎙️";return}
+ if(hfMode||chatRec){ hfStopAll(); toast("وقفت المحادثة المستمرة"); return }
+ hfMode=true; chatCallMode=true; hfDenied=false;
  startChatListen();
 }
 function chatFixHtml(f){
@@ -433,6 +468,7 @@ async function chatSend(){
  const sendBtn=document.getElementById("chatSendBtn"); if(sendBtn)sendBtn.disabled=true;
  const history=chatMsgs.concat([{role:"user",content:text}]);
  const wait=document.createElement("div");wait.className="chatwait";wait.textContent="بيفكر...";log.appendChild(wait);
+ if(hfMode) hfState("بيفكر...");
  log.appendChild(chatBubble("me",text)); log.scrollTop=log.scrollHeight;
  let parsed=null, lastErr="";
  for(let i=0;i<2&&!parsed;i++){
@@ -1176,4 +1212,4 @@ function gMemTap(btn){
    setTimeout(function(){ [a,b].forEach(function(x){ x.classList.remove("on"); x.textContent="؟"; }); memState.open=[]; },700);
   }
  }
-}
+   }
