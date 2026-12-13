@@ -206,6 +206,14 @@ body{color:#fff;background-color:#140a2e;background-image:radial-gradient(700px 
 .lvl.B2{background:#f59e0b2e;color:#ffd79a}
 .lvl.C1{background:#f43f5e2e;color:#ffb3c0}
 .lvl.C2{background:#14b8a62e;color:#8ff0e6}
+.pod-grid{display:grid;gap:13px}
+.pod-card{background:#ffffff0d;border:1px solid #ffffff1e;border-radius:16px;padding:14px;backdrop-filter:blur(8px)}
+.pod-card h3{margin:0 0 6px;font-size:15px;color:#fff}
+.pod-card .pmeta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:11px;color:#bdb2e2;margin-bottom:8px}
+.pod-card p{font-size:12px;color:#d8cff5;margin:0 0 10px;line-height:1.8}
+.pod-actions{display:flex;gap:8px;flex-wrap:wrap}
+.pod-actions .btn{padding:7px 12px;font-size:12px;text-decoration:none}
+.pod-frame iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin-top:10px}
 .option.correct,.opt.correct{border-color:#22c55e;background:#22c55e2a;color:#c9ffdf}
 .option.wrong,.opt.wrong{border-color:#f43f5e;background:#f43f5e26;color:#ffd3db}
 .badge{background:#ffffff16;color:#d8cff5}
@@ -291,6 +299,7 @@ details summary{color:#fff}
  <button data-page="roadmap"><span class="ico">🧭</span>المسار والمستويات</button>
  <button data-page="lessons"><span class="ico">🎓</span>مكتبة الدروس</button>
  <button data-page="videos"><span class="ico">▶</span>فيديوهات الشرح</button>
+ <button data-page="podcasts"><span class="ico">🎙</span>بودكاست Podcast</button>
  <button data-page="grammar"><span class="ico">📘</span>القواعد Grammar</button>
  <button data-page="vocab"><span class="ico">🧠</span>المفردات Vocabulary</button>
  <button data-page="listening"><span class="ico">🎧</span>الاستماع Listening</button>
@@ -331,6 +340,7 @@ details summary{color:#fff}
   <button class="quick" onclick="openPage('vocab')"><span class="qicon">🧠</span><b>احفظ كلمات</b><small>بطاقات ومراجعة</small></button>
   <button class="quick" onclick="openPage('grammar')"><span class="qicon">📘</span><b>تعلم القواعد</b><small>شرح وأمثلة وتطبيق</small></button>
   <button class="quick" onclick="openPage('tests')"><span class="qicon">🏆</span><b>اختبر نفسك</b><small>اعرف ما أتقنته</small></button>
+ <button class="quick" onclick="openPage('podcasts')"><span class="qicon">🎙</span><b>بودكاست</b><small>استماع إنجليزي حقيقي</small></button>
  </div>
  <div class="head"><h2>ابدأ من هنا</h2><span>أول ثلاث خطوات في رحلتك</span></div><div class="lesson-grid" id="homeLessons"></div>
 </section>
@@ -359,10 +369,16 @@ details summary{color:#fff}
 </section>
 
 <section class="page" id="videos">
- <h1 class="page-title">فيديوهات الشرح</h1><p class="sub">فيديوهات تعليمية من قنوات موثوقة (BBC Learning English، British Council، Woodward English، EasyTeaching وغيرها). كل فيديو اتأكدنا إنه موجود ومتاح للتشغيل داخل الموقع.</p>
+ <h1 class="page-title">فيديوهات الشرح</h1><p class="sub">٢٩ فيديو من قنوات موثوقة (BBC Learning English، Oxford Online English، English with Lucy، engVid، IELTS Advantage، TST Prep وغيرها)، من A1 لـC2. كل فيديو اتأكدنا إنه موجود ومتاح للتشغيل جوه الموقع.</p>
  <div class="tabs" id="videoTabs"></div>
  <div class="video-grid" id="videoGrid"></div>
  <div class="panel" style="margin-top:16px"><h3>ملاحظة عن الفيديوهات</h3><p class="muted" style="font-size:12px">الفيديوهات محتاجة إنترنت لتشغيلها، وباقي الموقع شغال أوفلاين. الشرح صوتي بالإنجليزية، وده تدريب استماع حقيقي: اسمع مرة من غير ترجمة، وبعدها اسمع تاني وأنت بتقرأ النص اللي تحت الفيديو.</p></div>
+</section>
+
+<section class="page" id="podcasts">
+ <h1 class="page-title">بودكاست للاستماع</h1><p class="sub">بودكاستات إنجليزي حقيقية من مصادر معروفة (BBC Learning English، VOA، ESLPod، TED). كل حلقة متاحة للتشغيل جوه التطبيق، وكل رابط بيروح للموقع الرسمي.</p>
+ <div class="pod-grid" id="podcastGrid"></div>
+ <div class="panel" style="margin-top:16px"><h3>إزاي تسمع صح</h3><p class="muted" style="font-size:12px">اسمعلها مرة كاملة من غير ما تقف عند أي كلمة، وبعدها اسمعها تاني وانت بتقرأ النص على الموقع الرسمي. اكتب الكلمات الجديدة في قاموسك الشخصي بدل ما تحاول تحفظ كل حاجة. عشرم دقائق كل يوم أنفع من ساعة مرة في الأسبوع.</p><button class="btn soft" style="margin-top:8px" onclick="openPage('vocab')">افتح المفردات</button></div>
 </section>
 
 <section class="page" id="grammar">
