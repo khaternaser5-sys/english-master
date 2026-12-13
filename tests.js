@@ -113,3 +113,84 @@ function retryWrong(){
   renderQuestion();
 }
 renderTests();
+
+/* ============ امتحان تحديد المستوى ============ */
+let PLC = null;
+const PL_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
+function renderPlacement() {
+  const box = document.getElementById("placementBox");
+  if (!box) return;
+  if (PLC && PLC.active) return renderPlacementQ();
+  const saved = state.placed;
+  box.innerHTML =
+    '<div class="panel">' +
+    (saved
+      ? '<div class="exercise" style="border-color:#22c55e"><b>مستواك المقترح: ' + saved + '</b><p class="muted" style="font-size:12px;margin:6px 0 0">تقدر تعيده في أي وقت، والنتيجة الجديدة بتحل محل القديمة.</p></div>'
+      : '<p>الامتحان ١٨ سؤال، ٣ لكل مستوى من A1 لـC2، وبياخد حوالي ٦ دقايق. جاوب بسرعة وبصراحة: الهدف نعرف نبدأ منين، مش نختبرك.</p>') +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn" onclick="startPlacement()">' + (saved ? "أعد الامتحان" : "ابدأ الامتحان") + "</button>" +
+    (saved ? '<button class="btn soft" onclick="openPage(\'lessons\');setLessonLevel(\'' + saved + '\')">دروس ' + saved + "</button>" : "") +
+    "</div></div>" +
+    '<div class="panel" style="margin-top:14px"><h3>ليه امتحان تحديد مستوى</h3><p class="muted" style="font-size:12px;line-height:2">لو بدأت من مستوى أقل من مستواك هتحس بالملل، ولو بدأت أعلى هتحس بالإحباط. الامتحان بيقيس اللي انت عارفه فعلًا في القواعد والكلمات، وبيرشحلك نقطة بداية. وتقدر تغيّرها في أي وقت من مكتبة الدروس.</p></div>';
+}
+function startPlacement() {
+  const qs = [];
+  PL_LEVELS.forEach(function (l) {
+    const pool = QUIZ_POOL.filter(function (q) { return q.lv === l; });
+    qPick(pool, 3).forEach(function (q) { qs.push({ q: q, lv: l }); });
+  });
+  if (qs.length < 6) { toast("مش كفاية أسئلة في البنك"); return; }
+  PLC = { active: true, i: 0, right: 0, items: qs, answered: false, res: {} };
+  PL_LEVELS.forEach(function (l) { PLC.res[l] = { n: 0, r: 0 }; });
+  renderPlacementQ();
+}
+function renderPlacementQ() {
+  const cur = PLC.items[PLC.i];
+  const q = cur.q;
+  const box = document.getElementById("placementBox");
+  box.innerHTML =
+    '<div class="panel"><div class="goalrow" style="margin-bottom:8px"><span class="mini">سؤال ' + (PLC.i + 1) + " من " + PLC.items.length + '</span><span class="mini">' + cur.lv + "</span></div>" +
+    '<div dir="auto" style="font-size:16px;font-weight:bold;margin:10px 0;line-height:1.8">' + q.q + "</div>" +
+    q.o.map(function (o, j) { return '<button class="option" id="plo' + j + '" onclick="placementAnswer(' + j + ')">' + o + "</button>"; }).join("") +
+    '<div id="plFeed"></div></div>';
+}
+function placementAnswer(j) {
+  if (!PLC || PLC.answered) return;
+  PLC.answered = true;
+  const cur = PLC.items[PLC.i], q = cur.q;
+  const ok = j === q.a;
+  PLC.res[cur.lv].n++;
+  if (ok) { PLC.res[cur.lv].r++; PLC.right++; }
+  document.querySelectorAll("[id^=plo]").forEach(function (b, k) {
+    if (k === q.a) b.classList.add("correct");
+    else if (k === j) b.classList.add("wrong");
+    b.onclick = null;
+  });
+  document.getElementById("plFeed").innerHTML =
+    '<div class="fb show ' + (ok ? "good" : "bad") + '"><b>' + (ok ? "صح ✓" : "الإجابة: " + q.o[q.a]) + "</b>" +
+    (q.w ? '<div class="muted" dir="auto" style="font-size:12px;margin-top:4px">' + q.w + "</div>" : "") +
+    '<div style="margin-top:10px"><button class="btn" onclick="placementNext()">' + (PLC.i + 1 < PLC.items.length ? "التالي" : "شوف نتيجتك") + "</button></div></div>";
+}
+function placementNext() {
+  PLC.answered = false;
+  PLC.i++;
+  if (PLC.i < PLC.items.length) { renderPlacementQ(); return; }
+  const res = PLC.res;
+  let lvl = "A1";
+  PL_LEVELS.forEach(function (l) {
+    const s = res[l];
+    if (s && s.n && s.r / s.n >= 0.66) lvl = l;
+  });
+  const total = PL_LEVELS.map(function (l) { return l + ": " + res[l].r + "/" + res[l].n; }).join(" • ");
+  PLC = null;
+  state.placed = lvl;
+  save();
+  const box = document.getElementById("placementBox");
+  box.innerHTML =
+    '<div class="panel" style="text-align:center"><div class="stat-icon" style="margin:0 auto 10px">🎯</div>' +
+    '<h2 style="margin:0 0 6px">مستواك: ' + lvl + "</h2>" +
+    '<p class="muted" style="font-size:12px;margin:0">' + total + "</p>" +
+    '<p style="margin:14px 0">نبدأ من دروس <b>' + lvl + "</b>، وأي حاجة أقل من كده تقدر تراجعها من مكتبة الدروس.</p>" +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="btn" onclick="openPage(\'lessons\');setLessonLevel(\'' + lvl + '\')">ابدأ من ' + lvl + "</button>" +
+    '<button class="btn soft" onclick="openPage(\'path\')">خريطة المسار</button>' +
+    '<button class="btn gray" onclick="renderPlacement()">أعد الامتحان</button></div></div>';
+}
