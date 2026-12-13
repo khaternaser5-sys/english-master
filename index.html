@@ -1,7 +1,10 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com; media-src 'self' blob:; connect-src 'self' https://pgqxtkekinxegrzailvd.supabase.co wss://pgqxtkekinxegrzailvd.supabase.co https://english-master-ai.khaternaser5.workers.dev https://cdn.jsdelivr.net; frame-src https://www.youtube-nocookie.com; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10172a">
 <meta name="description" content="English Master Academy — تعلم الإنجليزية من A1 إلى C2 بالعربية: دروس، قواعد، فيديوهات، نطق وتدريب تحدث بالصوت.">
 <title>English Master Academy | أكاديمية إتقان الإنجليزية</title>
@@ -411,7 +414,7 @@ body.gated .authgate{display:flex;position:fixed;inset:0;z-index:80;background:r
  <button data-page="train"><span class="ico">🏋️</span>اتدرّب</button>
  <button data-page="me"><span class="ico">👤</span>أنا</button>
  </nav>
- <nav class="nav" style="margin-top:22px"><button data-page="about"><span class="ico">ⓘ</span>عن الأكاديمية</button></nav>
+ <nav class="nav" style="margin-top:22px"><button data-page="about"><span class="ico">ⓘ</span>عن الأكاديمية</button><button data-page="support"><span class="ico">🛟</span>الدعم الفني</button></nav>
  <div class="side-note">💡 <b>قاعدة النجاح</b><br>ذاكر قليلًا كل يوم. الاستمرار أهم من عدد الساعات.</div>
 </aside>
 <main class="main">
@@ -728,7 +731,20 @@ body.gated .authgate{display:flex;position:fixed;inset:0;z-index:80;background:r
 <section class="page" id="about">
  <h1 class="page-title">عن English Master Academy</h1><div class="panel"><h2>تعلم منظم، خطوة بخطوة</h2><p>الأكاديمية تطبيق ويب تفاعلي يساعدك على تعلم اللغة الإنجليزية باللغة العربية، مع تدريبات عملية على المهارات الأساسية.</p><h3>ما الذي توفره هذه النسخة؟</h3><ul><li>80 درسًا من A1 إلى C2: 20 للمستوى A1، و12 للمستوى A2، و12 لكل مستوى من B1 وB2 وC1 وC2، بعبارات وترجمة ونطق ومثال.</li><li>30 موضوع قواعد من الضمائر إلى القلب والاسمية والصيغة الشرطية.</li><li>قسم فيديوهات تعليمية من قنوات معروفة، مع تأكيد أن كل فيديو متاح للتشغيل.</li><li>نطق كل كلمة وجملة بصوت إنجليزي، وتدريب تحدث بالمايك مع نسبة تطابق.</li><li>قراءة واستماع وكتابة لكل المستويات، ومركز اختبارات بأكثر من ألف سؤال (كلمات وترجمة وقواعد ومحادثة) بتصحيح فوري وسبب لكل إجابة.</li><li>تطبيق قابل للتثبيت على الأندرويد ويعمل بدون إنترنت للمحتوى.</li></ul><h3>ما الذي يحتاج إلى تطوير لاحق؟</h3><ul><li>حسابات مستخدمين ومزامنة بين الأجهزة.</li><li>مدرس محادثة يعمل بالذكاء الاصطناعي وتصحيح متقدم للكتابة.</li><li>نشر التطبيق على Google Play (يحتاج حساب مطوّر ورسوم لمرة واحدة).</li></ul><h3>تثبيت التطبيق على الأندرويد</h3><p class="muted" style="font-size:12px">افتح الموقع في كروم على الموبايل، واضغط زر «ثبّت التطبيق» في أعلى الصفحة (أو قائمة كروم ⋮ ← «تثبيت التطبيق»). على الآيفون: زر المشاركة ← «إضافة إلى الشاشة الرئيسية».</p><p class="muted" style="font-size:12px">تدريب النطق بالمايك يحتاج إن الموقع يفتح على HTTPS أو localhost، وإلا كروم هيمنع المايك.</p></div>
 </section>
-<div class="footer">English Master Academy © 2026 — Learn a little every day.</div>
+
+<section class="page" id="support">
+ <h1 class="page-title">الدعم الفني</h1><p class="sub">لو حصلت مشكلة، أو عندك سؤال عن التطبيق، أو حابب تقترح حاجة — كلمني على طول.</p>
+ <div class="panel" style="max-width:620px">
+  <p style="margin:0 0 6px;line-height:1.9">الدعم بيغطي: مشكلة في فتح الموقع أو التطبيق، مشكلة في حسابك أو تسجيل الدخول، غلط في درس أو سؤال، صوت مش شغال، أو اقتراح لميزة جديدة.</p>
+  <p class="muted" style="font-size:12px;margin:0 0 16px">الرد عادةً في نفس اليوم، وأقصى حاجة يومين لو كنت مشغول.</p>
+  <div style="display:flex;flex-direction:column;gap:10px">
+   <a class="btn" style="display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;background:#25d366;color:#06301a;font-weight:800" href="https://wa.me/201012019421?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%B9%D9%86%D8%AF%D9%8A%20%D9%85%D8%B4%D9%83%D9%84%D8%A9%20%D9%81%D9%8A%20English%20Master%20Academy" target="_blank" rel="noopener">💬 كلمني على واتساب</a>
+   <a class="btn soft" style="display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none" href="mailto:khaternaser5@gmail.com?subject=English%20Master%20Academy%20-%20%D8%AF%D8%B9%D9%85%20%D9%81%D9%86%D9%8A">✉️ ابعت إيميل</a>
+  </div>
+  <p class="muted" style="font-size:11.5px;margin:16px 0 0;line-height:1.8">مفيش فورم هنا عن قصد: مفيش بيانات بتتجمع من الصفحة دي، والكلام بيتم بينك وبيني على واتساب أو الإيميل على طول.</p>
+ </div>
+</section>
+<div class="footer">English Master Academy © 2026 — Learn a little every day. · <a href="#" onclick="openPage('support');return false" style="color:#a9a2c8;text-decoration:underline">الدعم الفني</a></div>
 </div></main></div><div class="toast" id="toast"></div>
 <script src="app-data.js"></script>
 <script src="app.js"></script>
