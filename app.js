@@ -197,7 +197,7 @@ function isIOS(){try{return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navig
 function speechStatus(ok){
   speechWorks=ok;
   const el=document.getElementById("speechState");
-  if(el){el.textContent=ok?"الصوت شغال 🔊":"الصوت مش طالع 🔇";el.style.color=ok?"#8ff0bb":"#ff9fb0"}
+  if(el){el.textContent=ok?"الصوت شغال ✓":"الصوت مش طالع ✕";el.style.color=ok?"#8ff0bb":"#ff9fb0"}
 }
 function primeSpeech(){
  if(speechPrimed)return; speechPrimed=true;
@@ -350,8 +350,8 @@ function setLessonLevel(k){lessonLevel=k;renderLessons()}
 function showLesson(id){
  currentLesson=id;openPage("lessons");
  let l=lessons.find(x=>x.id===id); if(!l)return;
- const phrases=l.phrases.map((p,i)=>`<div class="phrase"><div class="en">${i+1}. ${wrapWords(p[0])}</div><div class="pron">${p[2]}</div><div>${p[1]}</div><div class="example">مثال: <span dir="ltr">${p[3]}</span> <button class="btn soft" style="padding:4px 8px;font-size:11px" onclick="speakText(this.dataset.s)" data-s="${p[0].replace(/"/g,"&quot;")}">🔊</button></div></div>`).join("");
- document.getElementById("lessonDetail").innerHTML=`<div class="panel"><div class="lesson-art">${typeof artFor==="function"?artFor(l):""}</div><div class="head" style="margin-top:0"><div><span class="badge">${l.level} • الدرس ${id}</span><h2>${l.title}</h2><p class="muted">${l.desc}</p></div></div><div class="exercise"><b>هدف الدرس:</b> ${l.goal}</div><h3>العبارات الأساسية</h3>${phrases}<div class="exercise"><h3>تطبيق سريع 🎯</h3><p>اقرأ العبارات بصوت مسموع، ثم اختر ثلاث عبارات واكتب بها جملًا من عندك.</p><textarea class="field" id="lessonNotes" placeholder="اكتب جملك هنا..."></textarea><div style="margin-top:10px"><button class="btn soft" onclick="openPage('speaking')">🎙️ جرّب تنطقها في تدريب النطق</button></div></div><button class="btn soft" onclick="lessonPdf(${id})" style="margin-left:8px">⬇ تحميل الدرس PDF</button><button class="btn" onclick="completeLesson(${id})">${state.done.includes(id)?"الدرس مكتمل ✓":"أنهيت الدرس — احفظ تقدمي"}</button></div>`;
+ const phrases=l.phrases.map((p,i)=>`<div class="phrase"><div class="en">${i+1}. ${wrapWords(p[0])}</div><div class="pron">${p[2]}</div><div>${p[1]}</div><div class="example">مثال: <span dir="ltr">${p[3]}</span> <button class="btn soft" style="padding:4px 8px;font-size:11px" onclick="speakText(this.dataset.s)" data-s="${p[0].replace(/"/g,"&quot;")}"><svg class=ic><use href=#i-speaker/></svg></button></div></div>`).join("");
+ document.getElementById("lessonDetail").innerHTML=`<div class="panel"><div class="lesson-art">${typeof artFor==="function"?artFor(l):""}</div><div class="head" style="margin-top:0"><div><span class="badge">${l.level} • الدرس ${id}</span><h2>${l.title}</h2><p class="muted">${l.desc}</p></div></div><div class="exercise"><b>هدف الدرس:</b> ${l.goal}</div><h3>العبارات الأساسية</h3>${phrases}<div class="exercise"><h3>تطبيق سريع <svg class=ic><use href=#i-target/></svg></h3><p>اقرأ العبارات بصوت مسموع، ثم اختر ثلاث عبارات واكتب بها جملًا من عندك.</p><textarea class="field" id="lessonNotes" placeholder="اكتب جملك هنا..."></textarea><div style="margin-top:10px"><button class="btn soft" onclick="openPage('speaking')"><svg class=ic><use href=#i-mic/></svg> جرّب تنطقها في تدريب النطق</button></div></div><button class="btn soft" onclick="lessonPdf(${id})" style="margin-left:8px"><svg class=ic><use href=#i-download/></svg> تحميل الدرس PDF</button><button class="btn" onclick="completeLesson(${id})">${state.done.includes(id)?"الدرس مكتمل ✓":"أنهيت الدرس — احفظ تقدمي"}</button></div>`;
  document.getElementById("lessonDetail").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function lessonPdf(id){
@@ -393,7 +393,7 @@ footer{margin-top:22px;border-top:1px solid #e5e7eb;padding-top:8px;font-size:11
  setTimeout(()=>{try{w.focus();w.print()}catch(e){}},700);
 }
 function completeLesson(id){
- if(!state.done.includes(id)){state.done.push(id);state.points+=20;save();toast("أحسنت! أضفنا 20 نقطة ⭐")}
+ if(!state.done.includes(id)){state.done.push(id);state.points+=20;save();toast("أحسنت! أضفنا 20 نقطة")}
  else toast("هذا الدرس مكتمل بالفعل");
  showLesson(id);
 }
@@ -417,7 +417,7 @@ function renderChat(){
  if(!chatMsgs.length){
    log.appendChild(chatBubble("ai","Hi! I'm Adam. What's your name?"));
    log.appendChild(chatBubble("fix","اكتب بالإنجليزي أو اضغط المايك. تصحيحك هيظهر في كل رسالة، ولو مش فاهم حاجة اكتبها بالعربي."));
-   if(speechWorks===null)log.appendChild(chatBubble("fix","لو مسمعتش صوت آدم: دوس على 🔊 فوق مرة واحدة، وشيل زرار الصامت من جنب التليفون."));
+   if(speechWorks===null)log.appendChild(chatBubble("fix","لو مسمعتش صوت آدم: دوس على زرار الصوت فوق مرة واحدة، وشيل زرار الصامت من جنب التليفون."));
  }
  chatMsgs.forEach(m=>{log.appendChild(chatBubble(m.role==="user"?"me":"ai",m.content))});
  const left=document.getElementById("chatLeft");
@@ -431,7 +431,7 @@ function chatToggleCall(){
  primeSpeech();
  chatCallMode=!chatCallMode;
  const b=document.getElementById("chatCallBtn");
- if(b){b.textContent=chatCallMode?"⏹":"🎧";b.classList.toggle("on",chatCallMode);b.title=chatCallMode?"اقفل المكالمة":"وضع المكالمة"}
+ if(b){b.textContent=chatCallMode?"⏹":"<svg class=ic><use href=#i-headphones/></svg>";b.classList.toggle("on",chatCallMode);b.title=chatCallMode?"اقفل المكالمة":"وضع المكالمة"}
  if(chatCallMode){toast("وضع المكالمة شغال. اتكلم وهو هيسمعك ويرد بصوته.");startChatListen()}
  else{try{chatRec&&chatRec.stop()}catch(e){};chatRec=null;try{stopSpeech()}catch(e){}}
 }
@@ -441,7 +441,7 @@ function hfStopAll(){
   hfMode=false; if(hfTimer){clearTimeout(hfTimer);hfTimer=null}
   if(chatRec){try{chatRec.onend=null;chatRec.stop()}catch(e){};chatRec=null}
   try{stopNeural()}catch(e){}; try{stopSpeech()}catch(e){}
-  const b=document.getElementById("chatMicBtn"); if(b){b.textContent="🎙️";b.classList.remove("rec")}
+  const b=document.getElementById("chatMicBtn"); if(b){b.innerHTML="<svg class=ic><use href=#i-mic/></svg>";b.classList.remove("rec")}
   hfState("متوقف");
 }
 function startChatListen(){
@@ -466,14 +466,14 @@ function startChatListen(){
      hfDenied=true; hfMode=false;
      toast("المايك مرفوض. اسمح للموقع بالمايك من إعدادات المتصفح، أو اكتب رسالتك هنا.");
      hfState("المايك مرفوض — اكتب بدل ما تتكلم");
-     const b=document.getElementById("chatMicBtn"); if(b){b.textContent="🎙️";b.classList.remove("rec")}
+     const b=document.getElementById("chatMicBtn"); if(b){b.innerHTML="<svg class=ic><use href=#i-mic/></svg>";b.classList.remove("rec")}
    } else if(err==="no-speech"){
      if(hfMode) hfState("مش سامع حاجة... اتكلم تاني");
    }
  };
  chatRec.onend=()=>{
    chatRec=null;
-   const b=document.getElementById("chatMicBtn"); if(b){b.textContent="🎙️";b.classList.remove("rec")}
+   const b=document.getElementById("chatMicBtn"); if(b){b.innerHTML="<svg class=ic><use href=#i-mic/></svg>";b.classList.remove("rec")}
    const inp=document.getElementById("chatInput");
    const txt=inp?String(inp.value||"").trim():"";
    if(hfMode && txt){ chatSend(); return }
@@ -526,7 +526,7 @@ function chatFixHtml(f){
 }
 function chatFixText(fix){
  const f=String(fix||"").trim();
- if(/^(سليم|سليمة|صح|صحيحة|تمام|مفيش غلط)/.test(f))return "تصحيح: الجملة سليمة ✅";
+ if(/^(سليم|سليمة|صح|صحيحة|تمام|مفيش غلط)/.test(f))return "تصحيح: الجملة سليمة ✓";
  return chatFixHtml(f);
 }
 function toggleChatOpts(){const b=document.getElementById("chatOpts");if(b)b.classList.toggle("on")}
@@ -634,7 +634,7 @@ function dictCheck(){
  const pct=Math.round(right/b.length*100);
  dictDone++; if(pct>=80)dictRight++;
  const r=document.getElementById("dictResult");
- r.innerHTML=html+'<div class="dsum">'+pct+'% صح ('+right+' من '+b.length+' كلمة). '+(pct>=80?"ممتاز 👏":"اسمعها تاني وجرب.")+'</div><div class="dright"><span>الجملة الصح:</span><div class="dsent" dir="ltr">'+esc(dictCur)+'</div></div>';
+ r.innerHTML=html+'<div class="dsum">'+pct+'% صح ('+right+' من '+b.length+' كلمة). '+(pct>=80?"ممتاز <svg class=ic><use href=#i-clap/></svg>":"اسمعها تاني وجرب.")+'</div><div class="dright"><span>الجملة الصح:</span><div class="dsent" dir="ltr">'+esc(dictCur)+'</div></div>';
  const st=document.getElementById("dictStats"); if(st)st.textContent=dictRight+" / "+dictDone;
  try{state.dictDone=(state.dictDone||0)+1; if(pct>=80)state.dictRight=(state.dictRight||0)+1; save()}catch(e){}
 }
@@ -773,7 +773,7 @@ function renderStats(){
  if(lp)lp.innerHTML=lvStats.map((s,i)=>`<div class="progressline" style="${i?"margin-top:14px":""}"><span>${s.k} (${s.d}/${s.n})</span><b>${s.p}%</b></div><div class="bar"><i style="width:${s.p}%"></i></div>`).join("");
  const hl=document.getElementById("homeLevel");if(hl)hl.textContent=done+" من "+total+" درس مكتمل";
  const pb=document.getElementById("placeBanner");
- if(pb)pb.innerHTML=state.placed?"":'<div class="banner"><span style="font-size:19px">🎯</span><div><b>ابدأ من مستواك</b><br>امتحان ١٨ سؤال بيقولك تبدأ من A1 ولا C1.</div><button class="btn soft" style="margin-right:auto" onclick="openPage(\'placement\')">حدد مستواك</button></div>';
+ if(pb)pb.innerHTML=state.placed?"":'<div class="banner"><span style="font-size:19px"><svg class=ic><use href=#i-target/></svg></span><div><b>ابدأ من مستواك</b><br>امتحان ١٨ سؤال بيقولك تبدأ من A1 ولا C1.</div><button class="btn soft" style="margin-right:auto" onclick="openPage(\'placement\')">حدد مستواك</button></div>';
 }
 function setAuraVoice(id){
   state.voice=id; save();
@@ -795,7 +795,7 @@ function renderSettings(){
   box.innerHTML='<div class="panel"><div class="head" style="margin-top:0"><h2>صوت المدرّس</h2><span class="mini">اسمع قبل ما تختار</span></div>'+
    AURA_VOICES.map(function(v){
      return '<div style="display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)">'+
-      '<button class="iconbtn" onclick="previewVoice(&quot;'+v.id+'&quot;)" style="flex:none" title="اسمع الصوت">🔊</button>'+
+      '<button class="iconbtn" onclick="previewVoice(&quot;'+v.id+'&quot;)" style="flex:none" title="اسمع الصوت"><svg class=ic><use href=#i-speaker/></svg></button>'+
       '<div style="flex:1"><b style="display:block;font-size:14px">'+v.name+'</b><span class="muted mini">'+v.desc+'</span></div>'+
       (cur===v.id?'<span class="badge" style="flex:none">مختار ✓</span>':'<button class="btn soft" style="flex:none" onclick="setAuraVoice(&quot;'+v.id+'&quot;)">اختار</button>')+
      '</div>';
@@ -821,10 +821,10 @@ function renderWeek(){
  }).join("");
  var best=0; for(var k2 in log){ if(log[k2]>best) best=log[k2]; }
  box.innerHTML='<div class="panel"><div class="head" style="margin-top:0"><h2>آخر ٧ أيام</h2><span class="mini">'+total+' نقطة</span></div><div style="display:flex;gap:6px;align-items:flex-end;margin-top:10px">'+bars+'</div><p class="muted mini" style="margin-top:12px">أحسن يوم ليك: '+best+' نقطة. الاستمرار أهم من الكمية.</p></div>'
- +'<div class="stats" style="margin-top:12px"><div class="stat"><div class="stat-icon">🔥</div><div><b>'+(state.streak||0)+'</b><small>أيام متتابعة</small></div></div>'
- +'<div class="stat"><div class="stat-icon">📚</div><div><b>'+(state.done||[]).length+'</b><small>دروس مكتملة</small></div></div>'
- +'<div class="stat"><div class="stat-icon">🧠</div><div><b>'+(state.myWords||[]).length+'</b><small>كلمات في قاموسك</small></div></div>'
- +'<div class="stat"><div class="stat-icon">⭐</div><div><b>'+(state.points||0)+'</b><small>إجمالي النقاط</small></div></div></div>';
+ +'<div class="stats" style="margin-top:12px"><div class="stat"><div class="stat-icon"><svg class=ic><use href=#i-flame/></svg></div><div><b>'+(state.streak||0)+'</b><small>أيام متتابعة</small></div></div>'
+ +'<div class="stat"><div class="stat-icon"><svg class=ic><use href=#i-book/></svg></div><div><b>'+(state.done||[]).length+'</b><small>دروس مكتملة</small></div></div>'
+ +'<div class="stat"><div class="stat-icon"><svg class=ic><use href=#i-layers/></svg></div><div><b>'+(state.myWords||[]).length+'</b><small>كلمات في قاموسك</small></div></div>'
+ +'<div class="stat"><div class="stat-icon"><svg class=ic><use href=#i-star/></svg></div><div><b>'+(state.points||0)+'</b><small>إجمالي النقاط</small></div></div></div>';
 }
 
 function renderProgress(){
@@ -885,7 +885,7 @@ function renderReading(idx){
  const tabs=document.getElementById("readingTabs");
  tabs.innerHTML=readings.map((r,i)=>`<button class="${i===idx?"on":""}" onclick="renderReading(${i})">${r.level} • ${r.title}</button>`).join("");
  const r=readings[idx];
- document.getElementById("readingBox").innerHTML=`<div class="reading"><span class="badge">${r.level} • ${r.title}</span><h2>${r.title}</h2><div class="english-text">${r.text}</div><hr><p><b>المعنى بالعربية:</b> ${r.ar}</p><button class="btn soft" style="margin-top:8px" onclick="speakText(readings[${idx}].text)">🔊 اسمع النص</button></div><div class="panel" style="margin-top:14px"><h3>اختبر فهمك</h3>${r.qs.map((q,i)=>`<div style="margin:12px 0"><b dir="ltr" style="display:block;text-align:left">${q[0]}</b>${q[1].map((o,j)=>`<button class="option" onclick="readingAnswer(this,${i},${j===q[2]})">${o}</button>`).join("")}<div id="rfeed${i}"></div></div>`).join("")}</div>`;
+ document.getElementById("readingBox").innerHTML=`<div class="reading"><span class="badge">${r.level} • ${r.title}</span><h2>${r.title}</h2><div class="english-text">${r.text}</div><hr><p><b>المعنى بالعربية:</b> ${r.ar}</p><button class="btn soft" style="margin-top:8px" onclick="speakText(readings[${idx}].text)"><svg class=ic><use href=#i-speaker/></svg> اسمع النص</button></div><div class="panel" style="margin-top:14px"><h3>اختبر فهمك</h3>${r.qs.map((q,i)=>`<div style="margin:12px 0"><b dir="ltr" style="display:block;text-align:left">${q[0]}</b>${q[1].map((o,j)=>`<button class="option" onclick="readingAnswer(this,${i},${j===q[2]})">${o}</button>`).join("")}<div id="rfeed${i}"></div></div>`).join("")}</div>`;
 }
 function readingAnswer(btn,i,ok){
  const box=btn.closest("div");
@@ -922,7 +922,7 @@ function reviewWriting(){
 /* ============ التحدث ============ */
 function renderSpeaking(){
  let qs=["What is your name?","Where are you from?","What do you do?","What do you like doing?"];
- document.getElementById("speakingPrompts").innerHTML=qs.map((q,i)=>`<div class="phrase"><b>${i+1}. ${q}</b><button class="btn soft" style="margin-right:8px;padding:5px 9px" onclick="speakText(this.dataset.s)" data-s="${q}">🔊 اسمع السؤال</button><p class="muted" style="font-size:12px">أجب بجملة كاملة باللغة الإنجليزية.</p></div>`).join("");
+ document.getElementById("speakingPrompts").innerHTML=qs.map((q,i)=>`<div class="phrase"><b>${i+1}. ${q}</b><button class="btn soft" style="margin-right:8px;padding:5px 9px" onclick="speakText(this.dataset.s)" data-s="${q}"><svg class=ic><use href=#i-speaker/></svg> اسمع السؤال</button><p class="muted" style="font-size:12px">أجب بجملة كاملة باللغة الإنجليزية.</p></div>`).join("");
 }
 
 /* ============ تدريب النطق (SpeechRecognition) ============ */
@@ -939,9 +939,9 @@ function renderPron(){
  }else if(micBlockedByHttp()){
   st.innerHTML='<div class="feedback warning">تدريب النطق محتاج الموقع يفتح على <b>HTTPS</b> (أو localhost). على اللينك المنشور هتلاقيه شغال، لكن لو فتحت الملف من جهازك على http الكروم هيمنع المايك. تقدر تسمع الجمل وتنطقها بصوت عالي في الحالة دي.</div>';
  }else{
-  st.innerHTML='<div class="feedback success">المتصفح بيدعم التعرّف على الكلام ✓ اضغط «🎤 سجّل» واسمح بالمايك أول مرة.</div>';
+  st.innerHTML='<div class="feedback success">المتصفح بيدعم التعرّف على الكلام ✓ اضغط «<svg class=ic><use href=#i-mic/></svg> سجّل» واسمح بالمايك أول مرة.</div>';
  }
- document.getElementById("pronList").innerHTML=pronSentences.map((p,i)=>`<div class="pron"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span class="lvl ${p.level}">${p.level}</span><span class="mini">${p.ar}</span></div><div class="target">${p.text}</div><div class="row"><button class="btn soft" onclick="speakText(this.dataset.s)" data-s="${p.text}">🔊 اسمع</button><button class="btn" id="mic${i}" onclick="startRec(${i})" ${SR?"":"disabled"}>🎤 سجّل</button><span class="score" id="score${i}"></span></div><div class="heard" id="heard${i}">—</div><div id="pfeed${i}"></div></div>`).join("");
+ document.getElementById("pronList").innerHTML=pronSentences.map((p,i)=>`<div class="pron"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span class="lvl ${p.level}">${p.level}</span><span class="mini">${p.ar}</span></div><div class="target">${p.text}</div><div class="row"><button class="btn soft" onclick="speakText(this.dataset.s)" data-s="${p.text}"><svg class=ic><use href=#i-speaker/></svg> اسمع</button><button class="btn" id="mic${i}" onclick="startRec(${i})" ${SR?"":"disabled"}><svg class=ic><use href=#i-mic/></svg> سجّل</button><span class="score" id="score${i}"></span></div><div class="heard" id="heard${i}">—</div><div id="pfeed${i}"></div></div>`).join("");
 }
 function normWords(s){return (s||"").toLowerCase().replace(/[^a-z0-9' ]/g," ").replace(/\s+/g," ").trim().split(" ").filter(Boolean)}
 function levRatio(a,b){
@@ -969,7 +969,7 @@ function startRec(i){
  const rec=new SR();
  rec.lang="en-US";rec.interimResults=true;rec.maxAlternatives=1;rec.continuous=false;
  activeRec=rec;activeIndex=i;
- btn.classList.add("mic-on");btn.textContent="🎙️ بسمعك...";
+ btn.classList.add("mic-on");btn.innerHTML="<svg class=ic><use href=#i-mic/></svg> بسمعك...";
  heardEl.textContent="اتكلم دلوقتي...";
  feed.innerHTML="";
  rec.onresult=(e)=>{
@@ -984,10 +984,10 @@ function startRec(i){
    scoreEl.textContent=res.score+"%";
    scoreEl.style.color=res.score>=85?"#159b70":res.score>=60?"#ed9b35":"#d85c6b";
    heardEl.innerHTML=res.marks.map(m=>`<span class="${m.hit?"word-ok":"word-miss"}">${m.w}</span>`).join(" ");
-   const msg=res.score>=85?"نطقك قريب جدًا من الجملة 👏":res.score>=60?"كويس! الكلمات المعلّمة بالأحمر محتاجة تدريب أكتر.":"حاول تاني، اسمع الجملة الأول وبعدين قولها ببطء.";
+   const msg=res.score>=85?"نطقك قريب جدًا من الجملة <svg class=ic><use href=#i-clap/></svg>":res.score>=60?"كويس! الكلمات المعلّمة بالأحمر محتاجة تدريب أكتر.":"حاول تاني، اسمع الجملة الأول وبعدين قولها ببطء.";
    feed.innerHTML=`<div class="feedback ${res.score>=60?"success":"warning"}">${msg} <b>(${res.score}%)</b></div>`;
    const best=state.pron[i]||0;
-   if(res.score>best){state.pron[i]=res.score;state.points+=5;save();toast("أفضل نتيجة جديدة +5 نقاط ⭐")}
+   if(res.score>best){state.pron[i]=res.score;state.points+=5;save();toast("أفضل نتيجة جديدة +5 نقاط")}
   }
  };
  rec.onerror=(e)=>{
@@ -995,7 +995,7 @@ function startRec(i){
   feed.innerHTML=`<div class="feedback warning">${map[e.error]||("حصل خطأ: "+e.error)}</div>`;
  };
  rec.onend=()=>{
-  btn.classList.remove("mic-on");btn.textContent="🎤 سجّل";
+  btn.classList.remove("mic-on");btn.innerHTML="<svg class=ic><use href=#i-mic/></svg> سجّل";
   if(activeIndex===i){activeRec=null;activeIndex=-1}
  };
  try{rec.start()}catch(e){feed.innerHTML='<div class="feedback warning">مش قادر أبدأ التسجيل. جرّب تحدّث الصفحة أو تعيد فتحها.</div>'}
@@ -1071,7 +1071,7 @@ function resetDaily(){state.daily=[];save();renderPlan()}
 let deferredPrompt=null;
 function showInstall(){const b=document.getElementById("installBtn");if(b)b.style.display="inline-block"}
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;showInstall()});
-window.addEventListener("appinstalled",()=>{deferredPrompt=null;const b=document.getElementById("installBtn");if(b)b.style.display="none";toast("تم تثبيت التطبيق 🎉")});
+window.addEventListener("appinstalled",()=>{deferredPrompt=null;const b=document.getElementById("installBtn");if(b)b.style.display="none";toast("تم تثبيت التطبيق")});
 async function doInstall(){
  if(!deferredPrompt){toast("من قائمة كروم ⋮ اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»");openPage("about");return}
  try{deferredPrompt.prompt();await deferredPrompt.userChoice}catch(e){}
@@ -1141,10 +1141,10 @@ function renderMyDict() {
   if (!box) return;
   const list = myWordList();
   let html = list.length
-    ? '<div class="panel"><div class="goalrow" style="margin-bottom:8px"><b>' + list.length + ' كلمة في قاموسك</b><span class="mini">اضغط 🔊 تسمع النطق</span></div>' +
+    ? '<div class="panel"><div class="goalrow" style="margin-bottom:8px"><b>' + list.length + ' كلمة في قاموسك</b><span class="mini">اضغط <svg class=ic><use href=#i-speaker/></svg> تسمع النطق</span></div>' +
       list.slice().reverse().map(function (w) {
         return '<div class="goalrow" style="padding:10px 0;border-bottom:1px solid #ffffff14"><div><b dir="ltr" style="display:block;text-align:left">' + esc(w.en) + '</b><span class="mini">' + (w.ar ? esc(w.ar) : "لسه من غير معنى") + "</span></div>" +
-          '<div style="display:flex;gap:6px"><button class="btn soft" style="padding:5px 9px;font-size:11px" onclick="speakText(this.dataset.s)" data-s="' + esc(w.en) + '">🔊</button>' +
+          '<div style="display:flex;gap:6px"><button class="btn soft" style="padding:5px 9px;font-size:11px" onclick="speakText(this.dataset.s)" data-s="' + esc(w.en) + '"><svg class=ic><use href=#i-speaker/></svg></button>' +
           '<button class="btn gray" style="padding:5px 9px;font-size:11px" onclick="removeWord(this.dataset.w)" data-w="' + esc(w.en) + '">حذف</button></div></div>';
       }).join("") + "</div>"
     : '<div class="panel"><p class="muted">لسه مفيش كلمات. افتح أي درس واضغط على أي كلمة إنجليزية في العبارات، أو استخدم البطاقة في صفحة المفردات.</p><button class="btn" onclick="openPage(\'lessons\')">افتح مكتبة الدروس</button></div>';
@@ -1157,12 +1157,12 @@ function buildDailyPlan() {
   const lv = state.placed || "A1";
   const due = (typeof srsDueList === "function") ? srsDueList().length : 0;
   const out = [];
-  out.push({ m: 4, txt: "درس جديد من مستوى " + lv, act: "openPage('lessons');setLessonLevel('" + lv + "')", ico: "📘" });
+  out.push({ m: 4, txt: "درس جديد من مستوى " + lv, act: "openPage('lessons');setLessonLevel('" + lv + "')", ico: "<svg class=ic><use href=#i-bookopen/></svg>" });
   out.push(due
-    ? { m: 4, txt: "مراجعة " + Math.min(due, 10) + " كلمة مستحقة عليك", act: "openPage('review')", ico: "🔁" }
-    : { m: 4, txt: "احفظ ٥ كلمات جديدة من البطاقات", act: "openPage('vocab')", ico: "🧠" });
-  out.push({ m: 4, txt: "استماع: حلقة بودكاست أو فيديو واحد", act: "openPage('podcasts')", ico: "🎧" });
-  out.push({ m: 3, txt: "اختبار سريع ١٠ أسئلة", act: "openPage('tests')", ico: "🏆" });
+    ? { m: 4, txt: "مراجعة " + Math.min(due, 10) + " كلمة مستحقة عليك", act: "openPage('review')", ico: "<svg class=ic><use href=#i-loop/></svg>" }
+    : { m: 4, txt: "احفظ ٥ كلمات جديدة من البطاقات", act: "openPage('vocab')", ico: "<svg class=ic><use href=#i-layers/></svg>" });
+  out.push({ m: 4, txt: "استماع: حلقة بودكاست أو فيديو واحد", act: "openPage('podcasts')", ico: "<svg class=ic><use href=#i-headphones/></svg>" });
+  out.push({ m: 3, txt: "اختبار سريع ١٠ أسئلة", act: "openPage('tests')", ico: "<svg class=ic><use href=#i-trophy/></svg>" });
   return out;
 }
 function renderDailyPlan() {
@@ -1193,13 +1193,13 @@ function renderNews(){
   box.innerHTML=`<button class="btn soft" onclick="newsCur=-1;renderNews()" style="margin-bottom:12px">→ كل المقالات</button>
    <div class="panel"><span class="badge">${a.level} • ${a.topic}</span><h2 style="margin:8px 0">${a.title}</h2>
    <p class="muted" style="font-size:12px">اضغط أي كلمة صعبة في القاموس تحت، واسمع المقال الأول قبل ما تقرأ.</p>
-   <button class="btn soft" onclick="speakText(${JSON.stringify(a.text)})" style="margin:10px 0">🔊 اسمع المقال</button>
+   <button class="btn soft" onclick="speakText(${JSON.stringify(a.text)})" style="margin:10px 0"><svg class=ic><use href=#i-speaker/></svg> اسمع المقال</button>
    <p dir="ltr" style="line-height:2.1;font-size:15px;text-align:left">${a.text}</p>
    <h3 style="margin-top:18px">كلمات مهمة</h3><div>${gl}</div>
    <h3 style="margin-top:18px">أسئلة الفهم</h3>${qs}</div>`;
   return;
  }
- box.innerHTML=news.map((a,i)=>`<button class="hubrow" onclick="newsCur=${i};renderNews()" style="margin-bottom:10px"><span class="hubico">${"🗞️"}</span><span class="hubtxt"><b>${a.title}</b><small>${a.level} • ${a.topic} • ${a.text.split(" ").length} كلمة</small></span><span class="hubarrow">‹</span></button>`).join("");
+ box.innerHTML=news.map((a,i)=>`<button class="hubrow" onclick="newsCur=${i};renderNews()" style="margin-bottom:10px"><span class="hubico">${"<svg class=ic><use href=#i-news/></svg>"}</span><span class="hubtxt"><b>${a.title}</b><small>${a.level} • ${a.topic} • ${a.text.split(" ").length} كلمة</small></span><span class="hubarrow">‹</span></button>`).join("");
 }
 function newsAns(btn,ok){btn.style.background=ok?"rgba(34,197,94,.18)":"rgba(239,68,68,.16)";btn.style.borderColor=ok?"#22c55e":"#ef4444";toast(ok?"صح ✓":"مش الإجابة الصح — جرّب تاني")}
 
@@ -1209,13 +1209,13 @@ function renderWork(){const box=document.getElementById("workBox");if(!box)retur
  if(workTabCur==="emails"){
   box.innerHTML=workKit.emails.map(e=>`<div class="panel" style="margin-bottom:12px"><div class="head" style="margin-top:0"><h2 style="font-size:15px">${e.name}</h2><span class="mini" dir="ltr">${e.subject}</span></div>
    <pre dir="ltr" style="white-space:pre-wrap;font-family:inherit;font-size:13.5px;line-height:1.9;text-align:left;margin:6px 0 12px;color:var(--txt)">${e.body}</pre>
-   <button class="btn soft" onclick="speakText(${JSON.stringify(e.body)})">🔊 اسمعه</button>
-   <button class="btn soft" style="margin-left:8px" onclick="copyText(${JSON.stringify(e.body)})">📋 انسخه</button></div>`).join("");
+   <button class="btn soft" onclick="speakText(${JSON.stringify(e.body)})"><svg class=ic><use href=#i-speaker/></svg> اسمعه</button>
+   <button class="btn soft" style="margin-left:8px" onclick="copyText(${JSON.stringify(e.body)})"><svg class=ic><use href=#i-list/></svg> انسخه</button></div>`).join("");
  }else if(workTabCur==="phrases"){
   box.innerHTML=workKit.phrases.map(g=>`<div class="panel" style="margin-bottom:12px"><div class="head" style="margin-top:0"><h2 style="font-size:15px">${g.group}</h2><span class="mini">${g.items.length} عبارة</span></div>
-   ${g.items.map(p=>`<div style="display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)"><button class="iconbtn" onclick="speakText(${JSON.stringify(p[0])})" style="flex:none">🔊</button><div><b dir="ltr" style="display:block;text-align:left;font-size:13.5px">${p[0]}</b><span class="muted" style="font-size:12.5px">${p[1]}</span></div></div>`).join("")}</div>`).join("");
+   ${g.items.map(p=>`<div style="display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)"><button class="iconbtn" onclick="speakText(${JSON.stringify(p[0])})" style="flex:none"><svg class=ic><use href=#i-speaker/></svg></button><div><b dir="ltr" style="display:block;text-align:left;font-size:13.5px">${p[0]}</b><span class="muted" style="font-size:12.5px">${p[1]}</span></div></div>`).join("")}</div>`).join("");
  }else{
-  box.innerHTML=workKit.interview.map(q=>`<div class="panel" style="margin-bottom:12px"><h3 style="margin:0 0 8px;font-size:14px">${q[0]}</h3><p dir="ltr" style="text-align:left;line-height:2;font-size:13.5px;margin:0 0 10px">${q[1]}</p><button class="btn soft" onclick="speakText(${JSON.stringify(q[1])})">🔊 اسمع الإجابة النموذجية</button></div>`).join("");
+  box.innerHTML=workKit.interview.map(q=>`<div class="panel" style="margin-bottom:12px"><h3 style="margin:0 0 8px;font-size:14px">${q[0]}</h3><p dir="ltr" style="text-align:left;line-height:2;font-size:13.5px;margin:0 0 10px">${q[1]}</p><button class="btn soft" onclick="speakText(${JSON.stringify(q[1])})"><svg class=ic><use href=#i-speaker/></svg> اسمع الإجابة النموذجية</button></div>`).join("");
  }
 }
 function workTab(t){workTabCur=t;renderWork()}
@@ -1226,7 +1226,7 @@ function renderGlossary(){const box=document.getElementById("glossaryBox");if(!b
  document.querySelectorAll("#glossTabs button").forEach(b=>b.classList.toggle("on",b.dataset.g===glossCur));
  const list=glossaries[glossCur]||[];
  box.innerHTML=`<input class="field" id="glossSearch" placeholder="دوّر على مصطلح بالإنجليزي أو بالعربي..." oninput="glossFilter(this.value)" style="margin-bottom:12px">
- <div id="glossList">${list.map((t,i)=>`<div class="panel gitem" data-s="${(t[0]+" "+t[1]+" "+t[2]).toLowerCase()}" style="margin-bottom:10px;padding:14px 16px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><b dir="ltr" style="font-size:14.5px">${t[0]}</b><button class="iconbtn" onclick="speakText(${JSON.stringify(t[0])})" style="flex:none">🔊</button></div><div style="color:var(--acc);font-size:13px;margin:3px 0 6px">${t[1]}</div><p class="muted" style="font-size:12.5px;line-height:1.9;margin:0 0 6px">${t[2]}</p><p dir="ltr" style="text-align:left;font-size:12.5px;color:var(--txt2);margin:0"><i>${t[3]}</i></p></div>`).join("")}</div>
+ <div id="glossList">${list.map((t,i)=>`<div class="panel gitem" data-s="${(t[0]+" "+t[1]+" "+t[2]).toLowerCase()}" style="margin-bottom:10px;padding:14px 16px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><b dir="ltr" style="font-size:14.5px">${t[0]}</b><button class="iconbtn" onclick="speakText(${JSON.stringify(t[0])})" style="flex:none"><svg class=ic><use href=#i-speaker/></svg></button></div><div style="color:var(--acc);font-size:13px;margin:3px 0 6px">${t[1]}</div><p class="muted" style="font-size:12.5px;line-height:1.9;margin:0 0 6px">${t[2]}</p><p dir="ltr" style="text-align:left;font-size:12.5px;color:var(--txt2);margin:0"><i>${t[3]}</i></p></div>`).join("")}</div>
  <p class="muted mini" style="text-align:center;margin-top:14px">${list.length} مصطلح في ${glossaryMeta[glossCur].name}</p>`;
 }
 function glossTab(k){glossCur=k;renderGlossary()}
@@ -1237,7 +1237,7 @@ function renderPhrasebook(){const box=document.getElementById("phraseBox");if(!b
  const c=phrasebook[pbCur];
  box.innerHTML=phrasebook.map((p,i)=>`<button class="chip ${i===pbCur?"on":""}" onclick="pbCat(${i})">${p.icon} ${p.cat}</button>`).join("")+
  `<div class="panel" style="margin-top:14px"><div class="head" style="margin-top:0"><h2>${c.icon} ${c.cat}</h2><span class="mini">${c.items.length} عبارة</span></div>
- ${c.items.map(p=>`<div style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)"><button class="iconbtn" onclick="speakText(${JSON.stringify(p[0])})" style="flex:none">🔊</button><div><b dir="ltr" style="display:block;text-align:left;font-size:14px">${p[0]}</b><span class="muted" style="font-size:12.5px">${p[1]}</span></div></div>`).join("")}</div>
+ ${c.items.map(p=>`<div style="display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)"><button class="iconbtn" onclick="speakText(${JSON.stringify(p[0])})" style="flex:none"><svg class=ic><use href=#i-speaker/></svg></button><div><b dir="ltr" style="display:block;text-align:left;font-size:14px">${p[0]}</b><span class="muted" style="font-size:12.5px">${p[1]}</span></div></div>`).join("")}</div>
  <p class="muted mini" style="text-align:center;margin-top:14px">نزّلها معاك أوفلاين: افتح الصفحة مرة واحدة على النت وهتشتغل بعدها من غير إنترنت.</p>`;
 }
 function pbCat(i){pbCur=i;renderPhrasebook()}
@@ -1253,7 +1253,7 @@ function gListen(){
  const w=gPickWord(); const o=gOpts(w[1]||"", "ar");
  const area=document.getElementById("gameArea");
  area.innerHTML='<div class="ghint">اسمع الكلمة واختار معناها الصح.</div>'+
-  '<div style="text-align:center;margin:10px 0"><button class="btn" onclick="speakText('+JSON.stringify(String(w[0]))+')">🔊 اسمع</button></div>'+
+  '<div style="text-align:center;margin:10px 0"><button class="btn" onclick="speakText('+JSON.stringify(String(w[0]))+')"><svg class=ic><use href=#i-speaker/></svg> اسمع</button></div>'+
   '<div class="grow" style="flex-direction:column">'+o.all.map(function(t,i){return '<button class="btn soft" style="width:100%;margin:4px 0" onclick="gListenAns(this,'+(i===o.ans)+','+JSON.stringify(String(w[0]))+')">'+esc(t)+'</button>'}).join("")+'</div>'+
   '<div class="gmsg" id="gMsg">دوس «اسمع» الأول.</div>'+
   '<div style="text-align:center;margin-top:12px"><button class="btn soft" onclick="gListen()">كلمة تانية</button></div>';
@@ -1297,7 +1297,7 @@ function gSpell(){
  const area=document.getElementById("gameArea");
  area.innerHTML='<div class="ghint">اكتب الكلمة الإنجليزية اللي معناها: <b>'+esc(w[1]||"")+'</b></div>'+
   '<input class="field" id="spellIn" dir="ltr" autocomplete="off" autocapitalize="off" placeholder="'+clean.length+' حروف" style="text-align:center;letter-spacing:2px;font-size:18px">'+
-  '<div style="display:flex;gap:8px;justify-content:center;margin-top:12px"><button class="btn" onclick="gSpellCheck('+JSON.stringify(clean)+')">تحقق</button><button class="btn soft" onclick="speakText('+JSON.stringify(clean)+')">🔊 اسمعها</button></div>'+
+  '<div style="display:flex;gap:8px;justify-content:center;margin-top:12px"><button class="btn" onclick="gSpellCheck('+JSON.stringify(clean)+')">تحقق</button><button class="btn soft" onclick="speakText('+JSON.stringify(clean)+')"><svg class=ic><use href=#i-speaker/></svg> اسمعها</button></div>'+
   '<div class="gmsg" id="gMsg">'+clean.length+' حروف</div>'+
   '<div style="text-align:center;margin-top:12px"><button class="btn soft" onclick="gSpell()">كلمة تانية</button></div>';
  const inp=document.getElementById("spellIn"); if(inp){ inp.focus(); inp.addEventListener("keydown",function(e){ if(e.key==="Enter") gSpellCheck(clean); }); }
@@ -1337,4 +1337,4 @@ function gMemTap(btn){
    setTimeout(function(){ [a,b].forEach(function(x){ x.classList.remove("on"); x.textContent="؟"; }); memState.open=[]; },700);
   }
  }
-}
+   }
