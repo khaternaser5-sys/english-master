@@ -186,7 +186,7 @@ function completeLesson(id){
 /* ============ المحادثة مع مدرّس ذكي ============ */
 const CHAT_API="https://english-master-ai.khaternaser5.workers.dev/chat";
 const CHAT_LIMIT=40;
-let chatMsgs=[], chatBusy=false, chatRec=null;
+let chatMsgs=[], chatBusy=false, chatRec=null, chatSceneSel="auto", chatWatchdog=null;
 function chatDay(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function chatCount(){try{const o=JSON.parse(localStorage.getItem("emaChat")||"{}");return o.day===chatDay()?(o.n||0):0}catch(e){return 0}}
 function chatBump(){try{localStorage.setItem("emaChat",JSON.stringify({day:chatDay(),n:chatCount()+1}))}catch(e){}}
@@ -237,6 +237,7 @@ function chatMic(){
  startChatListen();
 }
 function chatFixHtml(f){
+ f=String(f||"").replace(/\s*(القاعدة\s*[:：])/g,"\n$1").replace(/\s*(صحّح\s*[:：])/g,"\n$1").replace(/\s*(مثال\s*[:：])/g,"\n$1").trim();
  const rule=/^\s*القاعدة\s*[:：]/.test(f);
  if(rule){
    const lines=f.split(/\n+/).map(function(x){return x.trim()}).filter(Boolean);
@@ -277,8 +278,16 @@ function chatFixText(fix){
  if(/^(سليم|سليمة|صح|صحيحة|تمام|مفيش غلط)/.test(f))return "تصحيح: الجملة سليمة ✅";
  return chatFixHtml(f);
 }
+function chatScene(sc){
+ chatSceneSel=sc;
+ document.querySelectorAll("#chatScenes .chip").forEach(function(b){b.classList.toggle("on",b.dataset.scene===sc)});
+ chatMsgs=[];try{stopSpeech()}catch(e){}
+ renderChat();
+ const names={auto:"أي موقف",hotel:"فندق",interview:"مقابلة عمل",restaurant:"مطعم",meeting:"اجتماع شغل",intro:"تعريف بنفسك",shopping:"تسوق",doctor:"عند الدكتور",airport:"المطار"};
+ toast("الموقف: "+(names[sc]||sc)+". ابدأ الكلام.");
+}
 async function chatCall(history){
- const r=await fetch(CHAT_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:history.slice(-16)})});
+ const r=await fetch(CHAT_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:history.slice(-16),scene:chatSceneSel})});
  let data=null; try{data=await r.json()}catch(e){}
  if(!r.ok){
    const err=new Error((data&&data.error)||("http "+r.status));
@@ -318,6 +327,7 @@ async function chatSend(){
  log.appendChild(chatBubble("fix",chatFixText(parsed.fix),/^(سليم|سليمة|صح|صحيحة|تمام|مفيش غلط)/.test(String(parsed.fix||"").trim())?false:true));
  log.scrollTop=log.scrollHeight;
  try{speakText(parsed.reply,0.92)}catch(e){}
+ if(chatCallMode){clearTimeout(chatWatchdog);chatWatchdog=setTimeout(function(){if(chatCallMode&&!chatRec&&!(window.speechSynthesis&&speechSynthesis.speaking))startChatListen()},1500+String(parsed.reply).length*45)}
  chatBusy=false; if(sendBtn)sendBtn.disabled=false;
  const left=document.getElementById("chatLeft"); if(left)left.textContent=Math.max(0,CHAT_LIMIT-chatCount())+" رسالة متبقية النهارده";
 }
