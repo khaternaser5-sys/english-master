@@ -260,6 +260,8 @@ function typeLabel(t) {
 }
 function renderQuestion() {
   const q = SESS.qs[SESS.i];
+  const sbEl = document.getElementById("sessBody");
+  if (sbEl) sbEl.style.display = "flex";
   document.getElementById("sessBar").style.width = Math.round(SESS.i / SESS.qs.length * 100) + "%";
   document.getElementById("sessCount").textContent = (SESS.i + 1) + "/" + SESS.qs.length;
   document.getElementById("sessResult").innerHTML = "";
@@ -320,7 +322,9 @@ function finishSession() {
   const pct = Math.round(correct / total * 100);
   document.body.classList.remove("sess");
   document.getElementById("sessBar").style.width = "100%";
-  document.getElementById("sessBody").innerHTML = "";
+  const sb = document.getElementById("sessBody");
+  sb.innerHTML = "";
+  sb.style.display = "none";
   const ICON = perfect
     ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 01-10 0V4z"/><path d="M7 6H5a2 2 0 000 4h2M17 6h2a2 2 0 010 4h-2"/></svg>'
     : pct >= 60
