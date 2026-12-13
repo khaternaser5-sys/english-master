@@ -1,3 +1,4 @@
+
 /* ============ الحساب والمزامنة (Supabase) ============ */
 const SB_URL = "https://pgqxtkekinxegrzailvd.supabase.co";
 const SB_KEY = "sb_publishable_rol3cprZWRCAIrwP67lbbA_LLxKrHq5";
@@ -31,7 +32,11 @@ function renderAccount() {
       '<button class="btn gray" onclick="signOut()">تسجيل الخروج</button></div><div id="authMsg"></div></div>';
     return;
   }
-  box.innerHTML = '<div class="panel"><div class="tabs" style="margin-bottom:12px">' +
+  box.innerHTML = gateFormHtml(false);
+
+}
+function gateFormHtml(inGate) {
+  return '<div class="panel"><div class="tabs" style="margin-bottom:12px">' +
     '<button class="' + (authMode === "login" ? "on" : "") + '" onclick="setAuthMode(\'login\')">دخول</button>' +
     '<button class="' + (authMode === "signup" ? "on" : "") + '" onclick="setAuthMode(\'signup\')">حساب جديد</button></div>' +
     '<label class="mini">الإيميل</label><input class="field" id="authEmail" type="email" dir="ltr" placeholder="you@example.com" autocomplete="email">' +
@@ -40,9 +45,27 @@ function renderAccount() {
     '<button class="btn gray" style="position:absolute;left:6px;top:50%;transform:translateY(-50%);padding:6px 10px;font-size:11px" onclick="togglePass()" id="passBtn">إظهار</button></div>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn" onclick="' + (authMode === "login" ? "doLogin" : "doSignup") + '()">' + (authMode === "login" ? "دخول" : "إنشاء حساب") + "</button>" +
     '<button class="btn soft" onclick="showForgot()">نسيت كلمة السر؟</button></div><div id="authMsg"></div>' +
-    '<p class="muted" style="font-size:11px;margin-top:12px">التطبيق مجاني ومفيش إعلانات ولا تتبع ولا بيع بيانات. لو مش عايز حساب، كل حاجة شغالة وتتحفظ على جهازك.</p></div>';
+    '<p class="muted" style="font-size:11px;margin-top:12px">التطبيق مجاني ومفيش إعلانات ولا تتبع ولا بيع بيانات. تقدمك بيتحفظ على حسابك.</p>' +
+    (inGate ? '<button class="guestlink" onclick="guestMode()">كمّل من غير حساب (التقدم هيتحفظ على الجهاز بس)</button>' : '') +
+    "</div>";
 }
-function setAuthMode(m) { authMode = m; renderAccount(); }
+function renderGate() {
+  const b = document.getElementById("gateBox");
+  if (!b) return;
+  if (!sbClient()) {
+    b.innerHTML = '<div class="panel"><h2>محتاجين نت</h2><p class="muted" style="font-size:12px">تسجيل الدخول محتاج إنترنت. تقدر تكمل من غير حساب دلوقتي، وتقدمك هيتحفظ على الجهاز.</p><button class="btn" style="margin-top:12px" onclick="guestMode()">كمّل من غير حساب</button></div>';
+    return;
+  }
+  b.innerHTML = gateFormHtml(true);
+}
+function showGate() { document.body.classList.add("gated"); renderGate(); }
+function hideGate() {
+  document.body.classList.remove("gated");
+  const g = document.getElementById("authGate"); if (g) g.style.display = "none";
+  const b = document.getElementById("gateBox"); if (b) b.innerHTML = "";
+}
+function guestMode() { try { localStorage.setItem("emaGuest", "1"); } catch (e) {} hideGate(); toast("اتفضل، تقدر تعمل حساب في أي وقت من صفحة الحساب."); }
+function setAuthMode(m) { authMode = m; renderAccount(); renderGate(); }
 function togglePass() {
   const p = document.getElementById("authPass"), b = document.getElementById("passBtn");
   if (!p) return;
@@ -70,6 +93,7 @@ async function doLogin() {
 }
 async function afterAuth(session) {
   sbUser = session ? session.user : null;
+  if (sbUser) { try { localStorage.removeItem("emaGuest"); } catch (e) {} hideGate(); }
   renderAccount();
   if (sbUser) await cloudPull(false);
 }
@@ -117,6 +141,7 @@ async function setNewPass() {
 function signOut() {
   const c = sbClient(); if (c) c.auth.signOut();
   sbUser = null; renderAccount();
+  showGate();
   toast("تم تسجيل الخروج. تقدمك على الجهاز زي ما هو.");
 }
 function cloudPayload() {
@@ -160,11 +185,17 @@ async function cloudPull(manual) {
 }
 function initAuth() {
   const c = sbClient();
-  if (!c) return;
+  if (!c) { renderGate(); return; }
   c.auth.getSession().then(function (r) {
     sbUser = r.data && r.data.session ? r.data.session.user : null;
+    let guest = false;
+    try { guest = localStorage.getItem("emaGuest") === "1"; } catch (e) {}
+    if (sbUser || guest) hideGate(); else showGate();
     if (typeof renderAccount === "function") renderAccount();
+  }).catch(function () { renderGate(); });
+  c.auth.onAuthStateChange(function (_e, session) {
+    sbUser = session ? session.user : null;
+    if (sbUser) { try { localStorage.removeItem("emaGuest"); } catch (e) {} hideGate(); }
   });
-  c.auth.onAuthStateChange(function (_e, session) { sbUser = session ? session.user : null; });
 }
 window.addEventListener("load", function () { setTimeout(initAuth, 800); });
