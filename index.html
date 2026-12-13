@@ -322,7 +322,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .bub.ai{align-self:flex-end;background:linear-gradient(135deg,#5368f5,#8b5cf6);color:#fff;border-bottom-left-radius:5px}
 .bub.fix{align-self:flex-end;background:#ffffff10;border:1px dashed #25bfc266;color:#bfeee6;font-size:12px}
 .chatrow{display:flex;gap:8px;align-items:flex-end;padding:12px 14px 14px;border-top:1px solid var(--line)}
-.chatrow textarea{flex:1;resize:none;min-height:44px;max-height:120px}
+.chatrow textarea{flex:1;resize:none;min-height:46px;max-height:120px;padding:11px 12px;line-height:1.5}
 .chatwait{align-self:center;color:#b9aee0;font-size:12px}
 </style>
 </head>
@@ -436,7 +436,7 @@ html,body{max-width:100%;overflow-x:hidden}
   <div class="chatlog" id="chatLog"></div>
   <div class="chatrow">
    <button class="btn gray" id="chatMicBtn" onclick="chatMic()" title="اتكلم">🎙️</button>
-   <textarea class="field" id="chatInput" rows="1" placeholder="اكتب هنا أو اضغط المايك واتكلم..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();chatSend()}"></textarea>
+   <textarea class="field" id="chatInput" rows="1" placeholder="اكتب أو اتكلم..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();chatSend()}"></textarea>
    <button class="btn" id="chatSendBtn" onclick="chatSend()">إرسال</button>
   </div>
   <p class="mini" id="chatHint" style="margin:8px 0 0">بيانات المحادثة مش بتتخزن على السيرفر. الخدمة مجانية وبحد يومي، ولو وصلت الحد هتلاقي رسالة.</p>
