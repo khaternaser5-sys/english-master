@@ -47,7 +47,7 @@ function gateFormHtml(inGate) {
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn" onclick="' + (authMode === "login" ? "doLogin" : "doSignup") + '()">' + (authMode === "login" ? "دخول" : "إنشاء حساب") + "</button>" +
     '<button class="btn soft" onclick="showForgot()">نسيت كلمة السر؟</button></div><div id="authMsg"></div>' +
     '<p class="muted" style="font-size:11px;margin-top:12px">التطبيق مجاني ومفيش إعلانات ولا تتبع ولا بيع بيانات. تقدمك بيتحفظ على حسابك.</p>' +
-    (inGate ? '<button class="guestlink" onclick="guestMode()">كمّل من غير حساب (التقدم هيتحفظ على الجهاز بس)</button>' : '') +
+    (inGate ? '<button class="btn soft" style="width:100%;margin-top:10px" onclick="guestMode()">متابعة بدون حساب</button><div class="mini" style="text-align:center;margin-top:6px">تقدر تعمل حساب بعدين من صفحة الحساب، وتقدمك هيتحفظ على الجهاز.</div>' : '') +
     "</div>";
 }
 function renderGate() {
@@ -59,7 +59,15 @@ function renderGate() {
   }
   b.innerHTML = gateFormHtml(true);
 }
-function showGate() { document.body.classList.add("gated"); renderGate(); }
+function showGate() {
+  const g = document.getElementById("authGate");
+  const box = document.getElementById("gateBox");
+  if (!g || !box) return;              // no gate markup in this build: never hide the app
+  renderGate();
+  if (!String(box.innerHTML || "").trim()) return;
+  g.style.display = "flex";
+  document.body.classList.add("gated");
+}
 function hideGate() {
   document.body.classList.remove("gated");
   const g = document.getElementById("authGate"); if (g) g.style.display = "none";
@@ -206,7 +214,7 @@ function initAuth() {
     try { guest = localStorage.getItem("emaGuest") === "1"; } catch (e) {}
     if (sbUser || guest) hideGate(); else showGate();
     if (typeof renderAccount === "function") renderAccount();
-  }).catch(function () { renderGate(); });
+  }).catch(function () { renderGate(); setTimeout(function(){ try{ if(typeof window.__emaUngate==="function" && !String((document.getElementById("gateBox")||{}).innerHTML||"").trim()) window.__emaUngate(); }catch(e){} }, 100); });
   c.auth.onAuthStateChange(function (_e, session) {
     sbUser = session ? session.user : null;
     if (sbUser) { try { localStorage.removeItem("emaGuest"); } catch (e) {} hideGate(); }
