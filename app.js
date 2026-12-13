@@ -131,7 +131,7 @@ function showLesson(id){
  currentLesson=id;openPage("lessons");
  let l=lessons.find(x=>x.id===id); if(!l)return;
  const phrases=l.phrases.map((p,i)=>`<div class="phrase"><div class="en">${i+1}. ${wrapWords(p[0])}</div><div class="pron">${p[2]}</div><div>${p[1]}</div><div class="example">مثال: <span dir="ltr">${p[3]}</span> <button class="btn soft" style="padding:4px 8px;font-size:11px" onclick="speakText(this.dataset.s)" data-s="${p[0].replace(/"/g,"&quot;")}">🔊</button></div></div>`).join("");
- document.getElementById("lessonDetail").innerHTML=`<div class="panel"><div class="head" style="margin-top:0"><div><span class="badge">${l.level} • الدرس ${id}</span><h2>${l.title}</h2><p class="muted">${l.desc}</p></div></div><div class="exercise"><b>هدف الدرس:</b> ${l.goal}</div><h3>العبارات الأساسية</h3>${phrases}<div class="exercise"><h3>تطبيق سريع 🎯</h3><p>اقرأ العبارات بصوت مسموع، ثم اختر ثلاث عبارات واكتب بها جملًا من عندك.</p><textarea class="field" id="lessonNotes" placeholder="اكتب جملك هنا..."></textarea><div style="margin-top:10px"><button class="btn soft" onclick="openPage('speaking')">🎙️ جرّب تنطقها في تدريب النطق</button></div></div><button class="btn soft" onclick="lessonPdf(${id})" style="margin-left:8px">⬇ تحميل الدرس PDF</button><button class="btn" onclick="completeLesson(${id})">${state.done.includes(id)?"الدرس مكتمل ✓":"أنهيت الدرس — احفظ تقدمي"}</button></div>`;
+ document.getElementById("lessonDetail").innerHTML=`<div class="panel"><div class="lesson-art">${typeof artFor==="function"?artFor(l):""}</div><div class="head" style="margin-top:0"><div><span class="badge">${l.level} • الدرس ${id}</span><h2>${l.title}</h2><p class="muted">${l.desc}</p></div></div><div class="exercise"><b>هدف الدرس:</b> ${l.goal}</div><h3>العبارات الأساسية</h3>${phrases}<div class="exercise"><h3>تطبيق سريع 🎯</h3><p>اقرأ العبارات بصوت مسموع، ثم اختر ثلاث عبارات واكتب بها جملًا من عندك.</p><textarea class="field" id="lessonNotes" placeholder="اكتب جملك هنا..."></textarea><div style="margin-top:10px"><button class="btn soft" onclick="openPage('speaking')">🎙️ جرّب تنطقها في تدريب النطق</button></div></div><button class="btn soft" onclick="lessonPdf(${id})" style="margin-left:8px">⬇ تحميل الدرس PDF</button><button class="btn" onclick="completeLesson(${id})">${state.done.includes(id)?"الدرس مكتمل ✓":"أنهيت الدرس — احفظ تقدمي"}</button></div>`;
  document.getElementById("lessonDetail").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function lessonPdf(id){
@@ -153,10 +153,13 @@ td.n{color:#9aa3b8;width:22px}
 td.pr{color:#6b7280;font-size:11.5px}
 h2{font-size:15px;margin:18px 0 8px}
 ul{padding-right:18px;font-size:12.5px;margin:0}
+.art{margin:0 0 12px}
+.art svg{width:100%;height:auto;border-radius:10px}
 footer{margin-top:22px;border-top:1px solid #e5e7eb;padding-top:8px;font-size:11px;color:#9aa3b8;display:flex;justify-content:space-between}
 </style></head><body>
 <h1>${l.title}</h1>
 <div class="meta">المستوى ${l.level} • الدرس ${id} • English Master Academy</div>
+<div class="art">${typeof artFor==="function"?artFor(l):""}</div>
 <div class="goal"><b>هدف الدرس:</b> ${l.goal||l.desc||""}</div>
 <h2>العبارات الأساسية</h2>
 <table><thead><tr><th>#</th><th>English</th><th>المعنى بالعربي</th><th>النطق بالحروف العربية</th></tr></thead><tbody>${rows}</tbody></table>
