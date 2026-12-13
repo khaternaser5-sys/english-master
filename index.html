@@ -360,6 +360,30 @@ body.gated .authgate{display:flex;position:fixed;inset:0;z-index:80;background:r
 .chatrow{display:flex;gap:8px;align-items:flex-end;padding:12px 14px 14px;border-top:1px solid var(--line)}
 .chatrow textarea{flex:1;resize:none;min-height:46px;max-height:120px;padding:11px 12px;line-height:1.5}
 .chatwait{align-self:center;color:#b9aee0;font-size:12px}
+.chatshell{max-width:760px;margin:0 auto}
+.chead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px 12px;border-bottom:1px solid #ffffff10}
+.chead-l{display:flex;align-items:center;gap:9px}
+.chead-l b{font-size:15px;color:#fff}
+.cdot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 10px #4ade80}
+.chead-r{display:flex;gap:6px}
+.iconbtn{width:38px;height:38px;border-radius:12px;border:1px solid #ffffff1a;background:#ffffff0d;color:#fff;font-size:16px;cursor:pointer;display:grid;place-items:center}
+.iconbtn.on{background:#4ade80;color:#0d0722;border-color:transparent}
+.chatopts{display:none;gap:9px;align-items:center;flex-wrap:wrap;padding:10px 2px 0;font-size:12px;color:#a99dd0}
+.chatopts.on{display:flex}
+.chatopts label{display:flex;align-items:center;gap:6px;flex:1 1 120px;min-width:0}
+.chatopts select{flex:1;min-width:0;background:#ffffff0d;color:#e9e4ff;border:1px solid #ffffff1a;border-radius:10px;padding:7px 8px;font-size:12px}
+.chatlog{display:flex;flex-direction:column;gap:16px;padding:18px 2px 8px;min-height:300px;max-height:58vh;overflow-y:auto}
+.bub{max-width:100%;font-size:14.5px;line-height:1.85;white-space:pre-wrap;unicode-bidi:plaintext;text-align:start}
+.bub.ai{direction:ltr;align-self:stretch;background:transparent;color:#ece8ff;padding:0}
+.bub.me{direction:ltr;align-self:flex-end;background:#2a2050;color:#fff;padding:10px 15px;border-radius:18px;max-width:82%}
+.bub.fix{align-self:stretch;background:#160f2b;border:1px solid #ffffff14;border-radius:14px;padding:13px 15px;color:#cfc7ea;font-size:12.5px}
+.composer{display:flex;align-items:flex-end;gap:8px;background:#1b1233;border:1px solid #ffffff1f;border-radius:26px;padding:7px 8px 7px 14px;margin-top:6px;position:sticky;bottom:10px;z-index:3;box-shadow:0 10px 24px #0d0722cc}
+.composer textarea{flex:1;background:transparent;border:0;outline:none;color:#fff;font-size:14px;line-height:1.6;resize:none;min-height:38px;max-height:120px;padding:8px 0;font-family:inherit}
+.cbtn,.csend{width:38px;height:38px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;font-size:16px}
+.cbtn{background:#ffffff14;color:#fff}
+.csend{background:linear-gradient(135deg,#5368f5,#8b5cf6);color:#fff;font-size:19px;font-weight:700}
+.csend:disabled{opacity:.5}
+.chatwait{align-self:center;color:#8f86b8;font-size:12px}
 </style>
 </head>
 <body class="gated">
@@ -474,18 +498,17 @@ body.gated .authgate{display:flex;position:fixed;inset:0;z-index:80;background:r
 </section>
 
 <section class="page" id="chat">
- <h1 class="page-title">المحادثة مع مدرّس ذكي</h1><p class="sub">اتكلم أو اكتب بالإنجليزي، والمدرّس يرد عليك ويكمل معاك ويصحح غلطك في سطر واحد.</p>
- <div class="panel chatwrap">
-  <div class="scenes" id="chatScenes"><button class="chip on" data-scene="auto" onclick="chatScene('auto')">🎲 أي موقف</button><button class="chip" data-scene="hotel" onclick="chatScene('hotel')">🏨 فندق</button><button class="chip" data-scene="interview" onclick="chatScene('interview')">💼 مقابلة عمل</button><button class="chip" data-scene="restaurant" onclick="chatScene('restaurant')">🍽️ مطعم</button><button class="chip" data-scene="meeting" onclick="chatScene('meeting')">👥 اجتماع شغل</button><button class="chip" data-scene="intro" onclick="chatScene('intro')">👋 تعريف بنفسك</button><button class="chip" data-scene="shopping" onclick="chatScene('shopping')">🛍️ تسوق</button><button class="chip" data-scene="doctor" onclick="chatScene('doctor')">🩺 عند الدكتور</button><button class="chip" data-scene="airport" onclick="chatScene('airport')">✈️ المطار</button></div>
-  <div class="voicerow"><label>🔊 الصوت <select id="voiceSel" onchange="setVoice(this.value)"></select></label><label>السرعة <select id="rateSel" onchange="setRate(this.value)"><option value="0.75">بطيء</option><option value="0.92">عادي</option><option value="1.05">سريع</option></select></label><button class="chip" onclick="testVoice()">جرّب</button></div>
-  <div class="chathead"><b>Adam</b><button class="btn soft" id="chatCallBtn" onclick="chatToggleCall()" style="padding:6px 12px;font-size:12px">🎧 وضع المكالمة</button><span class="mini" id="chatLeft"></span></div>
+ <div class="chatshell">
+  <div class="chead"><div class="chead-l"><span class="cdot"></span><b>Adam</b><span class="mini">مدرّسك الذكي</span></div><div class="chead-r"><button class="iconbtn" id="chatCallBtn" onclick="chatToggleCall()" title="وضع المكالمة">🎧</button><button class="iconbtn" onclick="toggleChatOpts()" title="الصوت">⚙</button></div></div>
+  <div class="scenes" id="chatScenes"><button class="chip on" data-scene="auto" onclick="chatScene('auto')">أي موقف</button><button class="chip" data-scene="hotel" onclick="chatScene('hotel')">فندق</button><button class="chip" data-scene="interview" onclick="chatScene('interview')">مقابلة عمل</button><button class="chip" data-scene="restaurant" onclick="chatScene('restaurant')">مطعم</button><button class="chip" data-scene="meeting" onclick="chatScene('meeting')">اجتماع شغل</button><button class="chip" data-scene="intro" onclick="chatScene('intro')">تعريف بنفسك</button><button class="chip" data-scene="shopping" onclick="chatScene('shopping')">تسوق</button><button class="chip" data-scene="doctor" onclick="chatScene('doctor')">عند الدكتور</button><button class="chip" data-scene="airport" onclick="chatScene('airport')">المطار</button></div>
+  <div class="chatopts" id="chatOpts"><label>الصوت<select id="voiceSel" onchange="setVoice(this.value)"></select></label><label>السرعة<select id="rateSel" onchange="setRate(this.value)"><option value="0.75">بطيء</option><option value="0.92">عادي</option><option value="1.05">سريع</option></select></label><button class="chip" onclick="testVoice()">جرّب الصوت</button></div>
   <div class="chatlog" id="chatLog"></div>
-  <div class="chatrow">
-   <button class="btn gray" id="chatMicBtn" onclick="chatMic()" title="اتكلم">🎙️</button>
-   <textarea class="field" id="chatInput" rows="1" placeholder="اكتب أو اتكلم..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();chatSend()}"></textarea>
-   <button class="btn" id="chatSendBtn" onclick="chatSend()">إرسال</button>
+  <div class="composer">
+   <textarea id="chatInput" rows="1" placeholder="اكتب أو اتكلم..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();chatSend()}"></textarea>
+   <button class="cbtn" id="chatMicBtn" onclick="chatMic()" title="اتكلم">🎙️</button>
+   <button class="csend" id="chatSendBtn" onclick="chatSend()" title="إرسال">↑</button>
   </div>
-  <p class="mini" id="chatHint" style="margin:8px 0 0">بيانات المحادثة مش بتتخزن على السيرفر. الخدمة مجانية وبحد يومي، ولو وصلت الحد هتلاقي رسالة.</p>
+  <p class="mini" id="chatHint" style="margin:10px 0 0;text-align:center">المحادثة مش بتتخزن على السيرفر. الخدمة مجانية وبحد يومي، ولو وصلت الحد هتلاقي رسالة. <span id="chatLeft"></span></p>
  </div>
 </section>
 
