@@ -544,6 +544,7 @@ body.fs-chat #chat .chatlog{max-height:none}
  <h1 class="page-title">أنا</h1><p class="sub">تقدمك، كلماتك، وحسابك.</p>
  <div class="hub">
   <button class="hubrow" onclick="openPage('progress')"><span class="hubico">📊</span><span class="hubtxt"><b>تقدمي</b><small>كام درس وكلمة وكل اللي خلصته</small></span><span class="hubarrow">‹</span></button>
+  <button class="hubrow" onclick="openPage('stats')"><span class="hubico">📈</span><span class="hubtxt"><b>إحصائياتي</b><small>آخر ٧ أيام ويومك الأحسن واستمرارك</small></span><span class="hubarrow">‹</span></button>
   <button class="hubrow" onclick="openPage('mydict')"><span class="hubico">📔</span><span class="hubtxt"><b>قاموسي</b><small>كل كلمة حفظتها من أي صفحة</small></span><span class="hubarrow">‹</span></button>
   <button class="hubrow" onclick="openPage('awards')"><span class="hubico">🏅</span><span class="hubtxt"><b>الإنجازات</b><small>شارات بتفتح من تقدمك الحقيقي</small></span><span class="hubarrow">‹</span></button>
   <button class="hubrow" onclick="openPage('account')"><span class="hubico">👤</span><span class="hubtxt"><b>الحساب</b><small>سجّل دخولك عشان تقدمك يتزامن</small></span><span class="hubarrow">‹</span></button>
@@ -805,6 +806,11 @@ body.fs-chat #chat .chatlog{max-height:none}
 <section class="page" id="phrasebook">
  <h1 class="page-title">عبارات السفر</h1><p class="sub">عبارات جاهزة للمطار والفندق والمطعم والمواصلات والحالات الطارئة. اضغط 🔊 واسمعها، وكررها بصوتك.</p>
  <div id="phraseBox"></div>
+</section>
+
+<section class="page" id="stats">
+ <h1 class="page-title">إحصائياتي</h1><p class="sub">شغلك في آخر أسبوع: النقاط كل يوم، وأيام الاستمرار، وكل حاجة بنيتها.</p>
+ <div id="weekBox"></div>
 </section>
 
 <section class="page" id="about">
