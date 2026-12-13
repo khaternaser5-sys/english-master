@@ -249,7 +249,7 @@ function chatToggleCall(){
  primeSpeech();
  chatCallMode=!chatCallMode;
  const b=document.getElementById("chatCallBtn");
- if(b){b.textContent=chatCallMode?"⏹ اقفل المكالمة":"🎧 وضع المكالمة";b.classList.toggle("on",chatCallMode)}
+ if(b){b.textContent=chatCallMode?"⏹":"🎧";b.classList.toggle("on",chatCallMode);b.title=chatCallMode?"اقفل المكالمة":"وضع المكالمة"}
  if(chatCallMode){toast("وضع المكالمة شغال. اتكلم وهو هيسمعك ويرد بصوته.");startChatListen()}
  else{try{chatRec&&chatRec.stop()}catch(e){};chatRec=null;try{stopSpeech()}catch(e){}}
 }
@@ -317,6 +317,7 @@ function chatFixText(fix){
  if(/^(سليم|سليمة|صح|صحيحة|تمام|مفيش غلط)/.test(f))return "تصحيح: الجملة سليمة ✅";
  return chatFixHtml(f);
 }
+function toggleChatOpts(){const b=document.getElementById("chatOpts");if(b)b.classList.toggle("on")}
 function chatScene(sc){
  chatSceneSel=sc;
  document.querySelectorAll("#chatScenes .chip").forEach(function(b){b.classList.toggle("on",b.dataset.scene===sc)});
@@ -741,4 +742,4 @@ function renderDailyPlan() {
   document.getElementById("planBar").style.width = p + "%";
   const tb = document.getElementById("planTotal");
   if (tb) tb.textContent = total + " دقيقة على قد مستواك";
-  }
+}
