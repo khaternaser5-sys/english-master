@@ -486,6 +486,12 @@ body.gated .authgate{display:flex;position:fixed;inset:0;z-index:80;background:r
   <button class="hubrow" onclick="openPage('videos')"><span class="hubico">▶</span><span class="hubtxt"><b>فيديوهات الشرح</b><small>٢٩ فيديو من قنوات معروفة</small></span><span class="hubarrow">‹</span></button>
   <button class="hubrow" onclick="openPage('podcasts')"><span class="hubico">🎙</span><span class="hubtxt"><b>بودكاست</b><small>استماع إنجليزي حقيقي</small></span><span class="hubarrow">‹</span></button>
  </div>
+ <div class="hubgroup">تخصصات</div>
+ <div class="hub">
+  <button class="hubrow" onclick="openPage('work')"><span class="hubico">💼</span><span class="hubtxt"><b>الإنجليزية للشغل</b><small>إيميلات جاهزة وعبارات مواقف ومقابلة عمل</small></span><span class="hubarrow">‹</span></button>
+  <button class="hubrow" onclick="openPage('glossary')"><span class="hubico">📈</span><span class="hubtxt"><b>المصطلحات</b><small>تسويق وبرمجة وطب بشرح ومثال</small></span><span class="hubarrow">‹</span></button>
+  <button class="hubrow" onclick="openPage('phrasebook')"><span class="hubico">✈️</span><span class="hubtxt"><b>عبارات السفر</b><small>مطار وفندق ومطعم وطوارئ</small></span><span class="hubarrow">‹</span></button>
+ </div>
 </section>
 
 <section class="page" id="train">
@@ -504,6 +510,7 @@ body.gated .authgate{display:flex;position:fixed;inset:0;z-index:80;background:r
   <button class="hubrow" onclick="openPage('listening')"><span class="hubico">🎧</span><span class="hubtxt"><b>الاستماع</b><small>اسمع وجاوب على سؤال الفهم</small></span><span class="hubarrow">‹</span></button>
   <button class="hubrow" onclick="openPage('speaking')"><span class="hubico">🗣️</span><span class="hubtxt"><b>التحدث والنطق</b><small>اتكلم والموقع يقيس نطقك</small></span><span class="hubarrow">‹</span></button>
   <button class="hubrow" onclick="openPage('reading')"><span class="hubico">📖</span><span class="hubtxt"><b>القراءة</b><small>نص على قد مستواك وأسئلة</small></span><span class="hubarrow">‹</span></button>
+  <button class="hubrow" onclick="openPage('news')"><span class="hubico">🗞️</span><span class="hubtxt"><b>أخبار ومقالات</b><small>مقالات متدرجة من A2 لـC2 بأسئلة فهم</small></span><span class="hubarrow">‹</span></button>
   <button class="hubrow" onclick="openPage('writing')"><span class="hubico">✍️</span><span class="hubtxt"><b>الكتابة</b><small>اكتب والتطبيق يصحح ويشرح</small></span><span class="hubarrow">‹</span></button>
  </div>
  <div class="hubgroup">قصص ومراجعة</div>
@@ -749,6 +756,29 @@ body.gated .authgate{display:flex;position:fixed;inset:0;z-index:80;background:r
   <div id="sessBody"></div>
   <div id="sessResult"></div>
  </div>
+</section>
+
+
+<section class="page" id="news">
+ <h1 class="page-title">أخبار ومقالات متدرجة</h1><p class="sub">مقالات قصيرة مكتوبة للدارسين، من A2 لـC2. اسمع المقال، اقرأ الكلمات الصعبة، وبعدها جاوب على أسئلة الفهم.</p>
+ <div id="newsBox"></div>
+</section>
+
+<section class="page" id="work">
+ <h1 class="page-title">الإنجليزية للشغل والفريلانس</h1><p class="sub">إيميلات جاهزة تنسخها وتبعت بيها، وعبارات المواقف اللي بتتكرر كل يوم، وإجابات مقابلة عمل بصوت.</p>
+ <div class="tabs" id="workTabs"><button data-t="emails" class="on" onclick="workTab('emails')">إيميلات جاهزة</button><button data-t="phrases" onclick="workTab('phrases')">عبارات المواقف</button><button data-t="interview" onclick="workTab('interview')">مقابلة عمل</button></div>
+ <div id="workBox"></div>
+</section>
+
+<section class="page" id="glossary">
+ <h1 class="page-title">المصطلحات</h1><p class="sub">مصطلحات المجال بمعناها وشرحها ومثال حقيقي عليها، مع النطق. دوّر على أي مصطلح في ثانية.</p>
+ <div class="tabs" id="glossTabs"><button data-g="marketing" class="on" onclick="glossTab('marketing')">📈 التسويق</button><button data-g="programming" onclick="glossTab('programming')">💻 البرمجة</button><button data-g="medicine" onclick="glossTab('medicine')">🩺 الطب</button></div>
+ <div id="glossaryBox"></div>
+</section>
+
+<section class="page" id="phrasebook">
+ <h1 class="page-title">عبارات السفر</h1><p class="sub">عبارات جاهزة للمطار والفندق والمطعم والمواصلات والحالات الطارئة. اضغط 🔊 واسمعها، وكررها بصوتك.</p>
+ <div id="phraseBox"></div>
 </section>
 
 <section class="page" id="about">
