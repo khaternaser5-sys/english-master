@@ -31,7 +31,25 @@ function guestBlocked(id){
   toast(blocked[id]+" للحسابات. اعمل حساب مجاني من صفحة الحساب وافتح كل حاجة.");
   return true;
 }
-function toast(m){let t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2300)}
+let __toastT=null;
+function toast(m){
+  try{
+    let t=document.getElementById("toast");
+    if(!t){ t=document.createElement("div"); t.id="toast"; t.className="toast"; t.setAttribute("role","status"); document.body.appendChild(t) }
+    t.textContent=m;
+    t.classList.add("show");
+    t.style.pointerEvents="none";
+    if(__toastT) clearTimeout(__toastT);
+    __toastT=setTimeout(function(){ try{ t.classList.remove("show"); t.textContent="" }catch(e){} __toastT=null }, 2400);
+  }catch(e){}
+}
+function clearToast(){
+  try{
+    if(__toastT){ clearTimeout(__toastT); __toastT=null }
+    const t=document.getElementById("toast");
+    if(t){ t.classList.remove("show"); t.textContent="" }
+  }catch(e){}
+}
 
 /* ============ التنقل ============ */
 var __extraLoading=false, __extraCbs=[];
@@ -65,6 +83,7 @@ function openPage(id,fromPop){
  if(guestBlocked(id))return;
  try{
    var _cur=document.querySelector(".page.active"); var _curId=_cur?_cur.id:"";
+   if(_curId!==id) clearToast();
    if(_curId==="chat" && id!=="chat") chatClose();
    if(id==="chat" && _curId!=="chat") chatOpenReset();
  }catch(e){}
@@ -353,6 +372,8 @@ async function neuralSpeak(text, rate){
   const voice=auraVoice();
   const r0=(Number(rate)>0?Number(rate):1);
   let blob=null;
+  // 0) لو المزوّدين واقعين دلوقتي، منضيّعش وقت — صوت الجهاز فورًا
+  try{ if(window.__ttsDeadUntil && Date.now() < window.__ttsDeadUntil){ throw new Error("providers down") } }catch(e){ if(String(e.message)==="providers down") throw e }
   // 1) كاش على الجهاز — نفس الجملة بنفس الصوت والسرعة مجانًا
   const key="tts2|"+voice+"|"+r0+"|"+clean;
   try{ blob=await ttsCacheGet(key) }catch(e){}
@@ -370,14 +391,15 @@ async function neuralSpeak(text, rate){
       if(r2.ok){ const b2=await r2.blob(); if(b2.size>1000){ blob=new Blob([b2],{type:"audio/mpeg"}); ttsCachePut(key,blob) } }
     }catch(e){}
   }
-  if(!blob) throw new Error("tts unavailable");
+  if(!blob){ try{ window.__ttsDeadUntil = Date.now() + 10*60*1000 }catch(e){} throw new Error("tts unavailable"); }
+  try{ window.__ttsDeadUntil = 0 }catch(e){}
   if(seq!==ttsSeq) throw new Error("superseded");
   if(ttsLastUrl){ try{URL.revokeObjectURL(ttsLastUrl)}catch(e){} }
   const url=URL.createObjectURL(blob);
   ttsLastUrl=url;
   const done=function(){
     if(ttsLastUrl===url){ try{URL.revokeObjectURL(url)}catch(e){} }
-    try{ hfState("متوقف") }catch(e){}
+    try{ hfState("واقف — دوس المايك") }catch(e){}
   };
   if(typeof hfMode!=="undefined"&&hfMode) hfState("بيتكلم...");
   await playUrl(url, done, rate);
@@ -546,7 +568,18 @@ function chatToggleCall(){
 }
 
 let hfMode=false, hfTimer=null, hfDenied=false;
-function hfState(txt){ const el=document.getElementById("speechState"); if(el) el.textContent=txt; }
+function hfState(txt){
+  const el=document.getElementById("speechState"); if(el) el.textContent=txt;
+  const dot=document.querySelector(".chead .cdot");
+  if(dot){
+    dot.classList.remove("ok","wait","off");
+    if(/بيسمع|بسمعك|اتكلم/.test(txt)) dot.classList.add("ok");
+    else if(/بيفكر|بيتكلم/.test(txt)) dot.classList.add("wait");
+    else dot.classList.add("off");
+  }
+  const st=document.getElementById("chatStateBtn");
+  if(st) st.setAttribute("data-state", /بيسمع|بسمعك/.test(txt)?"listening":(/بيفكر|بيتكلم/.test(txt)?"busy":"idle"));
+}
 let chatSeq=0, chatAbortCtl=null, chatClosed=false;
 function chatStopAudio(){
   try{ stopNeural() }catch(e){}
@@ -566,7 +599,7 @@ function chatStopAll(){
   try{ const sb2=document.getElementById("chatStopBtn"); if(sb2) sb2.classList.remove("busy") }catch(e){}
   try{ hfMode=false }catch(e){}
   try{ chatCallMode=false }catch(e){}
-  try{ hfState("متوقف") }catch(e){}
+  try{ hfState("واقف — دوس المايك") }catch(e){}
 }
 function chatClose(){ chatClosed=true; chatStopAll(); }
 function chatOpenReset(){ chatClosed=false; chatStopAll(); }
@@ -576,7 +609,7 @@ function hfStopAll(){
   if(chatRec){try{chatRec.onend=null;chatRec.stop()}catch(e){};chatRec=null}
   try{stopNeural()}catch(e){}; try{stopSpeech()}catch(e){}
   const b=document.getElementById("chatMicBtn"); if(b){b.innerHTML="<svg class=ic><use href=#i-mic></use></svg>";b.classList.remove("rec")}
-  hfState("متوقف");
+  hfState("واقف — دوس المايك");
 }
 function startChatListen(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -610,7 +643,7 @@ function startChatListen(){
    const b=document.getElementById("chatMicBtn"); if(b){b.innerHTML="<svg class=ic><use href=#i-mic></use></svg>";b.classList.remove("rec")}
    const inp=document.getElementById("chatInput");
    const txt=inp?String(inp.value||"").trim():"";
-   hfState(txt?"جاهز — دوس إرسال":"متوقف");
+   hfState(txt?"جاهز — دوس إرسال":"واقف — دوس المايك");
  };
  try{chatRec.start()}catch(e){ hfState("مش قادر أفتح المايك"); hfMode=false }
 }
@@ -1497,4 +1530,4 @@ function gMemTap(btn){
    setTimeout(function(){ [a,b].forEach(function(x){ x.classList.remove("on"); x.textContent="؟"; }); memState.open=[]; },700);
   }
  }
-   }
+                                                 }
