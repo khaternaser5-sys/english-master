@@ -289,39 +289,30 @@ details summary{color:#fff}
 .lesson-card h3{color:#fff}
 .quick b{color:#fff}
 .plan label span{color:#f1ecff}
+/* ==== hub lists (organized sections) ==== */
+.hub{display:grid;gap:10px;margin:4px 0 22px}
+.hubrow{display:flex;align-items:center;gap:14px;width:100%;text-align:right;padding:15px 16px;border-radius:16px;background:var(--panel);border:1px solid var(--line);transition:.18s;cursor:pointer;color:inherit;font:inherit}
+.hubrow:hover{transform:translateY(-1px);border-color:#8b5cf680}
+.hubico{width:42px;height:42px;min-width:42px;border-radius:13px;background:#ffffff14;display:grid;place-items:center;font-size:20px}
+.hubtxt{display:flex;flex-direction:column;gap:3px}
+.hubtxt b{font-size:15px;color:#fff}
+.hubtxt small{font-size:11.5px;color:#b9aee0}
+.hubarrow{margin-right:auto;color:#8b93b8;font-size:20px}
+.quickgrid.four{grid-template-columns:repeat(4,1fr)}
+@media(max-width:650px){.quickgrid.four{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
 <div class="app">
 <aside class="sidebar" id="sidebar">
  <div class="brand"><div class="brand-icon">E</div><div><b>English Master</b><small>ACADEMY • تعلّم بثقة</small></div></div>
- <div class="nav-label">التعلم اليومي</div><nav class="nav">
+ <nav class="nav">
  <button class="active" data-page="home"><span class="ico">⌂</span>الرئيسية</button>
- <button data-page="path"><span class="ico">🗺️</span>خريطة المسار</button>
- <button data-page="plan"><span class="ico">📅</span>خطتي اليومية</button>
- <button data-page="awards"><span class="ico">🏅</span>الإنجازات</button>
- <button data-page="progress"><span class="ico">📊</span>تقدمي</button>
- <button data-page="account"><span class="ico">👤</span>حسابي</button></nav>
- <div class="nav-label">المنهج</div><nav class="nav">
- <button data-page="roadmap"><span class="ico">🧭</span>المسار والمستويات</button>
- <button data-page="lessons"><span class="ico">🎓</span>مكتبة الدروس</button>
- <button data-page="grammar"><span class="ico">📘</span>القواعد Grammar</button>
- <button data-page="vocab"><span class="ico">🧠</span>المفردات Vocabulary</button>
- <button data-page="review"><span class="ico">🔁</span>مراجعة الكلمات</button>
- <button data-page="mydict"><span class="ico">📔</span>قاموسي</button></nav>
- <div class="nav-label">المهارات</div><nav class="nav">
- <button data-page="listening"><span class="ico">🎧</span>الاستماع Listening</button>
- <button data-page="reading"><span class="ico">📖</span>القراءة Reading</button>
- <button data-page="writing"><span class="ico">✍️</span>الكتابة Writing</button>
- <button data-page="speaking"><span class="ico">🗣️</span>التحدث والنطق</button>
- <button data-page="stories"><span class="ico">📚</span>قصص متدرجة</button>
- <button data-page="videos"><span class="ico">▶</span>فيديوهات الشرح</button>
- <button data-page="podcasts"><span class="ico">🎙</span>بودكاست Podcast</button></nav>
- <div class="nav-label">القياس</div><nav class="nav">
- <button data-page="placement"><span class="ico">🎯</span>تحديد المستوى</button>
- <button data-page="tests"><span class="ico">🏆</span>الاختبارات</button>
- <button data-page="exams"><span class="ico">🎓</span>تدريب IELTS/TOEFL</button></nav>
- <div class="nav-label">معلومات</div><nav class="nav"><button data-page="about"><span class="ico">ⓘ</span>عن الأكاديمية</button></nav>
+ <button data-page="learn"><span class="ico">📚</span>اتعلّم</button>
+ <button data-page="train"><span class="ico">🏋️</span>اتدرّب</button>
+ <button data-page="me"><span class="ico">👤</span>أنا</button>
+ </nav>
+ <nav class="nav" style="margin-top:22px"><button data-page="about"><span class="ico">ⓘ</span>عن الأكاديمية</button></nav>
  <div class="side-note">💡 <b>قاعدة النجاح</b><br>ذاكر قليلًا كل يوم. الاستمرار أهم من عدد الساعات.</div>
 </aside>
 <main class="main">
@@ -330,7 +321,13 @@ details summary{color:#fff}
 
 <section class="page active" id="home">
  <div id="placeBanner"></div>
- <div class="hero"><div><h1>رحلتك لإتقان الإنجليزية تبدأ هنا 👋</h1><p>من أول حرف إلى التواصل بثقة في الدراسة والعمل والحياة.</p><div style="margin-top:17px"><button class="btn light" onclick="openPage('roadmap')">استكشف مسار التعلم ←</button></div></div><div class="hero-art">🌍</div></div>
+ <div class="hero"><div><h1>يلا نبدأ 👋</h1><p>اضغط ابدأ وهنمشي معاك خطوة خطوة، ١٥ دقيقة كل يوم.</p><div style="margin-top:17px"><button class="btn light" onclick="startHere()">ابدأ</button></div></div><div class="hero-art">🌍</div></div><div class="hero-art">🌍</div></div>
+ <div class="quickgrid four" style="margin-top:17px">
+  <button class="quick" onclick="openPage('lessons')"><span class="qicon">📘</span><b>كمّل درسك</b><small>آخر درس وقفت عنده</small></button>
+  <button class="quick" onclick="openPage('review')"><span class="qicon">🔁</span><b>راجع كلماتك</b><small>الكلمات المستحقة النهارده</small></button>
+  <button class="quick" onclick="openPage('speaking')"><span class="qicon">🎙️</span><b>اتكلم</b><small>نطقك يتقاس ويتصحح</small></button>
+  <button class="quick" onclick="openPage('tests')"><span class="qicon">🏆</span><b>اختبر نفسك</b><small>اعرف إيه اللي أتقنته</small></button>
+ </div>
  <div class="stats">
   <div class="stat"><div class="stat-icon">📚</div><div><b id="statLessons">0</b><small>دروس مكتملة</small></div></div>
   <div class="stat"><div class="stat-icon">⭐</div><div><b id="statPoints">0</b><small>نقاطك التعليمية</small></div></div>
@@ -340,21 +337,64 @@ details summary{color:#fff}
  <div id="homeGoal"></div>
  <div id="homeReminder"></div>
  <div class="cols">
-  <div class="panel"><div class="head" style="margin-top:0"><h2>تابع تقدمك</h2><span id="homeLevel">من A1 إلى C2</span></div><div class="progressline"><span>إنجاز الدروس الأساسية</span><b id="homePct">0%</b></div><div class="bar"><i id="homeBar"></i></div><p class="muted" style="font-size:12px">ابدأ بالوحدات الأولى ثم راجع الكلمات والقواعد بانتظام.</p><button class="btn" onclick="openPage('lessons')">متابعة التعلم</button></div>
-  <div class="panel"><div class="head" style="margin-top:0"><h2>مهمة اليوم</h2><span>خطة مقترحة • 25 دقيقة</span></div><p>📘 10 دقائق: درس جديد</p><p>🧠 5 دقائق: مراجعة كلمات</p><p>🎧 5 دقائق: استماع وتكرار</p><p>✍️ 5 دقائق: اختبار قصير</p><button class="btn soft" onclick="openPage('plan')">عرض الخطة</button></div>
+  <div class="panel"><div class="head" style="margin-top:0"><h2>خطة النهارده</h2><span>١٥ دقيقة</span></div><p style="font-size:13px;line-height:2;margin:0">📘 درس جديد<br>🧠 مراجعة كلمات مستحقة<br>🎧 استماع وتكرار<br>✍️ اختبار قصير</p><button class="btn" style="margin-top:14px" onclick="openPage('plan')">ابدأ الخطة</button></div>
+  <div class="panel"><div class="head" style="margin-top:0"><h2>تقدمك</h2><span id="homeLevel">من A1 إلى C2</span></div><div class="progressline"><span>إنجاز الدروس</span><b id="homePct">0%</b></div><div class="bar"><i id="homeBar"></i></div><p class="muted" style="font-size:12px;margin:12px 0 0">تقدمك محفوظ على الجهاز، ولو سجلت حسابك بيتزامن مع أي جهاز تاني.</p><button class="btn soft" style="margin-top:12px" onclick="openPage('progress')">شوف تقدمك</button></div>
  </div>
  <div class="install"><span style="font-size:20px">📱</span><div><b>ثبّت الأكاديمية على موبايلك</b><br><span class="mini">تشتغل من غير إنترنت بعد أول فتح، وتفتح من الشاشة الرئيسية زي أي تطبيق.</span></div><button class="btn" id="installBtn2">تثبيت</button></div>
- <div class="head"><h2>تدريبات سريعة</h2><span>اختر المهارة التي تريد تقويتها</span></div>
- <div class="quickgrid">
-  <button class="quick" onclick="openPage('videos')"><span class="qicon">▶</span><b>فيديوهات الشرح</b><small>شرح صوتي بالصورة</small></button>
-  <button class="quick" onclick="openPage('speaking')"><span class="qicon">🎙️</span><b>تدرّب على النطق</b><small>اتكلم والموقع يصحح</small></button>
-  <button class="quick" onclick="openPage('listening')"><span class="qicon">🎧</span><b>اختبر استماعك</b><small>اسمع وافهم ثم أجب</small></button>
-  <button class="quick" onclick="openPage('vocab')"><span class="qicon">🧠</span><b>احفظ كلمات</b><small>بطاقات ومراجعة</small></button>
-  <button class="quick" onclick="openPage('grammar')"><span class="qicon">📘</span><b>تعلم القواعد</b><small>شرح وأمثلة وتطبيق</small></button>
-  <button class="quick" onclick="openPage('tests')"><span class="qicon">🏆</span><b>اختبر نفسك</b><small>اعرف ما أتقنته</small></button>
- <button class="quick" onclick="openPage('podcasts')"><span class="qicon">🎙</span><b>بودكاست</b><small>استماع إنجليزي حقيقي</small></button>
+ <div class="head"><h2>كمّل من هنا</h2><span>أقرب ٣ دروس ليك</span></div><div class="lesson-grid" id="homeLessons"></div>
+</section>
+
+<section class="page" id="learn">
+ <h1 class="page-title">اتعلّم</h1><p class="sub">درسك وخطتك، والقواعد والكلمات اللي بتبني عليها.</p>
+ <div class="hubgroup">منهجك</div>
+ <div class="hub">
+  <button class="hubrow" onclick="openPage('path')"><span class="hubico">🗺️</span><span class="hubtxt"><b>خطة التعلم</b><small>٨٠ درس في ١٥ وحدة من A1 لـC2</small></span><span class="hubarrow">‹</span></button>
+  <button class="hubrow" onclick="openPage('lessons')"><span class="hubico">🎓</span><span class="hubtxt"><b>مكتبة الدروس</b><small>كل درس بعباراته وترجمته ونطقه</small></span><span class="hubarrow">‹</span></button>
+  <button class="hubrow" onclick="openPage('grammar')"><span class="hubico">📘</span><span class="hubtxt"><b>القواعد</b><small>٣٠ موضوع بشرح وأمثلة وتطبيق</small></span><span class="hubarrow">‹</span></button>
+  <button class="hubrow" onclick="openPage('vocab')"><span class="hubico">🧠</span><span class="hubtxt"><b>المفردات</b><small>بطاقات كلمات بنطق ومراجعة</small></span><span class="hubarrow">‹</span></button>
+  <button class="hubrow" onclick="openPage('roadmap')"><span class="hubico">🧭</span><span class="hubtxt"><b>المستويات A1–C2</b><small>إيه اللي بتتعلمه في كل مستوى</small></span><span class="hubarrow">‹</span></button>
  </div>
- <div class="head"><h2>ابدأ من هنا</h2><span>أول ثلاث خطوات في رحلتك</span></div><div class="lesson-grid" id="homeLessons"></div>
+ <div class="hubgroup">خطتك</div>
+ <div class="hub">
+  <button class="hubrow" onclick="openPage('plan')"><span class="hubico">📅</span><span class="hubtxt"><b>خطتي اليومية</b><small>١٥ دقيقة كل يوم على قد مستواك</small></span><span class="hubarrow">‹</span></button>
+ </div>
+ <div class="hubgroup">تسمع وتشوف</div>
+ <div class="hub">
+  <button class="hubrow" onclick="openPage('videos')"><span class="hubico">▶</span><span class="hubtxt"><b>فيديوهات الشرح</b><small>٢٩ فيديو من قنوات معروفة</small></span><span class="hubarrow">‹</span></button>
+  <button class="hubrow" onclick="openPage('podcasts')"><span class="hubico">🎙</span><span class="hubtxt"><b>بودكاست</b><small>استماع إنجليزي حقيقي</small></span><span class="hubarrow">‹</span></button>
+ </div>
+</section>
+
+<section class="page" id="train">
+ <h1 class="page-title">اتدرّب</h1><p class="sub">اختبر نفسك واتدرب على المهارات الأربعة.</p>
+ <div class="hubgroup">مستواك وامتحاناتك</div>
+ <div class="hub">
+  <button class="hubrow" onclick="openPage('placement')"><span class="hubico">🎯</span><span class="hubtxt"><b>تحديد المستوى</b><small>١٨ سؤال يقولولك تبدأ منين</small></span><span class="hubarrow">‹</span></button>
+  <button class="hubrow" onclick="openPage('tests')"><span class="hubico">🏆</span><span class="hubtxt"><b>مركز الاختبارات</b><small>أكتر من ١٤٠٠ سؤال بتصحيح فوري</small></span><span class="hubarrow">‹</span></button>
+  <button class="hubrow" onclick="openPage('exams')"><span class="hubico">🎓</span><span class="hubtxt"><b>تدريب IELTS وTOEFL</b><small>بنمط الامتحان الحقيقي</small></span><span class="hubarrow">‹</span></button>
+ </div>
+ <div class="hubgroup">المهارات</div>
+ <div class="hub">
+  <button class="hubrow" onclick="openPage('listening')"><span class="hubico">🎧</span><span class="hubtxt"><b>الاستماع</b><small>اسمع وجاوب على سؤال الفهم</small></span><span class="hubarrow">‹</span></button>
+  <button class="hubrow" onclick="openPage('speaking')"><span class="hubico">🗣️</span><span class="hubtxt"><b>التحدث والنطق</b><small>اتكلم والموقع يقيس نطقك</small></span><span class="hubarrow">‹</span></button>
+  <button class="hubrow" onclick="openPage('reading')"><span class="hubico">📖</span><span class="hubtxt"><b>القراءة</b><small>نص على قد مستواك وأسئلة</small></span><span class="hubarrow">‹</span></button>
+  <button class="hubrow" onclick="openPage('writing')"><span class="hubico">✍️</span><span class="hubtxt"><b>الكتابة</b><small>اكتب والتطبيق يصحح ويشرح</small></span><span class="hubarrow">‹</span></button>
+ </div>
+ <div class="hubgroup">قصص ومراجعة</div>
+ <div class="hub">
+  <button class="hubrow" onclick="openPage('stories')"><span class="hubico">📚</span><span class="hubtxt"><b>قصص متدرجة</b><small>قصة لكل مستوى بصوت وترجمة</small></span><span class="hubarrow">‹</span></button>
+  <button class="hubrow" onclick="openPage('review')"><span class="hubico">🔁</span><span class="hubtxt"><b>مراجعة الكلمات</b><small>الكلمة الغلط ترجعلك في وقتها</small></span><span class="hubarrow">‹</span></button>
+ </div>
+</section>
+
+<section class="page" id="me">
+ <h1 class="page-title">أنا</h1><p class="sub">تقدمك، كلماتك، وحسابك.</p>
+ <div class="hub">
+  <button class="hubrow" onclick="openPage('progress')"><span class="hubico">📊</span><span class="hubtxt"><b>تقدمي</b><small>كام درس وكلمة وكل اللي خلصته</small></span><span class="hubarrow">‹</span></button>
+  <button class="hubrow" onclick="openPage('mydict')"><span class="hubico">📔</span><span class="hubtxt"><b>قاموسي</b><small>كل كلمة حفظتها من أي صفحة</small></span><span class="hubarrow">‹</span></button>
+  <button class="hubrow" onclick="openPage('awards')"><span class="hubico">🏅</span><span class="hubtxt"><b>الإنجازات</b><small>شارات بتفتح من تقدمك الحقيقي</small></span><span class="hubarrow">‹</span></button>
+  <button class="hubrow" onclick="openPage('account')"><span class="hubico">👤</span><span class="hubtxt"><b>الحساب</b><small>سجّل دخولك عشان تقدمك يتزامن</small></span><span class="hubarrow">‹</span></button>
+ </div>
 </section>
 
 <section class="page" id="roadmap">
