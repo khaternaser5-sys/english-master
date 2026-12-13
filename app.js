@@ -2,9 +2,8 @@
 let state=JSON.parse(localStorage.getItem("emaState")||'null')||{done:[],points:0,words:[],daily:[],pron:{},tests:{}};
 if(!state.pron)state.pron={};if(!state.tests)state.tests={};if(!state.voice)state.voice="orion";
 let AURA_VOICES=[
- {id:"mutawali",name:"متولي",desc:"صوت راجل دافي وواضح، متوسط السرعة — الأقرب لطريقة كلامي"},
- {id:"Achird",name:"أشيرد",desc:"صوت دافي وواضح — نفس صوت متولي بس من غير الاسم"},
- {id:"Iapetus",name:"يابيتوس",desc:"صوت أهدى وأبطأ شوية — مناسب للمبتدئ"}
+ {id:'Achird',name:'متولي',desc:'صوت راجل دافي وواضح — الأقرب لطريقة كلامي'},
+ {id:'Iapetus',name:'يابيتوس',desc:'صوت أهدى وأبطأ شوية — مناسب للمبتدئ'}
 ];
 let VOICE_ALIAS={orion:"Achird",asteria:"Achird",zeus:"Iapetus",athena:"Achird",mutawali:"Achird"};
 let __previewVoice=null;
@@ -160,7 +159,7 @@ let voicePref="auto", ratePref=1;
 try{voicePref=localStorage.getItem("emaVoice")||"auto"}catch(e){}
 try{var _r=parseFloat(localStorage.getItem("emaRate"));if(_r>0.5&&_r<1.6)ratePref=_r}catch(e){}
 function setVoice(n){voicePref=n;try{localStorage.setItem("emaVoice",n)}catch(e){};toast("تم اختيار الصوت")}
-function setRate(r){ratePref=parseFloat(r)||1;speechRate=ratePref;try{localStorage.setItem("emaRate",String(ratePref))}catch(e){}try{state.rate=ratePref;save()}catch(e){}try{toast("السرعة اتغيرت ✓")}catch(e){}}
+function setRate(r){ratePref=parseFloat(r)||1;speechRate=ratePref;try{renderChatVoicePanel()}catch(e){};try{localStorage.setItem("emaRate",String(ratePref))}catch(e){}try{state.rate=ratePref;save()}catch(e){}try{toast("السرعة اتغيرت ✓")}catch(e){}}
 function testVoice(){
   const line="Hi! I am Adam, your English teacher. Let us practise together.";
   let el=null;
@@ -174,7 +173,7 @@ function testVoice(){
       return el.play();
     })
     .then(function(){ speechStatus(true) })
-    .catch(function(){ try{ browserSpeak(line) }catch(e){} });
+    .catch(function(){ try{ browserSpeak(line); window.__lastVoiceSrc="device"; voiceSrcToast("device") }catch(e){} });
   setTimeout(function(){ if(speechWorks===null){ toast("لو مفيش صوت: شيل زرار الصامت من جنب الآيفون، وارفع الصوت، وجرّب تاني.") } }, 2200);
 }
 function fillVoiceSel(){
@@ -322,11 +321,19 @@ function ttsFailUi(text){
   try{
     const log=document.getElementById("chatLog");
     if(!log) return;
+    const dead=!!(window.__ttsDeadUntil && Date.now()<window.__ttsDeadUntil);
     const d=document.createElement("div");
     d.className="chatwait";
-    d.innerHTML='<span>الصوت مش قادر يشتغل على الجهاز ده.</span> <button class="btn soft" style="padding:4px 10px;font-size:12px" onclick="retrySpeak()">▶ شغّل الصوت</button>';
+    d.innerHTML = dead
+      ? '<span>الصوت السحابي مقفول دلوقتي (الكوتة خلصت، بترجع الصبح). الجهاز ده مفيهوش صوت بديل — افتح التطبيق من كروم على الأندرويد وهتسمع.</span>'
+      : '<span>الصوت مش قادر يشتغل.</span> <button class="btn soft" style="padding:4px 10px;font-size:12px" onclick="retrySpeak()">▶ جرّب تاني</button>';
     log.appendChild(d); log.scrollTop=log.scrollHeight;
   }catch(e){}
+}
+let __srcToastAt=0;
+function voiceSrcToast(kind){
+  const now=Date.now(); if(now-__srcToastAt<45000) return; __srcToastAt=now;
+  try{ toast(kind==="device" ? "بصوت الجهاز — الصوت السحابي بترجع الصبح" : "الصوت السحابي شغال ✓") }catch(e){}
 }
 function retrySpeak(){ if(ttsLastText) speakText(ttsLastText) }
 let silentHintShown=false;
@@ -423,11 +430,14 @@ async function ttsCachePut(key,blob){
 function speakText(t, rate) {
   const text=String(t||"").trim();
   if(!text) return Promise.resolve(false);
+  if(state && state.ttsOff){ return Promise.resolve(false) }
   const r=(rate!==undefined && rate!==null && Number(rate)>0) ? Number(rate) : (Number(ratePref)||1);
   stopNeural();
-  return neuralSpeak(text, r).then(function(){ return true }).catch(function(){
-    try{ browserSpeak(text, r) }catch(e){}
-    try{ toast("الصوت مش قادر يشتغل — جرّب تاني") }catch(e){}
+  return neuralSpeak(text, r).then(function(){ window.__lastVoiceSrc="cloud"; return true }).catch(function(){
+    let ok=false;
+    try{ if("speechSynthesis" in window && typeof browserSpeak==="function"){ browserSpeak(text, r); ok=true } }catch(e){ ok=false }
+    if(ok){ window.__lastVoiceSrc="device"; voiceSrcToast("device") }
+    else { window.__lastVoiceSrc="none"; ttsFailUi(text) }
     return false;
   });
 }
@@ -567,9 +577,104 @@ function chatToggleCall(){
   try{ toast("خلصت الجلسة. ابدأ من جديد لما تحب.") }catch(err){}
 }
 
+/* ============ زرار الحالة + لوحة الصوت + وضع المكالمة ============ */
+function chatStateTap(){
+  try{ primeSpeech() }catch(e){}
+  const running = !!(chatRec || chatBusy || hfMode || chatCallMode);
+  if(running){ try{ chatStopAll() }catch(e){}; try{ toast("وقفت") }catch(e){}; return }
+  chatMic();
+}
+function renderChatVoicePanel(){
+  const box=document.getElementById("voiceRows"); if(!box) return;
+  let cur=(state.voice||"Achird"); if(VOICE_ALIAS[cur]) cur=VOICE_ALIAS[cur];
+  if(cur!=="Achird"&&cur!=="Iapetus") cur="Achird";
+  box.innerHTML=AURA_VOICES.map(function(v){
+    const on=(cur===v.id);
+    return '<div class="voicePick'+(on?' on':'')+'">'+
+      '<div class="vmeta"><b>'+v.name+'</b><span>'+v.desc+'</span></div>'+
+      '<button class="iconbtn vprev" onclick="previewVoice(&quot;'+v.id+'&quot;)" title="اسمع '+v.name+'" aria-label="اسمع '+v.name+'"><svg class=ic><use href=#i-speaker></use></svg></button>'+
+      '<button class="btn '+(on?'':'soft')+'" onclick="setAuraVoice(&quot;'+v.id+'&quot;)" style="flex:none">'+(on?'مختار ✓':'اختار')+'</button>'+
+    '</div>';
+  }).join('');
+  const sw=document.getElementById("ttsSwitch");
+  if(sw){ sw.classList.toggle("on",!state.ttsOff); sw.setAttribute("aria-checked", state.ttsOff?"false":"true") }
+  const r=Number(ratePref)||1;
+  document.querySelectorAll("#rateRow .chip").forEach(function(b){ b.classList.toggle("on", Math.abs(parseFloat(b.dataset.r)-r)<0.01) });
+  const rl=document.getElementById("rateLbl"); if(rl) rl.textContent=(r===0.8?"بطيء":(r===1.15?"سريع":"عادي"));
+}
+function toggleTutorVoice(){
+  state.ttsOff=!state.ttsOff;
+  try{ save() }catch(e){}
+  if(state.ttsOff){ try{ chatStopAudio() }catch(e){} }
+  renderChatVoicePanel();
+  try{ hfState(state.ttsOff?"الصوت مقفول":(chatRec?"بسمعك... اتكلم":"واقف — دوس المايك")) }catch(e){}
+  try{ toast(state.ttsOff?"صوت المدرّس مقفول":"صوت المدرّس شغال") }catch(e){}
+}
+let callTimer=null, callSecs=0, callIdleIv=null;
+function callOpen(){
+  try{ primeSpeech() }catch(e){}
+  chatClosed=false; chatCallMode=true; hfMode=true;
+  const o=document.getElementById("callOverlay"); if(o) o.classList.add("open");
+  const ml=document.getElementById("callMuteLbl"); if(ml) ml.textContent=state.ttsOff?"مكتوم":"الصوت شغال";
+  const mb=document.getElementById("callMuteBtn"); if(mb) mb.classList.toggle("muted",!!state.ttsOff);
+  callSecs=0; callClock();
+  if(callTimer) clearInterval(callTimer);
+  callTimer=setInterval(callClock,1000);
+  hfState("بسمعك... اتكلم");
+  startChatListen();
+}
+function callClock(){
+  callSecs++;
+  const el=document.getElementById("callClock");
+  if(el) el.textContent=Math.floor(callSecs/60)+":"+String(callSecs%60).padStart(2,"0");
+}
+function callEnd(){
+  if(callIdleIv){ clearInterval(callIdleIv); callIdleIv=null }
+  try{ chatStopAll() }catch(e){}
+  chatCallMode=false; hfMode=false;
+  if(callTimer){ clearInterval(callTimer); callTimer=null }
+  const o=document.getElementById("callOverlay"); if(o) o.classList.remove("open");
+  const av=document.getElementById("callAvatar"); if(av) av.classList.remove("listen","busy");
+  try{ toast("خلصت المكالمة") }catch(e){}
+}
+function callToggleMute(){
+  state.ttsOff=!state.ttsOff;
+  try{ save() }catch(e){}
+  const lbl=document.getElementById("callMuteLbl"); if(lbl) lbl.textContent=state.ttsOff?"مكتوم":"الصوت شغال";
+  const b=document.getElementById("callMuteBtn"); if(b) b.classList.toggle("muted",!!state.ttsOff);
+  renderChatVoicePanel();
+  if(!state.ttsOff && chatCallMode){ try{ speakText("Okay, I am back.", ratePref) }catch(e){} }
+  try{ hfState(state.ttsOff?"الصوت مقفول":(chatRec?"بسمعك... اتكلم":"واقف — دوس المايك")) }catch(e){}
+}
+function waitSpeechIdle(cb){
+  if(callIdleIv){ clearInterval(callIdleIv); callIdleIv=null }
+  let idle=0, n=0;
+  setTimeout(function(){
+    callIdleIv=setInterval(function(){
+      n++;
+      const busy=(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending))||(typeof ttsSrc!=="undefined"&&ttsSrc)||(typeof ttsEl!=="undefined"&&ttsEl&&!ttsEl.paused&&!ttsEl.ended);
+      if(busy){ idle=0 } else { idle++ }
+      if(idle>=2||n>160){ clearInterval(callIdleIv); callIdleIv=null; try{ cb() }catch(e){} }
+    },260);
+  },600);
+}
+
 let hfMode=false, hfTimer=null, hfDenied=false;
+function shortState(txt){
+  const t=String(txt||"");
+  if(/مقفول/.test(t)) return "مكتوم";
+  if(/مرفوض|مش قادر/.test(t)) return "المايك مرفوض";
+  if(/بسمعك|بيسمع|اتكلم/.test(t)) return "بيسمعك";
+  if(/بيفكر/.test(t)) return "بيفكر";
+  if(/بيتكلم/.test(t)) return "بيتكلم";
+  if(/جاهز/.test(t)) return "جاهز";
+  if(/الكتابة/.test(t)) return "اكتب";
+  return "واقف";
+}
 function hfState(txt){
-  const el=document.getElementById("speechState"); if(el) el.textContent=txt;
+  const el=document.getElementById("speechState");
+  if(el){ el.textContent=shortState(txt); el.title=txt }
+  const sb=document.getElementById("chatStateBtn"); if(sb) sb.setAttribute("aria-label", txt+" — دوس عشان تشغّل أو توقف");
   const dot=document.querySelector(".chead .cdot");
   if(dot){
     dot.classList.remove("ok","wait","off");
@@ -579,6 +684,13 @@ function hfState(txt){
   }
   const st=document.getElementById("chatStateBtn");
   if(st) st.setAttribute("data-state", /بيسمع|بسمعك/.test(txt)?"listening":(/بيفكر|بيتكلم/.test(txt)?"busy":"idle"));
+  try{
+    if(typeof chatCallMode!=="undefined" && chatCallMode){
+      const cs=document.getElementById("callState"); if(cs) cs.textContent=txt;
+      const av=document.getElementById("callAvatar");
+      if(av){ av.classList.remove("listen","busy"); if(/بيسمع|بسمعك|اتكلم/.test(txt)) av.classList.add("listen"); else if(/بيفكر|بيتكلم/.test(txt)) av.classList.add("busy") }
+    }
+  }catch(e){}
 }
 let chatSeq=0, chatAbortCtl=null, chatClosed=false;
 function chatStopAudio(){
@@ -602,7 +714,7 @@ function chatStopAll(){
   try{ hfState("واقف — دوس المايك") }catch(e){}
 }
 function chatClose(){ chatClosed=true; chatStopAll(); }
-function chatOpenReset(){ chatClosed=false; chatStopAll(); }
+function chatOpenReset(){ chatClosed=false; chatStopAll(); try{ renderChatVoicePanel() }catch(e){} }
 function chatStop(){ chatStopAll(); try{ toast("وقفت كل حاجة") }catch(e){} }
 function hfStopAll(){
   hfMode=false; if(hfTimer){clearTimeout(hfTimer);hfTimer=null}
@@ -643,6 +755,12 @@ function startChatListen(){
    const b=document.getElementById("chatMicBtn"); if(b){b.innerHTML="<svg class=ic><use href=#i-mic></use></svg>";b.classList.remove("rec")}
    const inp=document.getElementById("chatInput");
    const txt=inp?String(inp.value||"").trim():"";
+   if(chatCallMode){
+     if(txt){ try{ chatSend(); return }catch(e){} }
+     hfState("بسمعك... اتكلم");
+     setTimeout(function(){ if(chatCallMode && !chatRec) startChatListen() }, 450);
+     return;
+   }
    hfState(txt?"جاهز — دوس إرسال":"واقف — دوس المايك");
  };
  try{chatRec.start()}catch(e){ hfState("مش قادر أفتح المايك"); hfMode=false }
@@ -764,7 +882,10 @@ async function chatSend(){
  log.appendChild(chatBubble("fix",chatFixText(parsed.fix),/^(سليم|سليمة|صح|صحيحة|تمام|مفيش غلط)/.test(String(parsed.fix||"").trim())?false:true));
  log.scrollTop=log.scrollHeight;
  try{speakText(parsed.reply,0.92)}catch(e){}
- if(chatCallMode){clearTimeout(chatWatchdog);chatWatchdog=setTimeout(function(){if(chatCallMode&&!chatRec&&!(window.speechSynthesis&&speechSynthesis.speaking)&&!(ttsEl&&!ttsEl.paused))startChatListen()},1500+String(parsed.reply).length*45)}
+ if(chatCallMode){
+   if(state.ttsOff){ if(!chatRec) startChatListen() }
+   else { waitSpeechIdle(function(){ if(chatCallMode && !chatRec) startChatListen() }) }
+ }
  chatBusy=false; if(sendBtn)sendBtn.disabled=false;
  const left=document.getElementById("chatLeft"); if(left)left.textContent=Math.max(0,CHAT_LIMIT-chatCount())+" رسالة متبقية النهارده";
 }
@@ -982,6 +1103,12 @@ function previewVoice(id){
     speakText("Hello! I am your English teacher. Let us practise together.").then(function(){ setTimeout(function(){ __previewVoice=null },300) });
   }catch(e){ __previewVoice=null }
 }
+function voiceStatusHtml(){
+  const dead=!!(window.__ttsDeadUntil && Date.now()<window.__ttsDeadUntil);
+  return dead
+    ? '<div class="feedback warning" style="margin-top:10px">الصوت السحابي مقفول دلوقتي (الكوتة خلصت، بترجع ١٠ الصبح). اللي بتسمعه دلوقتي صوت الجهاز، ولما ترجع بترجع لوحدها.</div>'
+    : '<div class="feedback success" style="margin-top:10px">الصوت السحابي شغال — المعاينة بتشتغل بالصوت الحقيقي.</div>';
+}
 function renderSettings(){
   const box=document.getElementById("settingsBox"); if(!box) return;
   var cur=(state.voice||"mutawali"); if(VOICE_ALIAS[cur]) cur=VOICE_ALIAS[cur];
@@ -993,7 +1120,8 @@ function renderSettings(){
       (cur===v.id?'<span class="badge" style="flex:none">مختار ✓</span>':'<button class="btn soft" style="flex:none" onclick="setAuraVoice(&quot;'+v.id+'&quot;)">اختار</button>')+
      '</div>';
    }).join('')+
-   '<p class="muted mini" style="margin-top:12px">اختيارك بيتحفظ على حسابك وعلى الجهاز، وبيتطبق على المدرس والنطق والدروس والإملاء والألعاب.</p></div>'+
+   '<p class="muted mini" style="margin-top:12px">اختيارك بيتحفظ على حسابك وعلى الجهاز، وبيتطبق على المدرس والنطق والدروس والإملاء والألعاب.</p>'+
+   voiceStatusHtml()+'</div>'+
    '<div class="panel" style="margin-top:14px"><div class="head" style="margin-top:0"><h2>إعدادات تانية</h2></div>'+
    '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn soft" onclick="openPage(&quot;account&quot;)">الحساب والمزامنة</button>'+
    '<button class="btn soft" onclick="openPage(&quot;stats&quot;)">إحصائياتي</button>'+
@@ -1530,4 +1658,4 @@ function gMemTap(btn){
    setTimeout(function(){ [a,b].forEach(function(x){ x.classList.remove("on"); x.textContent="؟"; }); memState.open=[]; },700);
   }
  }
-                                                 }
+                                                          }
