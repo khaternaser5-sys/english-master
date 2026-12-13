@@ -2,12 +2,15 @@
 let state=JSON.parse(localStorage.getItem("emaState")||'null')||{done:[],points:0,words:[],daily:[],pron:{},tests:{}};
 if(!state.pron)state.pron={};if(!state.tests)state.tests={};if(!state.voice)state.voice="orion";
 let AURA_VOICES=[
- {id:'Achird',name:'متولي',desc:'صوت راجل دافي وواضح — الأقرب لطريقة كلامي'},
- {id:'Iapetus',name:'يابيتوس',desc:'صوت أهدى وأبطأ شوية — مناسب للمبتدئ'}
+ {id:'Christopher',name:'كريستوفر',desc:'صوت راجل واضح وهادي — مخارج حروف مظبوطة'},
+ {id:'Guy',name:'جاي',desc:'صوت راجل أمريكي دافي — طبيعي ومريح للودن'}
 ];
 let VOICE_ALIAS={orion:"Achird",asteria:"Achird",zeus:"Iapetus",athena:"Achird",mutawali:"Achird"};
 let __previewVoice=null;
 function auraVoice(){
+  return 'Achird';
+}
+function auraVoiceOld(){
   if(__previewVoice) return __previewVoice;
   try{
     var v=state.voice||"mutawali";
@@ -384,6 +387,8 @@ async function neuralSpeak(text, rate){
   // 1) كاش على الجهاز — نفس الجملة بنفس الصوت والسرعة مجانًا
   const key="tts2|"+voice+"|"+r0+"|"+clean;
   try{ blob=await ttsCacheGet(key) }catch(e){}
+  // 1.5) مكتبة الأصوات المحلية — ملف ثابت على نفس الاستضافة، صفر كوتة
+  if(!blob){ try{ blob=await localClip(clean) }catch(e){} }
   // 2) Gemini (الأساسي)
   if(!blob){
     try{
@@ -1658,4 +1663,4 @@ function gMemTap(btn){
    setTimeout(function(){ [a,b].forEach(function(x){ x.classList.remove("on"); x.textContent="؟"; }); memState.open=[]; },700);
   }
  }
-                                                          }
+   }
