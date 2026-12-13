@@ -181,8 +181,7 @@ function completeLesson(id){
 
 
 /* ============ المحادثة مع مدرّس ذكي ============ */
-const CHAT_API="https://text.pollinations.ai/openai";
-const CHAT_SYS="You are Adam, a warm English tutor for an Arabic-speaking learner. Reply in simple English, 1-3 short sentences, and end with one short English question so the learner keeps practising. If the learner writes in Arabic (asking what a word means, saying he did not understand, or asking for an explanation), help him: explain briefly in simple Egyptian Arabic, give the English word or sentence he needs, then ask one short English question to bring him back to English. Your answer MUST be exactly two lines and nothing else. First line starts with REPLY: then your answer. Second line starts with FIX: then a short correction in Egyptian Arabic of the learner message (grammar, word choice or spelling). If the message was already correct write exactly: \u0633\u0644\u064a\u0645\u0629. If the learner wrote in Arabic, FIX gives the correct English sentence he should say. Never omit either line. No markdown, no lists.";
+const CHAT_API="https://english-master-ai.khaternaser5.workers.dev/chat";
 const CHAT_LIMIT=40;
 let chatMsgs=[], chatBusy=false, chatRec=null;
 function chatDay(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -194,13 +193,13 @@ function renderChat(){
  log.innerHTML="";
  if(!chatMsgs.length){
    log.appendChild(chatBubble("ai","Hi! I'm Adam. What's your name?"));
-   log.appendChild(chatBubble("fix","اكتب بالإنجليزي أو اضغط المايك. أنا هرد وأصحح غلطك في سطر."));
+   log.appendChild(chatBubble("fix","اكتب بالإنجليزي أو اضغط المايك. تصحيحك هيظهر في كل رسالة، ولو مش فاهم حاجة اكتبها بالعربي."));
  }
  chatMsgs.forEach(m=>{log.appendChild(chatBubble(m.role==="user"?"me":"ai",m.content))});
  const left=document.getElementById("chatLeft");
  if(left)left.textContent=Math.max(0,CHAT_LIMIT-chatCount())+" رسالة متبقية النهارده";
  const hint=document.getElementById("chatHint");
- if(hint&&chatCount()>=CHAT_LIMIT)hint.textContent="وصلت للحد اليومي المجاني. جرب تاني بكرة، أو كمّل درس في مكتبة الدروس.";
+ if(hint&&chatCount()>=CHAT_LIMIT)hint.textContent="وصلت للحد اليومي. جرب تاني بكرة، أو كمّل درس في مكتبة الدروس.";
  log.scrollTop=log.scrollHeight;
 }
 function chatMic(){
@@ -214,44 +213,27 @@ function chatMic(){
  chatRec.onend=()=>{chatRec=null;if(btn)btn.textContent="🎙️"};
  try{chatRec.start()}catch(e){toast("مش قادر أشغل المايك")}
 }
-function chatParse(out){
- const t=String(out||"").replace(/\r/g,"").trim();
- const mF=t.match(/FIX\s*:\s*([\s\S]*)$/i);
- if(!mF)return null;
- const fix=mF[1].trim();
- let head=t.slice(0,mF.index).replace(/REPLY\s*:\s*/i,"").trim();
- if(!fix||!head)return null;
- return {reply:head,fix:fix};
-}
-async function chatCall(sys,msgs){
- const r=await fetch(CHAT_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({model:"openai",messages:[{role:"system",content:sys}].concat(msgs),private:true,temperature:0.5})});
- if(!r.ok){const e=new Error("http "+r.status);e.status=r.status;throw e}
- const data=await r.json();
- const out=(data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content)||"";
- const t=String(out).replace(/\r/g,"").trim();
- if(!t)throw new Error("empty");
- return t;
-}
-async function chatReply(history){
- const t=await chatCall(CHAT_SYS,history.slice(-8));
- return t.replace(/^REPLY\s*:\s*/i,"").replace(/\n\s*FIX\s*:[\s\S]*$/i,"").trim();
-}
-async function chatCorrect(userText){
- const t=await chatCall(FIX_SYS,[{role:"user",content:userText}]);
- const clean=t.replace(/^FIX\s*:\s*/i,"").replace(/^تصحيح\s*:\s*/,"").trim();
- if(!clean)throw new Error("nofix");
- return clean;
-}
 function chatFixText(fix){
  const f=String(fix||"").trim();
- if(/^(سليم|سليمة|صح|صحيحة|تمام|مفيش غلط|لا يوجد)/.test(f))return "تصحيح: الجملة سليمة ✅";
+ if(/^(سليم|سليمة|صح|صحيحة|تمام|مفيش غلط)/.test(f))return "تصحيح: الجملة سليمة ✅";
  return "تصحيح: "+f;
+}
+async function chatCall(history){
+ const r=await fetch(CHAT_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:history.slice(-8)})});
+ let data=null; try{data=await r.json()}catch(e){}
+ if(!r.ok){
+   const err=new Error((data&&data.error)||("http "+r.status));
+   err.status=r.status; err.scope=data&&data.scope;
+   throw err;
+ }
+ if(!data||!data.reply||!data.fix)throw new Error("incomplete");
+ return {reply:String(data.reply).trim(),fix:String(data.fix).trim()};
 }
 async function chatSend(){
  if(chatBusy)return;
  const inp=document.getElementById("chatInput"); if(!inp)return;
  const text=(inp.value||"").trim(); if(!text)return;
- if(chatCount()>=CHAT_LIMIT){toast("وصلت للحد اليومي المجاني");return}
+ if(chatCount()>=CHAT_LIMIT){toast("وصلت للحد اليومي");return}
  inp.value=""; chatBusy=true;
  const log=document.getElementById("chatLog");
  const sendBtn=document.getElementById("chatSendBtn"); if(sendBtn)sendBtn.disabled=true;
@@ -260,16 +242,12 @@ async function chatSend(){
  log.appendChild(chatBubble("me",text)); log.scrollTop=log.scrollHeight;
  let parsed=null, lastErr="";
  for(let i=0;i<2&&!parsed;i++){
-   try{
-     const raw=await chatCall(CHAT_SYS,history);
-     const p=chatParse(raw);
-     if(p)parsed=p; else lastErr="nofix";
-   }catch(e){ lastErr=(e&&(e.status||e.message))||"err"; if(e&&e.status===402){lastErr="402";break} await new Promise(r=>setTimeout(r,3000)) }
+   try{ parsed=await chatCall(history) }
+   catch(e){ lastErr=(e&&(e.scope||e.message))||"err"; if(e&&e.status===429)break; await new Promise(r=>setTimeout(r,1500)) }
  }
- try{window.__chatErr=lastErr}catch(e){}
  if(wait.parentNode)wait.remove();
  if(!parsed){
-   log.appendChild(chatBubble("fix",(window.__chatErr==="402")?"الخدمة المجانية بتسمح برسالة كل ٤٥ ثانية. استنى شوية وجرب تاني، ومش هسيبك من غير تصحيح.":"مقدرتش أرد برد كامل دلوقتي، فمش هسيبك من غير تصحيح. جرّب تبعت تاني بعد لحظة."));
+   log.appendChild(chatBubble("fix",lastErr==="user"?"وصلت للحد اليومي (٤٠ رسالة). جرب بكرة.":(lastErr==="global"?"الخدمة مشغولة دلوقتي. جرب بعد شوية.":"مقدرتش أرد برد كامل، فمش هسيبك من غير تصحيح. جرب تبعت تاني بعد لحظة.")));
    log.scrollTop=log.scrollHeight;
    chatBusy=false; if(sendBtn)sendBtn.disabled=false;
    return;
