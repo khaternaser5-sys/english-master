@@ -47,7 +47,7 @@ function gateFormHtml(inGate) {
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn" onclick="' + (authMode === "login" ? "doLogin" : "doSignup") + '()">' + (authMode === "login" ? "دخول" : "إنشاء حساب") + "</button>" +
     '<button class="btn soft" onclick="showForgot()">نسيت كلمة السر؟</button></div><div id="authMsg"></div>' +
     '<p class="muted" style="font-size:11px;margin-top:12px">التطبيق مجاني ومفيش إعلانات ولا تتبع ولا بيع بيانات. تقدمك بيتحفظ على حسابك.</p>' +
-    (inGate ? '<button class="btn soft" style="width:100%;margin-top:10px" onclick="guestMode()">متابعة بدون حساب</button><div class="mini" style="text-align:center;margin-top:6px">تقدر تعمل حساب بعدين من صفحة الحساب، وتقدمك هيتحفظ على الجهاز.</div>' : '') +
+    (inGate ? '<button class="btn soft" style="width:100%;margin-top:10px" onclick="guestMode()">دخول كحساب ضيف</button><div class="mini" style="text-align:center;margin-top:6px;line-height:1.7">الضيف يفتح دروس وفيديوهات المستوى الأول بس، من غير اختبارات ولا مدرّس ذكي ولا حفظ للتقدم. سجّل حساب مجاني عشان تفتح كل حاجة.</div>' : '') +
     "</div>";
 }
 function renderGate() {
@@ -73,7 +73,7 @@ function hideGate() {
   const g = document.getElementById("authGate"); if (g) g.style.display = "none";
   const b = document.getElementById("gateBox"); if (b) b.innerHTML = "";
 }
-function guestMode() { try { localStorage.setItem("emaGuest", "1"); } catch (e) {} hideGate(); toast("اتفضل، تقدر تعمل حساب في أي وقت من صفحة الحساب."); }
+function guestMode() { try { localStorage.setItem("emaGuest", "1"); } catch (e) {} hideGate(); toast("دخلت كضيف: المستوى الأول بس، من غير اختبارات ولا مدرّس ولا حفظ تقدم."); }
 function passHint(v){
   const el = document.getElementById("passHint");
   if (!el) return;
@@ -115,7 +115,7 @@ async function doLogin() {
 }
 async function afterAuth(session) {
   sbUser = session ? session.user : null;
-  if (sbUser) { try { localStorage.removeItem("emaGuest"); } catch (e) {} hideGate(); }
+  if (sbUser) { try { localStorage.removeItem("emaGuest"); } catch (e) {} hideGate(); try{ if(typeof renderAdmin==="function" && typeof isAdminUser==="function" && isAdminUser()){var n=document.getElementById("navAdmin"); if(n)n.style.display="flex";} }catch(e){} }
   renderAccount();
   if (sbUser) await cloudPull(false);
 }
@@ -213,6 +213,7 @@ function initAuth() {
     let guest = false;
     try { guest = localStorage.getItem("emaGuest") === "1"; } catch (e) {}
     if (sbUser || guest) hideGate(); else showGate();
+    try{ if(sbUser && typeof isAdminUser==="function" && isAdminUser()){var n=document.getElementById("navAdmin"); if(n)n.style.display="flex";} }catch(e){}
     if (typeof renderAccount === "function") renderAccount();
   }).catch(function () { renderGate(); setTimeout(function(){ try{ if(typeof window.__emaUngate==="function" && !String((document.getElementById("gateBox")||{}).innerHTML||"").trim()) window.__emaUngate(); }catch(e){} }, 100); });
   c.auth.onAuthStateChange(function (_e, session) {
