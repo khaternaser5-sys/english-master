@@ -48,6 +48,11 @@ function ensureExtra(cb){
 let navCur="home";
 function openPage(id,fromPop){
  if(guestBlocked(id))return;
+ try{
+   var _cur=document.querySelector(".page.active"); var _curId=_cur?_cur.id:"";
+   if(_curId==="chat" && id!=="chat") chatClose();
+   if(id==="chat" && _curId!=="chat") chatOpenReset();
+ }catch(e){}
  if(id==="admin"&&!isAdminUser()){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));const nf=document.getElementById("notfound");if(nf)nf.classList.add("active");document.getElementById("crumb").textContent="";updateBackBar();window.scrollTo(0,0);return}
  if(EXTRA_PAGES[id] && !extraReady()){
    var cur=document.getElementById("crumb"); if(cur) cur.textContent="بيحمّل...";
@@ -275,6 +280,7 @@ function unlockAudio(){
   try{ document.addEventListener(ev, unlockAudio, {passive:true}); }catch(e){ document.addEventListener(ev, unlockAudio); }
 });
 function stopNeural(){
+  window.__emaAudioOn=false;
   if(ttsSrc){ try{ ttsSrc.onended=null; ttsSrc.stop(0); }catch(e){} ttsSrc=null; }
   if(ttsEl){ try{ ttsEl.pause(); }catch(e){} }
 }
@@ -307,7 +313,7 @@ async function playUrl(url, onEnd, rate){
         const src=c.createBufferSource(); src.buffer=buf; src.connect(c.destination);
         try{ src.playbackRate.value = (Number(rate)>0 ? Number(rate) : 1) }catch(e){}
         src.onended=function(){ if(ttsSrc===src) ttsSrc=null; try{ onEnd&&onEnd() }catch(e){} };
-        ttsSrc=src; src.start(0);
+        ttsSrc=src; src.start(0); window.__emaAudioOn=true;
         window.__emaAudioMode="webaudio"; window.__emaAudioState=c.state; window.__emaAudioDur=Math.round(buf.duration*10)/10;
         return "webaudio";
       }
@@ -320,7 +326,7 @@ async function playUrl(url, onEnd, rate){
   try{ a.playbackRate = (Number(rate)>0 ? Number(rate) : 1) }catch(e){}
   a.src=url;
   try{ a.load() }catch(e){}
-  try{ await a.play(); window.__emaAudioMode="element"; window.__emaAudioState=ac()?ac().state:"none"; return "element" }
+  try{ await a.play(); window.__emaAudioOn=true; window.__emaAudioMode="element"; window.__emaAudioState=ac()?ac().state:"none"; return "element" }
   catch(err){
     try{ a.muted=true; await a.play(); a.muted=false; window.__emaAudioMode="element-muted"; return "element-muted" }
     catch(e2){ ttsFailUi(ttsLastText); throw new Error("play blocked") }
@@ -349,8 +355,7 @@ async function neuralSpeak(text, rate){
   ttsLastUrl=url;
   const done=function(){
     if(ttsLastUrl===url){ try{URL.revokeObjectURL(url)}catch(e){} }
-    if(typeof hfMode!=="undefined"&&hfMode){ hfState("بسمعك... اتكلم"); setTimeout(function(){ try{startChatListen()}catch(e){} },350) }
-    else if(typeof chatCallMode!=="undefined"&&chatCallMode){ setTimeout(function(){try{startChatListen()}catch(e){}},450) }
+    try{ hfState("متوقف") }catch(e){}
   };
   if(typeof hfMode!=="undefined"&&hfMode) hfState("بيتكلم...");
   await playUrl(url, done, rate);
@@ -483,15 +488,38 @@ function renderChat(){
 }
 let chatCallMode=false;
 function chatToggleCall(){
- primeSpeech();
- chatCallMode=!chatCallMode;
- const b=document.getElementById("chatCallBtn");
- if(b){b.textContent=chatCallMode?"⏹":"<svg class=ic><use href=#i-headphones></use></svg>";b.classList.toggle("on",chatCallMode);b.title=chatCallMode?"اقفل المكالمة":"وضع المكالمة"}
- if(chatCallMode){toast("وضع المكالمة شغال. اتكلم وهو هيسمعك ويرد بصوته.");startChatListen()}
- else{try{chatRec&&chatRec.stop()}catch(e){};chatRec=null;try{stopSpeech()}catch(e){}}
+  chatStopAll();
+  try{ chatMsgs=[] }catch(err){}
+  try{ renderChat() }catch(err){}
+  try{ toast("خلصت الجلسة. ابدأ من جديد لما تحب.") }catch(err){}
 }
+
 let hfMode=false, hfTimer=null, hfDenied=false;
 function hfState(txt){ const el=document.getElementById("speechState"); if(el) el.textContent=txt; }
+let chatSeq=0, chatAbortCtl=null, chatClosed=false;
+function chatStopAudio(){
+  try{ stopNeural() }catch(e){}
+  try{ if(window.speechSynthesis) speechSynthesis.cancel() }catch(e){}
+}
+function chatStopAll(){
+  chatSeq++;
+  try{ if(chatAbortCtl){ chatAbortCtl.abort(); chatAbortCtl=null } }catch(e){}
+  try{ if(chatRec){ chatRec.onresult=null; chatRec.onend=null; chatRec.onerror=null; chatRec.abort() } }catch(e){}
+  try{ chatRec=null }catch(e){}
+  try{ if(hfTimer){ clearTimeout(hfTimer); hfTimer=null } }catch(e){}
+  chatStopAudio();
+  try{ chatBusy=false }catch(e){}
+  try{ const sb=document.getElementById("chatSendBtn"); if(sb) sb.disabled=false }catch(e){}
+  try{ const b=document.getElementById("chatMicBtn"); if(b){ b.classList.remove("rec"); b.innerHTML='<svg class=ic><use href=#i-mic></use></svg>' } }catch(e){}
+  try{ document.querySelectorAll("#chatLog .chatwait").forEach(function(w){ w.remove() }) }catch(e){}
+  try{ const sb2=document.getElementById("chatStopBtn"); if(sb2) sb2.classList.remove("busy") }catch(e){}
+  try{ hfMode=false }catch(e){}
+  try{ chatCallMode=false }catch(e){}
+  try{ hfState("متوقف") }catch(e){}
+}
+function chatClose(){ chatClosed=true; chatStopAll(); }
+function chatOpenReset(){ chatClosed=false; chatStopAll(); }
+function chatStop(){ chatStopAll(); try{ toast("وقفت كل حاجة") }catch(e){} }
 function hfStopAll(){
   hfMode=false; if(hfTimer){clearTimeout(hfTimer);hfTimer=null}
   if(chatRec){try{chatRec.onend=null;chatRec.stop()}catch(e){};chatRec=null}
@@ -531,17 +559,17 @@ function startChatListen(){
    const b=document.getElementById("chatMicBtn"); if(b){b.innerHTML="<svg class=ic><use href=#i-mic></use></svg>";b.classList.remove("rec")}
    const inp=document.getElementById("chatInput");
    const txt=inp?String(inp.value||"").trim():"";
-   if(hfMode && txt){ chatSend(); return }
-   if(!hfMode) hfState("متوقف");
+   hfState(txt?"جاهز — دوس إرسال":"متوقف");
  };
  try{chatRec.start()}catch(e){ hfState("مش قادر أفتح المايك"); hfMode=false }
 }
 function chatMic(){
- primeSpeech();
- if(hfMode||chatRec){ hfStopAll(); toast("وقفت المحادثة المستمرة"); return }
- hfMode=true; chatCallMode=true; hfDenied=false;
- startChatListen();
+  primeSpeech();
+  if(chatRec){ chatStopAll(); toast("وقفت السمع"); return }
+  chatClosed=false; hfMode=false; chatCallMode=false;
+  startChatListen();
 }
+
 function chatFixHtml(f){
  f=String(f||"").replace(/\s*(القاعدة\s*[:：])/g,"\n$1").replace(/\s*(صحّح\s*[:：])/g,"\n$1").replace(/\s*(مثال\s*[:：])/g,"\n$1").trim();
  const rule=/^\s*القاعدة\s*[:：]/.test(f);
@@ -594,7 +622,8 @@ function chatScene(sc){
  toast("الموقف: "+(names[sc]||sc)+". ابدأ الكلام.");
 }
 async function chatCall(history){
- const r=await fetch(CHAT_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:history.slice(-16),scene:chatSceneSel})});
+ try{ chatAbortCtl=new AbortController() }catch(e){ chatAbortCtl=null }
+ const r=await fetch(CHAT_API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:history.slice(-16),scene:chatSceneSel}),signal:(chatAbortCtl?chatAbortCtl.signal:undefined)});
  let data=null; try{data=await r.json()}catch(e){}
  if(!r.ok){
    const err=new Error((data&&data.error)||("http "+r.status));
@@ -606,6 +635,8 @@ async function chatCall(history){
 }
 async function chatSend(){
  if(chatBusy)return;
+ chatClosed=false;
+ const mySeq=chatSeq;
  const inp=document.getElementById("chatInput"); if(!inp)return;
  const text=(inp.value||"").trim(); if(!text)return;
  if(chatCount()>=CHAT_LIMIT){toast("وصلت للحد اليومي");return}
@@ -614,14 +645,18 @@ async function chatSend(){
  const sendBtn=document.getElementById("chatSendBtn"); if(sendBtn)sendBtn.disabled=true;
  const history=chatMsgs.concat([{role:"user",content:text}]);
  const wait=document.createElement("div");wait.className="chatwait";wait.textContent="بيفكر...";log.appendChild(wait);
+ try{ const sb0=document.getElementById("chatStopBtn"); if(sb0) sb0.classList.add("busy") }catch(e){}
  if(hfMode) hfState("بيفكر...");
  log.appendChild(chatBubble("me",text)); log.scrollTop=log.scrollHeight;
  let parsed=null, lastErr="";
  for(let i=0;i<2&&!parsed;i++){
    try{ parsed=await chatCall(history) }
    catch(e){ lastErr=(e&&(e.scope||e.message))||"err"; if(e&&e.status===429)break; await new Promise(r=>setTimeout(r,1500)) }
+   if(mySeq!==chatSeq) return;
  }
  if(wait.parentNode)wait.remove();
+ if(mySeq!==chatSeq) return;
+ try{ const sb1=document.getElementById("chatStopBtn"); if(sb1) sb1.classList.remove("busy") }catch(e){}
  if(!parsed){
    log.appendChild(chatBubble("fix",lastErr==="user"?"وصلت للحد اليومي (٤٠ رسالة). جرب بكرة.":(lastErr==="global"?"الخدمة مشغولة دلوقتي. جرب بعد شوية.":"مقدرتش أرد برد كامل، فمش هسيبك من غير تصحيح. جرب تبعت تاني بعد لحظة.")));
    log.scrollTop=log.scrollHeight;
@@ -1401,4 +1436,4 @@ function gMemTap(btn){
    setTimeout(function(){ [a,b].forEach(function(x){ x.classList.remove("on"); x.textContent="؟"; }); memState.open=[]; },700);
   }
  }
-   }
+                                                      }
