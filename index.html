@@ -430,6 +430,9 @@ body.fs-chat #chat .chatlog{max-height:none}
 #gameTabs,#genLevels,#chatScenes{flex-wrap:wrap!important;overflow:visible!important;max-height:none}
 #gameTabs .chip,#genLevels .chip{flex:0 0 auto}
 .scenes{flex-wrap:wrap!important;overflow:visible!important;max-height:none}
+#chatMicBtn.rec{background:linear-gradient(110deg,#ff5f6d,#ff2d55);color:#fff;animation:micPulse 1.3s ease-in-out infinite}
+@keyframes micPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,45,85,.45)}50%{box-shadow:0 0 0 10px rgba(255,45,85,0)}}
+#speechState{font-weight:700}
 </style>
 </head>
 <body>
@@ -590,7 +593,7 @@ body.fs-chat #chat .chatlog{max-height:none}
   <div class="chatlog" id="chatLog"></div>
   <div class="composer">
    <textarea id="chatInput" rows="1" placeholder="اكتب أو اتكلم..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();chatSend()}"></textarea>
-   <button class="cbtn" id="chatMicBtn" onclick="chatMic()" title="اتكلم">🎙️</button>
+   <button class="cbtn" id="chatMicBtn" onclick="chatMic()" title="محادثة مستمرة: دوسة واحدة واتكلم براحتك">🎙️</button>
    <button class="csend" id="chatSendBtn" onclick="chatSend()" title="إرسال">↑</button>
   </div>
   <p class="mini" id="chatHint" style="margin:10px 0 0;text-align:center">المحادثة مش بتتخزن على السيرفر. الخدمة مجانية وبحد يومي، ولو وصلت الحد هتلاقي رسالة. <span id="chatLeft"></span></p>
